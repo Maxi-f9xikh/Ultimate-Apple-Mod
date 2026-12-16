@@ -1,0 +1,83 @@
+package de.maxi.ultimate_apple_mod.client;
+
+import de.maxi.ultimate_apple_mod.event.DecayHelper;
+import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
+import de.maxi.ultimate_apple_mod.util.EffectText;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+
+/**
+ * Tooltip additions, called by the tooltip event of each loader:
+ *  1. Countdown until a vanilla apple rots.
+ *  2. Items of this mod: a hint while Shift is up; with Shift held the item's own
+ *     description plus the effects of the food.
+ */
+@Environment(EnvType.CLIENT)
+public final class AppleTooltips {
+
+    private static final String KEY = "tooltip.ultimate_apple_mod.";
+
+    public static void add(ItemStack stack, List<Component> lines) {
+        addDecayCountdown(stack, lines);
+
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!id.getNamespace().equals(ultimate_apple_mod.MOD_ID)) return;
+        // Shakes always show everything, a cup needs no explanation
+        if (id.getPath().equals("shake") || id.getPath().equals("cup")) return;
+
+        if (!Screen.hasShiftDown()) {
+            while (lines.size() > 1) lines.remove(1);
+            lines.add(Component.translatable(KEY + "hold_shift",
+                Component.literal("Shift").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
+        } else if (id.getPath().equals("mixer")) {
+            for (int i = 1; i <= 5; i++) {
+                lines.add(Component.translatable(KEY + "mixer.line" + i)
+                    .withStyle(i <= 3 ? ChatFormatting.GRAY : ChatFormatting.DARK_GREEN));
+            }
+        } else {
+            addFoodEffects(stack, lines);
+        }
+    }
+
+    private static void addFoodEffects(ItemStack stack, List<Component> lines) {
+        FoodProperties food = stack.getItem().getFoodProperties();
+        if (food == null || food.getEffects().isEmpty()) return;
+        lines.add(Component.translatable(KEY + "shake.effects").withStyle(ChatFormatting.GOLD));
+        for (var possible : food.getEffects()) {
+            var effect = possible.getFirst();
+            lines.add(EffectText.line(effect.getEffect(), effect.getAmplifier(), effect.getDuration()));
+        }
+    }
+
+    private static void addDecayCountdown(ItemStack stack, List<Component> lines) {
+        long threshold = DecayHelper.getDecayThreshold(stack.getItem());
+        Minecraft mc = Minecraft.getInstance();
+        if (threshold == 0 || mc.level == null) return;
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(DecayHelper.DECAY_TAG)) return;
+
+        long remaining = threshold - (mc.level.getGameTime() - tag.getLong(DecayHelper.DECAY_TAG));
+        if (remaining <= 0) {
+            lines.add(Component.translatable(KEY + "decay.soon").withStyle(ChatFormatting.RED));
+            return;
+        }
+        long minute = 20L * 60;
+        ChatFormatting color = remaining > 15 * minute ? ChatFormatting.GREEN
+            : remaining > 5 * minute ? ChatFormatting.YELLOW
+            : remaining > minute ? ChatFormatting.GOLD : ChatFormatting.RED;
+        lines.add(Component.translatable(KEY + "decay.time", EffectText.time(remaining)).withStyle(color));
+    }
+
+    private AppleTooltips() {}
+}

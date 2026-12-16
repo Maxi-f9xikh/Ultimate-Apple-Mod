@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +39,13 @@ public class NuclearAppleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        // Only the server knows the setting that counts
+        if (!level.isClientSide() && !ModOption.NUCLEAR_APPLE.isOn()) {
+            player.displayClientMessage(
+                Component.translatable("message.ultimate_apple_mod.nuclear_apple_disabled"), true);
+            return InteractionResultHolder.fail(stack);
+        }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.TNT_PRIMED, SoundSource.PLAYERS,

@@ -42,4 +42,12 @@ public class DecayHelper {
         if (item == Items.ENCHANTED_GOLDEN_APPLE) return new ItemStack(Items.GOLDEN_APPLE, count);
         return ItemStack.EMPTY;
     }
+
+    /**
+     * Setting "applesRot" is off: removes the timer of an apple, so it stacks with
+     * fresh ones again and starts anew once rotting is switched back on.
+     */
+    public static void removeTimer(ItemStack stack) {
+        stack.removeTagKey(DECAY_TAG);
+    }
 }

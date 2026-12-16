@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
-import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -116,7 +114,6 @@ public class PlayerEffectEventHandler {
         if (server != null) {
             FrozenMobCache.releaseAll(server, player.getUUID());
         }
-        DragonChargesCache.clearOnDisconnect(player.getUUID());
         RewindPositionCache.clearPlayer(player.getUUID());
     }
 

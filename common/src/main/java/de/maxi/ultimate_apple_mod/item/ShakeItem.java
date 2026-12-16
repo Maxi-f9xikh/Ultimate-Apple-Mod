@@ -1,16 +1,15 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -47,8 +46,10 @@ import java.util.List;
  */
 public class ShakeItem extends Item {
 
-    public ShakeItem() {
+    /** @param cup what stays in the fuel slot after a coal shake has burnt in a furnace */
+    public ShakeItem(Item cup) {
         super(new Item.Properties()
+            .craftRemainder(cup)
             .food(new FoodProperties.Builder()
                 .nutrition(4)
                 .saturationMod(0.5f)
@@ -277,77 +278,36 @@ public class ShakeItem extends Item {
 
                 int amp = et.getInt("amplifier");
                 int dur = et.getInt("duration");
-                MutableComponent line = Component.literal("  ")
-                    .append(effect.getDisplayName().copy().withStyle(ChatFormatting.GRAY));
-                if (amp > 0) {
-                    line.append(Component.literal(" " + toRoman(amp + 1))
-                        .withStyle(ChatFormatting.GRAY));
-                }
-                line.append(Component.literal(" (" + formatDuration(dur) + ")")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-                components.add(line);
+                components.add(EffectText.line(effect, amp, dur));
             }
         }
 
         int dragonCharges = tag.getInt("dragonCharges");
-        if (dragonCharges > 0) {
-            components.add(Component.literal("§6+" + dragonCharges + " Dragon Breath Charge(s)"));
-        }
+        if (dragonCharges > 0)                components.add(line(ChatFormatting.GOLD, "", "dragon_charges", dragonCharges));
         if (tag.getBoolean("lifesteal")) {
-            components.add(Component.literal("§c♥ Lifesteal (60s)"));
+            components.add(EffectText.line(ModRegistries.LIFESTEAL.get(), 0, 20 * 60));
         }
-        if (tag.getBoolean("witherCurse")) {
-            components.add(Component.literal("§5Wither Curse on nearby hostile mobs"));
-        }
-        if (tag.getBoolean("clearsEffects")) {
-            components.add(Component.literal("§bClears all active effects"));
-        }
-        if (tag.getBoolean("voidLaunch")) {
-            components.add(Component.literal("§9⬆ Void Launch on drink!"));
-        }
-        if (tag.getBoolean("rewindEffect")) {
-            components.add(Component.literal("§b⏪ Rewinds you 10 seconds on drink"));
-        }
-        if (tag.getBoolean("orchardSpawn")) {
-            components.add(Component.literal("§2🌳 Spawns up to 6 trees on drink"));
-        }
-        if (tag.getBoolean("enderTeleport")) {
-            components.add(Component.literal("§5⚡ Ender-teleports you on drink"));
-        }
+        if (tag.getBoolean("witherCurse"))    components.add(line(ChatFormatting.DARK_PURPLE, "", "wither_curse"));
+        if (tag.getBoolean("clearsEffects"))  components.add(line(ChatFormatting.AQUA, "", "clears_effects"));
+        if (tag.getBoolean("voidLaunch"))     components.add(line(ChatFormatting.BLUE, "⬆ ", "void_launch"));
+        if (tag.getBoolean("rewindEffect"))   components.add(line(ChatFormatting.AQUA, "⏪ ", "rewind"));
+        if (tag.getBoolean("orchardSpawn"))   components.add(line(ChatFormatting.DARK_GREEN, "🌳 ", "orchard"));
+        if (tag.getBoolean("enderTeleport"))  components.add(line(ChatFormatting.DARK_PURPLE, "⚡ ", "ender_teleport"));
         if (tag.getBoolean("isCoalFuel")) {
             int items = burnTimeOf(tag) / 200; // furnace: 200 ticks per item
-            components.add(Component.literal("§6🔥 Usable as furnace fuel (" + items + " items)")
-                .withStyle(ChatFormatting.GOLD));
+            components.add(line(ChatFormatting.GOLD, "🔥 ", "fuel", items));
         }
-        if (tag.getBoolean("isTntExplosion")) {
-            components.add(Component.literal("§c💥 TNT explosion on impact!").withStyle(ChatFormatting.RED));
-        }
+        if (tag.getBoolean("isTntExplosion")) components.add(line(ChatFormatting.RED, "💥 ", "tnt"));
         if (tag.getBoolean("isBomb")) {
-            components.add(Component.literal("§c⚠ Right-click to throw!").withStyle(ChatFormatting.RED));
-            components.add(Component.literal("§7Applies effects on impact.").withStyle(ChatFormatting.GRAY));
+            components.add(line(ChatFormatting.RED, "⚠ ", "throw"));
+            components.add(line(ChatFormatting.GRAY, "", "impact"));
         } else {
-            components.add(Component.literal("§8(+20% duration from mixing)").withStyle(ChatFormatting.DARK_GRAY));
+            components.add(line(ChatFormatting.DARK_GRAY, "", "bonus"));
         }
     }
 
-    // ── Helpers ─────────────────────────────────────────────────────────────
-
-    private static String toRoman(int n) {
-        return switch (n) {
-            case 2  -> "II";   case 3 -> "III"; case 4 -> "IV";
-            case 5  -> "V";    case 6 -> "VI";  case 7 -> "VII";
-            case 8  -> "VIII"; case 9 -> "IX";  case 10 -> "X";
-            default -> String.valueOf(n);
-        };
-    }
-
-    private static String formatDuration(int ticks) {
-        int s = ticks / 20;
-        if (s >= 60) {
-            int m = s / 60;
-            int r = s % 60;
-            return r == 0 ? m + "m" : m + "m " + r + "s";
-        }
-        return s + "s";
+    private static Component line(ChatFormatting color, String icon, String key, Object... args) {
+        return Component.literal(icon).withStyle(color)
+            .append(Component.translatable("tooltip.ultimate_apple_mod.shake." + key, args));
     }
 }

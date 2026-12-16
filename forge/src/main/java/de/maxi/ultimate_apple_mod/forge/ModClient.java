@@ -1,19 +1,24 @@
 package de.maxi.ultimate_apple_mod.forge;
 
+import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
+import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import de.maxi.ultimate_apple_mod.forge.block.ModBlocks;
@@ -27,10 +32,6 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 public class ModClient {
 
     /**
-     * Configurable keybinding — default R.
-     * Shows up in Options → Controls → "Ultimate Apple Mod".
-     */
-    /**
      * Default: Left Mouse Button. Fires a dragon fireball if charges > 0.
      * Suppressed client-side when aiming at an entity with a melee weapon (normal attack takes priority).
      * Rebindable in Options → Controls → "Ultimate Apple Mod".
@@ -42,9 +43,30 @@ public class ModClient {
         "key.categories.ultimate_apple_mod"
     );
 
+    /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
+    public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
+        "key.ultimate_apple_mod.open_settings",
+        GLFW.GLFW_KEY_UNKNOWN,
+        "key.categories.ultimate_apple_mod"
+    );
+
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(FIRE_DRAGON_BREATH_KEY);
+        event.register(OPEN_SETTINGS_KEY);
+    }
+
+    /** Colours of the two layers in a shake. */
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(ShakeColors::itemTint, ultimate_apple_modForge.SHAKE_ITEM.get());
+    }
+
+    /** Colours of the liquid in the Mixer's jar. */
+    @SubscribeEvent
+    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
+            ModBlocks.MIXER.get());
     }
 
     @SubscribeEvent
@@ -61,6 +83,9 @@ public class ModClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        // "Config" button in the mod list
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+            () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new ModConfigScreen(parent)));
         event.enqueueWork(() -> {
             MenuScreens.register(ultimate_apple_modForge.MIXER_MENU_TYPE.get(), MixerScreen::new);
             // Mixer uses custom transparent glass textures → needs cutout render type

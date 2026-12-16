@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
+import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -13,14 +14,14 @@ public class FabricMobDropHandler {
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity instanceof WitherBoss) {
-                if (entity.getRandom().nextDouble() < 0.5) {
+                if (entity.getRandom().nextDouble() < LootRolls.mobDropChance(0.5)) {
                     spawnAt(entity, new ItemStack(ModRegistries.WITHER_APPLE.get()));
                     spawnAt(entity, new ItemStack(ModRegistries.NETHER_STAR_APPLE.get()));
                 }
             } else if (entity instanceof Evoker) {
                 // The vanilla loot table has just dropped a Totem of Undying.
                 // 30 % chance: turn that totem into a Totem Apple.
-                if (entity.getRandom().nextDouble() < 0.3) {
+                if (entity.getRandom().nextDouble() < LootRolls.mobDropChance(0.3)) {
                     entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.0),
                             drop -> drop.tickCount == 0 && drop.getItem().is(Items.TOTEM_OF_UNDYING))
                         .stream().findFirst()

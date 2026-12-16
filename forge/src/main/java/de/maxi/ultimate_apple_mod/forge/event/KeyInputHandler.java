@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.forge.ModClient;
 import de.maxi.ultimate_apple_mod.forge.network.FireDragonBreathPacket;
 import de.maxi.ultimate_apple_mod.forge.network.NetworkHandler;
@@ -26,6 +27,7 @@ public class KeyInputHandler {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
+        if (ModClient.OPEN_SETTINGS_KEY.consumeClick()) mc.setScreen(new ModConfigScreen(null));
 
         // GLFW direct polling — bypasses KeyMapping.MAP entirely.
         // Both consumeClick() and isDown() are routed through MAP.get(key) and only

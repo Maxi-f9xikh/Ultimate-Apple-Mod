@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -118,12 +120,14 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     private void wipeStep() {
         Level world = level();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        boolean breakBedrock = ModOption.NUCLEAR_BEDROCK.isOn();
         int target = Math.max(wipeMinY, wipeY - LAYERS_PER_TICK + 1);
         for (int y = wipeY; y >= target; y--) {
             for (int x = originX; x < originX + 16; x++) {
                 for (int z = originZ; z < originZ + 16; z++) {
                     pos.set(x, y, z);
-                    if (!world.getBlockState(pos).isAir()) {
+                    BlockState state = world.getBlockState(pos);
+                    if (!state.isAir() && (breakBedrock || !isUnbreakable(state))) {
                         world.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAG_MASS_REMOVE);
                     }
                 }
@@ -133,6 +137,11 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
         if (wipeY < wipeMinY) {
             discard();
         }
+    }
+
+    /** Bedrock, barriers, End portals … — a Nether portal goes with its frame. */
+    private static boolean isUnbreakable(BlockState state) {
+        return state.getBlock().defaultDestroyTime() < 0 && !state.is(Blocks.NETHER_PORTAL);
     }
 
     // ── Persistence — resume an in-progress wipe after save/load ─────────────
