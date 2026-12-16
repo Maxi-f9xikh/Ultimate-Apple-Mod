@@ -309,6 +309,12 @@ public final class MixerRecipes {
             new EffectData(regen,        20 *  15, 0)  // Regen I, 15s
         ), 0, false, false, 2.0);                      // ← 2× duration multiplier
 
+        // Banana: quick and bouncy. Eaten on its own it only leaves its peel behind.
+        register("banana", List.of(
+            new EffectData(speed, 20 * 20, 0),  // Speed I, 20s
+            new EffectData(jump,  20 * 20, 0)   // Jump Boost I, 20s
+        ), 0, false, false);
+
         // Prism Apple shake: full ocean-speed package.
         ResourceLocation dolphinsGrace = mc("dolphins_grace");
         register("prism_apple", List.of(
