@@ -9,7 +9,7 @@
     "homepage": ""
   },
   "license": "ISC",
-  "icon": "assets/ultimate_apple_mod/icon.png",
+  "icon": "logo.png",
   "environment": "*",
   "entrypoints": {
     "main": [

@@ -72,7 +72,7 @@ public class FabricLootTableHandler {
                     .add(LootItem.lootTableItem(ModRegistries.BAKED_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
-            else if (id.equals(rl("chests/mineshaft")))
+            else if (id.equals(rl("chests/abandoned_mineshaft")))
                 tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(ModRegistries.COPPER_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.ROASTED_APPLE.get()).setWeight(2).apply(count(1, 2)))
@@ -124,7 +124,7 @@ public class FabricLootTableHandler {
                     .add(LootItem.lootTableItem(ModRegistries.PRISM_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(2))
                     .build());
-            else if (id.equals(rl("chests/shipwreck/supply")))
+            else if (id.equals(rl("chests/shipwreck_supply")))
                 tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(ModRegistries.PRISM_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.BANANA.get()).setWeight(2).apply(count(1, 2)))

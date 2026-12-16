@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.fabric.mixin;
 
-import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.ShakeItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -49,22 +48,14 @@ public class FurnaceFuelMixin {
     /**
      * Return the correct per-stack burn time for coal-infused shakes.
      * Reads {@code coalFuelBurnTime} from NBT (written by the Mixer;
-     * doubled when mixed with Longevity Apple).
+     * longer when mixed with Longevity Apple).
      */
     @Inject(method = "getBurnDuration", at = @At("RETURN"), cancellable = true)
     private static void uam_coalShakeFuel(ItemStack stack,
                                           CallbackInfoReturnable<Integer> cir) {
         // Only intercept shake items — everything else uses its own registration path
         if (!(stack.getItem() instanceof ShakeItem)) return;
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.getBoolean("isCoalFuel")) {
-            int burnTime = tag.contains("coalFuelBurnTime")
-                ? tag.getInt("coalFuelBurnTime")
-                : CoalAppleItem.SHAKE_BURN_TIME;
-            cir.setReturnValue(burnTime);
-        } else {
-            // Non-coal shake: explicitly return 0 so isFuel() returns false
-            cir.setReturnValue(0);
-        }
+        // 0 for a non-coal shake, so isFuel() returns false
+        cir.setReturnValue(ShakeItem.burnTimeOf(stack.getTag()));
     }
 }

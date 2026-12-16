@@ -115,7 +115,8 @@ public class FabricClientHandler {
             if (!isBoundToMouse) {
                 isFireDown = FabricModClient.FIRE_DRAGON_BREATH_KEY.isDown();
             }
-            if (isFireDown && !prevFireBreathDown) {
+            // The raw mouse state also reports clicks inside inventories and menus
+            if (isFireDown && !prevFireBreathDown && client.screen == null) {
                 // Rising edge: key was just pressed this tick
                 boolean aimingAtEntity = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult;
                 var mainHand = player.getMainHandItem();
