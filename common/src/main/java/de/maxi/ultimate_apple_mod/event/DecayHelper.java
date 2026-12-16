@@ -1,6 +1,8 @@
 package de.maxi.ultimate_apple_mod.event;
 
+import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,5 +43,16 @@ public class DecayHelper {
         if (item == Items.GOLDEN_APPLE)           return new ItemStack(Items.APPLE, count);
         if (item == Items.ENCHANTED_GOLDEN_APPLE) return new ItemStack(Items.GOLDEN_APPLE, count);
         return ItemStack.EMPTY;
+    }
+
+    /**
+     * Setting "applesRot" is off: removes the timer of an apple, so it stacks with
+     * fresh ones again and starts anew once rotting is switched back on.
+     */
+    public static void removeTimer(ItemStack stack) {
+        CompoundTag tag = NbtCompat.getTag(stack);
+        if (tag == null || !tag.contains(DECAY_TAG)) return;
+        tag.remove(DECAY_TAG);
+        NbtCompat.setTag(stack, tag);
     }
 }

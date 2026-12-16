@@ -40,9 +40,7 @@ public class PrismAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§bBreath and speed of the deep sea.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.prism_apple.line1")
             .withStyle(ChatFormatting.AQUA));
-        components.add(Component.literal("§7Water Breathing · Dolphin's Grace · Speed II — 5 min")
-            .withStyle(ChatFormatting.GRAY));
     }
 }

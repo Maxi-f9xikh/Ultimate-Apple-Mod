@@ -234,7 +234,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).build())
             .stacksTo(64)));
         Item cupItem   = reg("cup",   new CupItem());
-        Item shakeItem = reg("shake", new ShakeItem());
+        Item shakeItem = reg("shake", new ShakeItem(cupItem));
 
         // ── 3. Entity types ───────────────────────────────────────────────────
         EntityType<AppleBombEntity> appleBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
@@ -371,7 +371,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         // ── 8. Creative tab ───────────────────────────────────────────────────
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, rl("ultimate_tab"),
             FabricItemGroup.builder()
-                .title(Component.literal("Ultimate Apple Mod"))
+                .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
                 .icon(() -> new ItemStack(diamondApple))
                 .displayItems((params, output) -> {
                     output.accept(lapislazuliApple); output.accept(coalApple);

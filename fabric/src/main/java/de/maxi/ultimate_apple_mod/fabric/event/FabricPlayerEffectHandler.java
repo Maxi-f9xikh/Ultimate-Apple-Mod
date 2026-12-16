@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
-import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
@@ -137,7 +136,6 @@ public class FabricPlayerEffectHandler {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.player.getUUID();
             FrozenMobCache.releaseAll(server, id);
-            DragonChargesCache.clearOnDisconnect(id);
             RewindPositionCache.clearPlayer(id);
         });
 

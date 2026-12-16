@@ -212,24 +212,13 @@ public class QuantumAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§6Random apple effect on eat.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
-            components.add(Component.literal("§7Every effect from every registered apple")
-                .withStyle(ChatFormatting.GRAY));
-            components.add(Component.literal("§7is possible (60% good, 40% bad), also")
-                .withStyle(ChatFormatting.GRAY));
-            components.add(Component.literal("§7abilities like void launch, rewind,")
-                .withStyle(ChatFormatting.GRAY));
-            components.add(Component.literal("§7wither curse and orchard spawning.")
-                .withStyle(ChatFormatting.GRAY));
-            components.add(Component.literal("§8Custom effects (Lifesteal, Void, Totem…)")
-                .withStyle(ChatFormatting.DARK_GRAY));
-            components.add(Component.literal("§8appear more often than vanilla effects.")
-                .withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            components.add(Component.literal("§7Could be anything. §8[SHIFT for details]")
-                .withStyle(ChatFormatting.GRAY));
-        }
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line2")
+            .withStyle(ChatFormatting.GRAY));
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line3")
+            .withStyle(ChatFormatting.GRAY));
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line4")
+            .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

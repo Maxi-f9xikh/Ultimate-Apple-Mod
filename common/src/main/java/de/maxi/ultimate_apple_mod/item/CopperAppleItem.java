@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -75,7 +76,7 @@ public class CopperAppleItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         // Only server-side, only unwaxed, only stages that can still advance
-        if (level.isClientSide || waxed || stage >= 3) return;
+        if (level.isClientSide || waxed || stage >= 3 || !ModOption.COPPER_OXIDATION.isOn()) return;
         if (!(entity instanceof Player player)) return;
         // Sample once per second to keep overhead low
         if (level.getGameTime() % 20 != 0) return;

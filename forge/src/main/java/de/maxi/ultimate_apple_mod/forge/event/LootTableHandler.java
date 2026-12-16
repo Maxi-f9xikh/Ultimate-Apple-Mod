@@ -1,22 +1,21 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
+import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
@@ -170,7 +169,7 @@ public class LootTableHandler {
             // ~10 % ONLY from baby zombies (pool condition filters adults out)
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_baby_zombie_rotten")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.MOB_DROPS))
                 .when(LootItemEntityPropertyCondition.hasProperties(
                     LootContext.EntityTarget.THIS,
                     EntityPredicate.Builder.entity()
@@ -198,7 +197,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/simple_dungeon"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_dungeon")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.IRON_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ROTTEN_APPLE.get())
@@ -211,7 +210,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/abandoned_mineshaft"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_mineshaft")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.COPPER_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ROASTED_APPLE.get())
@@ -226,7 +225,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/village/village_weaponsmith"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_village_weaponsmith")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.IRON_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.COPPER_APPLE.get())
@@ -237,7 +236,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/village/village_armorer"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_village_armorer")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.IRON_APPLE.get())
                     .setWeight(4).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DIAMOND_APPLE.get())
@@ -250,7 +249,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/desert_pyramid"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_desert_pyramid")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.HONEY_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.REDSTONE_APPLE.get())
@@ -263,7 +262,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/jungle_temple"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_jungle_temple")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ORCHARD_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ENDER_PEARL_APPLE.get())
@@ -276,7 +275,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/woodland_mansion"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_woodland_mansion")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.TOTEM_APPLE.get())
                     .setWeight(2).apply(count(1, 1)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DIAMOND_APPLE.get())
@@ -289,7 +288,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/pillager_outpost"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_pillager_outpost")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.APPLE_BOMB.get())
                     .setWeight(3).apply(count(1, 3)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.IRON_APPLE.get())
@@ -302,7 +301,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/buried_treasure"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_buried_treasure")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DIAMOND_APPLE.get())
                     .setWeight(2).apply(count(1, 1)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.PRISM_APPLE.get())
@@ -313,7 +312,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/shipwreck_supply"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_shipwreck_supply")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.PRISM_APPLE.get())
                     .setWeight(4).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.BANANA.get())
@@ -328,7 +327,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/stronghold_corridor"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_stronghold_corridor")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.EMERALD_APPLE.get())
                     .setWeight(2).apply(count(1, 1)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ENDER_PEARL_APPLE.get())
@@ -339,7 +338,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/stronghold_library"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_stronghold_library")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DRAGON_APPLE.get())
                     .setWeight(1).apply(count(1, 1)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.LONGEVITY_APPLE.get())
@@ -352,7 +351,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/ancient_city"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_ancient_city")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ECHO_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.VOID_APPLE.get())
@@ -367,7 +366,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/ruined_portal"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_ruined_portal")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.BLAZE_APPLE.get())
                     .setWeight(4).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.NETHERITE_APPLE.get())
@@ -380,7 +379,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/nether_bridge"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_nether_bridge")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.BLAZE_APPLE.get())
                     .setWeight(4).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.WITHER_APPLE.get())
@@ -391,7 +390,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/bastion_treasure"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_bastion_treasure")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.NETHERITE_APPLE.get())
                     .setWeight(3).apply(count(1, 1)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DRAGON_APPLE.get())
@@ -406,7 +405,7 @@ public class LootTableHandler {
         } else if (name.equals(rl("chests/end_city_treasure"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_end_city")
-                .setRolls(ConstantValue.exactly(1))
+                .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.VOID_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.DRAGON_APPLE.get())
@@ -442,7 +441,7 @@ public class LootTableHandler {
                                  LootItem.Builder<?> itemEntry) {
         return LootPool.lootPool()
             .name(name)
-            .setRolls(ConstantValue.exactly(1))
+            .setRolls(LootRolls.of(ModOption.MOB_DROPS))
             .add(itemEntry.setWeight(itemWeight))
             .add(EmptyLootItem.emptyItem().setWeight(emptyWeight))
             .build();

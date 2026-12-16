@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.OrchardCallerItem;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.core.BlockPos;
@@ -268,7 +269,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             // Effects from the other ingredient were already applied in applyToTarget().
             float power = (tag != null && tag.contains("tntExplosionPower"))
                 ? tag.getFloat("tntExplosionPower") : 4.8f;
-            level().explode(this, getX(), getY(), getZ(), power, Level.ExplosionInteraction.TNT);
+            level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
         } else {
             // Normal shake bomb splash VFX
             sl.sendParticles(ParticleTypes.SPLASH,

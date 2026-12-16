@@ -9,9 +9,9 @@ version = "1.21.1_1.0.0"
 displayName = "Ultimate Apple Mod"
 authors = "Maxi"
 description = """
-This mod adds new types of special apples, from ore apples to lucky blocks or apples with effects.
-Using a special table, you can craft an enchantment template apple with an item to apply a specific enchantment to the apple.
-You can combine the apple with a potion, meaning eating it will grant the effect, and much more.
+Over 30 special apples with real effects: ore apples, the Dragon, Void, Time Freeze and Quantum Apple, apple bombs and more.
+Mix any two of them in the Mixer to make a shake that has the effects of both - and some of them are better thrown than drunk.
+Craft the apples, find them in structures or get them from mobs. Everything can be adjusted in the settings.
 """
 
 logoFile="logo.png"

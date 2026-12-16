@@ -31,6 +31,9 @@ dependencies {
 
     modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
+    // Mod Menu — compile-only: adds the settings button when the player has Mod Menu installed
+    modCompileOnly("com.terraformersmc:modmenu:11.0.3") { transitive = false }
+
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }

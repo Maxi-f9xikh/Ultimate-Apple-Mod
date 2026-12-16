@@ -58,9 +58,9 @@ public class TotemAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§6Prevents your next death.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.literal("§7Effect persists across restarts. One use only.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

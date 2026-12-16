@@ -76,9 +76,9 @@ public class VoidAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§6Eat while falling for a massive upward launch!")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.literal("§7Slow Falling carries you safely to the ground.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

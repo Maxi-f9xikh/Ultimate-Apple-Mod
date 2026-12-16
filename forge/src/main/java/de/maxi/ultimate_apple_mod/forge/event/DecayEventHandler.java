@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
@@ -63,6 +64,10 @@ public class DecayEventHandler {
 
             long threshold = getDecayThreshold(stack.getItem());
             if (threshold == 0) continue;
+            if (!ModOption.APPLE_DECAY.isOn()) {
+                DecayHelper.removeTimer(stack);
+                continue;
+            }
 
             CompoundTag tag = NbtCompat.getOrCreateTag(stack);
 

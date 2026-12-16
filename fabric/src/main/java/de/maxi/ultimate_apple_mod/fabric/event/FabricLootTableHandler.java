@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
+import de.maxi.ultimate_apple_mod.event.LootRolls;
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
@@ -11,7 +13,6 @@ import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class FabricLootTableHandler {
@@ -50,7 +51,7 @@ public class FabricLootTableHandler {
             else if (id.equals(rl("entities/zombie"))) {
                 tableBuilder.pool(pool("uam_zombie_pear", 1, 39, item(ModRegistries.BIRNE.get(), 1, 1)));
                 tableBuilder.pool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1))
+                    .setRolls(LootRolls.of(ModOption.MOB_DROPS))
                     .when(LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.THIS,
                         EntityPredicate.Builder.entity()
@@ -67,111 +68,111 @@ public class FabricLootTableHandler {
 
             // ── Chest loot tables ──────────────────────────────────────────────
             else if (id.equals(rl("chests/simple_dungeon")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.IRON_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.ROTTEN_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.BAKED_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/abandoned_mineshaft")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.COPPER_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.ROASTED_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.IRON_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/village/village_weaponsmith")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.IRON_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.COPPER_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(15))
                     .build());
             else if (id.equals(rl("chests/village/village_armorer")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.IRON_APPLE.get()).setWeight(4).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.DIAMOND_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(15))
                     .build());
             else if (id.equals(rl("chests/desert_pyramid")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.HONEY_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.REDSTONE_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.BAKED_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/jungle_temple")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.ORCHARD_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.ENDER_PEARL_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.ECHO_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/woodland_mansion")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.TOTEM_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.DIAMOND_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.MOON_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/pillager_outpost")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.APPLE_BOMB.get()).setWeight(3).apply(count(1, 3)))
                     .add(LootItem.lootTableItem(ModRegistries.IRON_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(15))
                     .build());
             else if (id.equals(rl("chests/buried_treasure")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.DIAMOND_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.PRISM_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(2))
                     .build());
             else if (id.equals(rl("chests/shipwreck_supply")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.PRISM_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.BANANA.get()).setWeight(2).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.BAKED_APPLE.get()).setWeight(2).apply(count(1, 2)))
                     .add(EmptyLootItem.emptyItem().setWeight(4))
                     .build());
             else if (id.equals(rl("chests/stronghold_corridor")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.EMERALD_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.ENDER_PEARL_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(10))
                     .build());
             else if (id.equals(rl("chests/stronghold_library")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.DRAGON_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.LONGEVITY_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(12))
                     .build());
             else if (id.equals(rl("chests/ancient_city")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.ECHO_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.VOID_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.TIME_FREEZE_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(13))
                     .build());
             else if (id.equals(rl("chests/ruined_portal")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.BLAZE_APPLE.get()).setWeight(4).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.NETHERITE_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(15))
                     .build());
             else if (id.equals(rl("chests/nether_bridge")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.BLAZE_APPLE.get()).setWeight(1).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.WITHER_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(2))
                     .build());
             else if (id.equals(rl("chests/bastion_treasure")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.NETHERITE_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.DRAGON_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.NETHER_STAR_APPLE.get()).setWeight(1).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(4))
                     .build());
             else if (id.equals(rl("chests/end_city_treasure")))
-                tableBuilder.pool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.VOID_APPLE.get()).setWeight(3).apply(count(1, 2)))
                     .add(LootItem.lootTableItem(ModRegistries.DRAGON_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.QUANTUM_APPLE.get()).setWeight(2).apply(count(1, 1)))
@@ -187,7 +188,7 @@ public class FabricLootTableHandler {
     }
 
     private static LootPool pool(String name, int itemWeight, int emptyWeight, LootItem.Builder<?> entry) {
-        return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+        return LootPool.lootPool().setRolls(LootRolls.of(ModOption.MOB_DROPS))
             .add(entry.setWeight(itemWeight))
             .add(EmptyLootItem.emptyItem().setWeight(emptyWeight))
             .build();

@@ -1,10 +1,13 @@
 package de.maxi.ultimate_apple_mod.block;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CupItem;
+import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,15 +15,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,13 +37,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class MixerBlockEntityBase extends BlockEntity implements Container, MenuProvider {
+public abstract class MixerBlockEntityBase extends BlockEntity implements WorldlyContainer, MenuProvider {
 
     public static final int SLOT_CUP    = 0;
     public static final int SLOT_ING1   = 1;
     public static final int SLOT_ING2   = 2;
     public static final int SLOT_OUTPUT = 3;
-    public static final int MAX_PROGRESS = 100;
+
+    private static final int[] ALL_SLOTS = {SLOT_CUP, SLOT_ING1, SLOT_ING2, SLOT_OUTPUT};
 
     protected final NonNullList<ItemStack> items =
             NonNullList.withSize(4, ItemStack.EMPTY);
@@ -47,14 +55,23 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
     int progress = 0;
     protected boolean stateDirty = false;
 
+    /** Colours of the finished shake in the jar — on the client filled by the update packet. */
+    private int liquidTop    = ShakeColors.DEFAULT_TOP;
+    private int liquidBottom = ShakeColors.DEFAULT_BOTTOM;
+
     final ContainerData data = new ContainerData() {
-        @Override public int get(int i)         { return i == 0 ? progress : MAX_PROGRESS; }
+        @Override public int get(int i)         { return i == 0 ? progress : maxProgress(); }
         @Override public void set(int i, int v) { if (i == 0) progress = v; }
         @Override public int getCount()         { return 2; }
     };
 
     protected MixerBlockEntityBase(BlockPos pos, BlockState state) {
         super(ModRegistries.MIXER_BLOCK_ENTITY.get(), pos, state);
+    }
+
+    /** Ticks one shake takes (setting "mixerSeconds", default 5 s). */
+    public static int maxProgress() {
+        return ModOption.MIXER_SECONDS.get() * 20;
     }
 
     @Override
@@ -81,7 +98,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
             }
 
             be.progress++;
-            if (be.progress >= MAX_PROGRESS) {
+            if (be.progress >= maxProgress()) {
                 be.consumeSlot(SLOT_CUP);
                 be.consumeSlot(SLOT_ING1);
                 be.consumeSlot(SLOT_ING2);
@@ -131,6 +148,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
 
                 double rawMultiplier = Math.max(c1.durationMultiplier(), c2.durationMultiplier());
                 CompoundTag shakeTag = buildShakeNbt(c1, c2);
+                ShakeColors.store(shakeTag, be.items.get(SLOT_ING1), be.items.get(SLOT_ING2));
                 if (coalMix && !coalTnt) {
                     shakeTag.putBoolean("isCoalFuel", true);
                     // Coal + Longevity doubles the burn time (as far as a furnace can handle it)
@@ -279,6 +297,30 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
                 .setValue(MixerBlock.HAS_JAR,   hasJar)
                 .setValue(MixerBlock.HAS_SHAKE, hasShake);
         if (!newState.equals(state)) level.setBlock(pos, newState, 3);
+
+        // Send the colours of the shake in the jar to the players nearby
+        CompoundTag shake = hasShake ? NbtCompat.getTag(items.get(SLOT_OUTPUT)) : null;
+        int top    = ShakeColors.top(shake);
+        int bottom = ShakeColors.bottom(shake);
+        if (hasShake && (top != liquidTop || bottom != liquidBottom)) {
+            liquidTop    = top;
+            liquidBottom = bottom;
+            level.sendBlockUpdated(pos, newState, newState, 2);
+        }
+    }
+
+    /**
+     * Block tint for the liquid in the jar. Tint index 1 is the upper layer, 2 the
+     * lower one; everything else stays untinted.
+     */
+    public static int liquidTint(@Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
+        if (tintIndex != 1 && tintIndex != 2) return -1;
+        MixerBlockEntityBase mixer = level != null && pos != null
+                && level.getBlockEntity(pos) instanceof MixerBlockEntityBase be ? be : null;
+        int color = tintIndex == 1
+                ? (mixer != null ? mixer.liquidTop    : ShakeColors.DEFAULT_TOP)
+                : (mixer != null ? mixer.liquidBottom : ShakeColors.DEFAULT_BOTTOM);
+        return 0xFF000000 | color;
     }
 
     @Override public int  getContainerSize()           { return items.size(); }
@@ -304,6 +346,17 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
         if (level == null || level.getBlockEntity(worldPosition) != this) return false;
         return player.distanceToSqr(worldPosition.getX()+0.5, worldPosition.getY()+0.5, worldPosition.getZ()+0.5) <= 64.0;
     }
+    // ── Hoppers and pipes ──────────────────────────────────────────────────
+
+    @Override public int[] getSlotsForFace(Direction side) { return ALL_SLOTS; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return canPlaceItem(slot, stack);
+    }
+    /** Only finished shakes leave the Mixer; cup and apples stay until they are mixed. */
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot == SLOT_OUTPUT;
+    }
+
     @Override public void clearContent() { items.clear(); stateDirty = true; setChanged(); }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
@@ -335,5 +388,30 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
         progress = tag.getInt("Progress");
         pendingShakeTag = tag.contains("PendingShake", Tag.TAG_COMPOUND)
                 ? tag.getCompound("PendingShake").copy() : null;
+        if (tag.contains(ShakeColors.TOP)) {
+            liquidTop    = tag.getInt(ShakeColors.TOP);
+            liquidBottom = tag.getInt(ShakeColors.BOTTOM);
+            // Draw the jar again in the new colours
+            if (level != null && level.isClientSide) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+            }
+        } else {
+            CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));
+            liquidTop    = ShakeColors.top(shake);
+            liquidBottom = ShakeColors.bottom(shake);
+        }
+    }
+
+    // ── Client sync: only the colours of the liquid ────────────────────────
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));
+        tag.putInt(ShakeColors.TOP,    ShakeColors.top(shake));
+        tag.putInt(ShakeColors.BOTTOM, ShakeColors.bottom(shake));
+        return tag;
+    }
+    @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

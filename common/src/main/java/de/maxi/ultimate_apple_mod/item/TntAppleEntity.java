@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +40,7 @@ public class TntAppleEntity extends ThrowableItemProjectile {
     private void detonate() {
         if (level().isClientSide()) return;
         // Power 4.0 = vanilla TNT explosion strength, breaks blocks and damages entities
-        level().explode(this, getX(), getY(), getZ(), 4.0f, Level.ExplosionInteraction.TNT);
+        level().explode(this, getX(), getY(), getZ(), 4.0f, ModOption.tntInteraction());
         discard();
     }
 }

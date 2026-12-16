@@ -1,13 +1,10 @@
 package de.maxi.ultimate_apple_mod;
 
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Platform-neutral store for per-player echo apple position data.
- * Replaces Forge's getPersistentData() in common code.
- * Note: not persisted across server restarts (acceptable for this mod).
+ * Platform-neutral access to the echo apple return point of each player.
+ * Stored in {@link PlayerAppleData}, so the point survives a restart.
  */
 public class EchoPositionCache {
 
@@ -23,21 +20,23 @@ public class EchoPositionCache {
         }
     }
 
-    private static final Map<UUID, SavedPosition> positions = new ConcurrentHashMap<>();
-
     public static boolean hasPosition(UUID playerId) {
-        return positions.containsKey(playerId);
+        return PlayerAppleData.get().echoPoints.containsKey(playerId);
     }
 
     public static SavedPosition getPosition(UUID playerId) {
-        return positions.get(playerId);
+        return PlayerAppleData.get().echoPoints.get(playerId);
     }
 
     public static void savePosition(UUID playerId, double x, double y, double z, String dimension) {
-        positions.put(playerId, new SavedPosition(x, y, z, dimension));
+        PlayerAppleData data = PlayerAppleData.get();
+        data.echoPoints.put(playerId, new SavedPosition(x, y, z, dimension));
+        data.setDirty();
     }
 
     public static void clearPosition(UUID playerId) {
-        positions.remove(playerId);
+        PlayerAppleData data = PlayerAppleData.get();
+        data.echoPoints.remove(playerId);
+        data.setDirty();
     }
 }
