@@ -78,8 +78,9 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         if (level().isClientSide()) return;
         Entity hit = result.getEntity();
         if (hit instanceof LivingEntity living) {
-            applyToTarget(living, getShakeTag(), getX(), getY(), getZ());
+            applyToTarget(living, getShakeTag());
         }
+        applyOnImpact(getShakeTag(), result.getLocation());
         explode();
     }
 
@@ -91,7 +92,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         CompoundTag tag = getShakeTag();
         double cx = getX(), cy = getY(), cz = getZ();
         level().getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
-            .forEach(e -> applyToTarget(e, tag, cx, cy, cz));
+            .forEach(e -> applyToTarget(e, tag));
+        applyOnImpact(tag, result.getLocation());
         explode();
     }
 
@@ -101,9 +103,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
      * Applies all effects stored in the shake tag to the given target.
      * Special-flag effects (voidLaunch, rewindEffect, …) are handled here too.
      */
-    private void applyToTarget(LivingEntity target, @Nullable CompoundTag tag,
-                                double cx, double cy, double cz) {
-        if (tag == null || !(level() instanceof ServerLevel serverLevel)) return;
+    private void applyToTarget(LivingEntity target, @Nullable CompoundTag tag) {
+        if (tag == null) return;
 
         // ── clearsEffects ────────────────────────────────────────────────────
         // Cleanse first; the shake's OWN stored effects (e.g. Honey's Slowness)
@@ -134,7 +135,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         // ── Void launch — launch the hit entity upward ───────────────────────
         if (tag.getBoolean("voidLaunch")) {
             Vec3 motion = target.getDeltaMovement();
-            boolean falling = motion.y < -0.05;
+            boolean falling = VoidAppleItem.isFalling(target);
             if (falling) {
                 target.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
             } else {
@@ -147,12 +148,6 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             }
         }
 
-        // ── Orchard spawn — plant trees at impact location ───────────────────
-        if (tag.getBoolean("orchardSpawn")) {
-            BlockPos impactPos = new BlockPos((int) cx, (int) cy, (int) cz);
-            OrchardCallerItem.plantTrees(serverLevel, impactPos, serverLevel.getRandom(), 6);
-        }
-
         // ── Player-only effects ──────────────────────────────────────────────
         if (target instanceof ServerPlayer player) {
 
@@ -161,6 +156,10 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                 Vec3 oldPos = RewindPositionCache.getPositionTenSecondsAgo(player);
                 if (oldPos != null) {
                     player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
+                    // Forget the fall that happened before the rewind
+                    player.resetFallDistance();
+                    player.setDeltaMovement(player.getDeltaMovement().x, 0,
+                        player.getDeltaMovement().z);
                     player.displayClientMessage(
                         net.minecraft.network.chat.Component.translatable(
                             "message.ultimate_apple_mod.rewind"), true);
@@ -172,8 +171,20 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                 int range = tag.contains("enderTeleportRange") ? tag.getInt("enderTeleportRange") : 256;
                 performEnderTeleport(player, range);
             }
+        }
+    }
 
-            // Dragon charges go to the THROWER, not the hit player
+    /**
+     * Effects that happen once per throw, no matter how many entities were hit:
+     * the orchard at the impact location and the rewards for the thrower.
+     */
+    private void applyOnImpact(@Nullable CompoundTag tag, Vec3 impact) {
+        if (tag == null || !(level() instanceof ServerLevel serverLevel)) return;
+
+        // ── Orchard spawn — plant trees at impact location ───────────────────
+        if (tag.getBoolean("orchardSpawn")) {
+            OrchardCallerItem.plantTrees(serverLevel,
+                BlockPos.containing(impact.x, impact.y, impact.z), serverLevel.getRandom(), 6);
         }
 
         // ── Thrower-only rewards ─────────────────────────────────────────────
@@ -217,6 +228,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     teleportPos.getX() + 0.5,
                     teleportPos.getY(),
                     teleportPos.getZ() + 0.5);
+                player.resetFallDistance();
                 player.hurt(level.damageSources().fall(), 5.0f);
                 level.playSound(null, player.blockPosition(),
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);

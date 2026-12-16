@@ -18,11 +18,14 @@ public class FabricMobDropHandler {
                     spawnAt(entity, new ItemStack(ModRegistries.NETHER_STAR_APPLE.get()));
                 }
             } else if (entity instanceof Evoker) {
-                // 30 % chance Totem Apple, 70 % chance vanilla Totem of Undying
-                ItemStack reward = entity.getRandom().nextDouble() < 0.3
-                    ? new ItemStack(ModRegistries.TOTEM_APPLE.get())
-                    : new ItemStack(Items.TOTEM_OF_UNDYING);
-                spawnAt(entity, reward);
+                // The vanilla loot table has just dropped a Totem of Undying.
+                // 30 % chance: turn that totem into a Totem Apple.
+                if (entity.getRandom().nextDouble() < 0.3) {
+                    entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.0),
+                            drop -> drop.tickCount == 0 && drop.getItem().is(Items.TOTEM_OF_UNDYING))
+                        .stream().findFirst()
+                        .ifPresent(drop -> drop.setItem(new ItemStack(ModRegistries.TOTEM_APPLE.get())));
+                }
             }
         });
     }

@@ -15,7 +15,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -149,11 +149,11 @@ public class QuantumAppleItem extends Item {
                 ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
         }
 
-        // ── Wither curse — Wither II on nearby mobs ───────────────────────
+        // ── Wither curse — Wither II on nearby hostile mobs ───────────────
         if (chosen.witherCurse()) {
             AABB area = player.getBoundingBox().inflate(8.0);
             List<LivingEntity> mobs = level.getEntitiesOfClass(
-                LivingEntity.class, area, e -> e != player && e instanceof Mob);
+                LivingEntity.class, area, e -> e != player && e instanceof Enemy);
             for (LivingEntity mob : mobs) {
                 mob.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 60, 1));
             }
@@ -167,7 +167,7 @@ public class QuantumAppleItem extends Item {
         // ── Void launch ───────────────────────────────────────────────────
         if (chosen.voidLaunch()) {
             Vec3 motion = player.getDeltaMovement();
-            boolean falling = motion.y < -0.05;
+            boolean falling = VoidAppleItem.isFalling(player);
             if (falling) {
                 player.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
             } else {
@@ -217,7 +217,7 @@ public class QuantumAppleItem extends Item {
         if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
             components.add(Component.literal("§7Every effect from every registered apple")
                 .withStyle(ChatFormatting.GRAY));
-            components.add(Component.literal("§7is equally possible — including special")
+            components.add(Component.literal("§7is possible (60% good, 40% bad), also")
                 .withStyle(ChatFormatting.GRAY));
             components.add(Component.literal("§7abilities like void launch, rewind,")
                 .withStyle(ChatFormatting.GRAY));

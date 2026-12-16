@@ -37,13 +37,23 @@ public class VoidAppleItem extends Item {
             .stacksTo(64));
     }
 
+    /**
+     * True while the entity is falling through the air.
+     *
+     * The server keeps a downward velocity of about -0.08 even for an entity that
+     * stands still, so the vertical speed alone would report everybody as falling.
+     */
+    static boolean isFalling(LivingEntity entity) {
+        return !entity.onGround() && entity.getDeltaMovement().y < -0.05;
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
         if (!level.isClientSide && entity instanceof ServerPlayer player) {
             Vec3 motion = player.getDeltaMovement();
-            boolean falling = motion.y < -0.05;
+            boolean falling = isFalling(player);
 
             if (falling) {
                 // Emergency rescue: ~55+ blocks upward, horizontal dampened

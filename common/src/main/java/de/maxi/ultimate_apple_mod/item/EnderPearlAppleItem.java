@@ -67,6 +67,9 @@ public class EnderPearlAppleItem extends Item {
                             teleportPos.getZ() + 0.5
                     );
 
+                    // Der Sturz vor dem Teleport zählt nicht mehr (wie bei der Vanilla-Enderperle)
+                    player.resetFallDistance();
+
                     // Enderperlen-Schaden (2.5 Herzen)
                     player.hurt(level.damageSources().fall(), 5.0F);
 

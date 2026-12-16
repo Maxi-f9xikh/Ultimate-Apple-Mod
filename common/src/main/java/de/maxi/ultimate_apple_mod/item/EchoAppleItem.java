@@ -93,6 +93,7 @@ public class EchoAppleItem extends Item {
                 20, 0.5, 1.0, 0.5, 0.1);
 
             player.teleportTo(x, y, z);
+            player.resetFallDistance();
             level.playSound(null, x, y, z,
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
 

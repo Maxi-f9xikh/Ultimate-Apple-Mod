@@ -207,7 +207,7 @@ public class LootTableHandler {
                 .add(EmptyLootItem.emptyItem().setWeight(13))
                 .build());
 
-        } else if (name.equals(rl("chests/mineshaft"))) {
+        } else if (name.equals(rl("chests/abandoned_mineshaft"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_mineshaft")
                 .setRolls(ConstantValue.exactly(1))
@@ -309,7 +309,7 @@ public class LootTableHandler {
                 .add(EmptyLootItem.emptyItem().setWeight(5))
                 .build());
 
-        } else if (name.equals(rl("chests/shipwreck/supply"))) {
+        } else if (name.equals(rl("chests/shipwreck_supply"))) {
             event.getTable().addPool(LootPool.lootPool()
                 .name("uam_shipwreck_supply")
                 .setRolls(ConstantValue.exactly(1))
