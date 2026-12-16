@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -44,7 +45,7 @@ public class MobDropEventHandler {
         // ── Wither: 50 % chance to also drop Wither Apple + Nether Star Apple ──
         // Vanilla always drops 1 Nether Star. We add a 50 % bonus pack on top.
         if (entity instanceof WitherBoss) {
-            if (RNG.nextDouble() < 0.5) {
+            if (RNG.nextDouble() < LootRolls.mobDropChance(0.5)) {
                 addDrop(event, new ItemStack(ultimate_apple_modForge.WITHER_APPLE.get()));
                 addDrop(event, new ItemStack(ultimate_apple_modForge.NETHER_STAR_APPLE.get()));
             }
@@ -54,7 +55,7 @@ public class MobDropEventHandler {
         // Remove the vanilla guaranteed Totem of Undying, then roll: 30 % Totem Apple.
         else if (entity instanceof Evoker) {
             event.getDrops().removeIf(drop -> drop.getItem().getItem() == Items.TOTEM_OF_UNDYING);
-            ItemStack reward = RNG.nextDouble() < 0.3
+            ItemStack reward = RNG.nextDouble() < LootRolls.mobDropChance(0.3)
                 ? new ItemStack(ultimate_apple_modForge.TOTEM_APPLE.get())
                 : new ItemStack(Items.TOTEM_OF_UNDYING);
             event.getDrops().add(new ItemEntity(

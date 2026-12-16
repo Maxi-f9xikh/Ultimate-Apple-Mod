@@ -1,11 +1,14 @@
 package de.maxi.ultimate_apple_mod.fabric;
 
+import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -17,6 +20,8 @@ import org.lwjgl.glfw.GLFW;
 public class FabricModClient implements ClientModInitializer {
 
     public static KeyMapping FIRE_DRAGON_BREATH_KEY;
+    /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
+    public static KeyMapping OPEN_SETTINGS_KEY;
 
     @Override
     public void onInitializeClient() {
@@ -26,6 +31,10 @@ public class FabricModClient implements ClientModInitializer {
             "key.ultimate_apple_mod.fire_dragon_breath",
             InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_LEFT,
+            "key.categories.ultimate_apple_mod"));
+        OPEN_SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            "key.ultimate_apple_mod.open_settings",
+            GLFW.GLFW_KEY_UNKNOWN,
             "key.categories.ultimate_apple_mod"));
 
         // ── Entity renderers ──────────────────────────────────────────────────
@@ -43,6 +52,12 @@ public class FabricModClient implements ClientModInitializer {
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
             de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER,
             net.minecraft.client.renderer.RenderType.cutoutMipped());
+
+        // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
+        ColorProviderRegistry.ITEM.register(ShakeColors::itemTint, ModRegistries.SHAKE_ITEM.get());
+        ColorProviderRegistry.BLOCK.register(
+            (state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
+            de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();

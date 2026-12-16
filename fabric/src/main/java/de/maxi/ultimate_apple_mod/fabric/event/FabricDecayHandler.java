@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.nbt.CompoundTag;
@@ -24,6 +25,10 @@ public class FabricDecayHandler {
 
                         long threshold = DecayHelper.getDecayThreshold(stack.getItem());
                         if (threshold == 0) continue;
+                        if (!ModOption.APPLE_DECAY.isOn()) {
+                            DecayHelper.removeTimer(stack);
+                            continue;
+                        }
 
                         CompoundTag tag = stack.getOrCreateTag();
                         if (!tag.contains(DecayHelper.DECAY_TAG)) {

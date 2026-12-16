@@ -173,9 +173,9 @@ public class OrchardCallerItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§aEating this apple calls an orchard!")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.orchard_apple.line1")
             .withStyle(ChatFormatting.GREEN));
-        components.add(Component.literal("§7Spawns up to 4 biome-native trees (mixed species where possible).")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.orchard_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

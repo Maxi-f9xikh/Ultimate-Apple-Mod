@@ -516,13 +516,13 @@ public final class ultimate_apple_modForge {
         ITEMS.register("cup", CupItem::new);
 
     public static final RegistryObject<Item> SHAKE_ITEM =
-        ITEMS.register("shake", ShakeItem::new);
+        ITEMS.register("shake", () -> new ShakeItem(CUP_ITEM.get()));
 
     // ── Creative Tab ─────────────────────────────────────────────────────────
 
     public static final RegistryObject<CreativeModeTab> ULTIMATE_TAB = TABS.register("ultimate_tab", () ->
         CreativeModeTab.builder()
-            .title(Component.literal("Ultimate Apple Mod"))
+            .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
             .icon(() -> new ItemStack(DIAMOND_APPLE.get()))
             .displayItems((parameters, output) -> {
                 output.accept(LAPISLAZULI_APPLE.get());

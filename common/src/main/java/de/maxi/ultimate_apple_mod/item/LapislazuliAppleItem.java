@@ -55,9 +55,7 @@ public class LapislazuliAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("§9Grants +" + XP_LEVELS + " experience levels on eat.")
+        components.add(Component.translatable("tooltip.ultimate_apple_mod.lapislazuli_apple.line1", XP_LEVELS)
             .withStyle(ChatFormatting.BLUE));
-        components.add(Component.literal("§7Night Vision · Luck I — 5 & 2 min")
-            .withStyle(ChatFormatting.GRAY));
     }
 }

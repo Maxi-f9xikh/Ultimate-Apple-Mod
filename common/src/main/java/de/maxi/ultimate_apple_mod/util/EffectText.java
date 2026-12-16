@@ -1,0 +1,34 @@
+package de.maxi.ultimate_apple_mod.util;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.effect.MobEffect;
+
+/** Tooltip line for one effect, e.g. "  Speed II (1:30)". */
+public final class EffectText {
+
+    public static Component line(MobEffect effect, int amplifier, int ticks) {
+        MutableComponent line = Component.literal("  ").withStyle(ChatFormatting.GRAY)
+            .append(effect.getDisplayName());
+        if (amplifier > 0) line.append(" " + roman(amplifier + 1));
+        return line.append(Component.literal(" (" + time(ticks) + ")").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** Minutes and seconds like on vanilla potions, e.g. "1:30". */
+    public static String time(long ticks) {
+        long seconds = ticks / 20;
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    private static String roman(int n) {
+        return switch (n) {
+            case 2  -> "II";   case 3 -> "III"; case 4 -> "IV";
+            case 5  -> "V";    case 6 -> "VI";  case 7 -> "VII";
+            case 8  -> "VIII"; case 9 -> "IX";  case 10 -> "X";
+            default -> String.valueOf(n);
+        };
+    }
+
+    private EffectText() {}
+}

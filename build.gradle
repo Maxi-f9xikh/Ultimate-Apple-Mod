@@ -35,6 +35,12 @@ subprojects {
             url = "https://maven.blamejared.com/"
             content { includeGroup "mezz.jei" }
         }
+        // Mod Menu (settings button on Fabric)
+        maven {
+            name = "TerraformersMC"
+            url = "https://maven.terraformersmc.com/releases/"
+            content { includeGroup "com.terraformersmc" }
+        }
     }
 
     dependencies {
