@@ -227,11 +227,12 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*15, 0), 1f).build())
             .stacksTo(64)));
         Item prismApple  = reg("prism_apple",  new PrismAppleItem());
-        Item banana = reg("banana", new Item(new Item.Properties()
+        Item banana = reg("banana", new BananaItem(new Item.Properties()
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.5f).build())
             .stacksTo(64)));
         Item cupItem   = reg("cup",   new CupItem());
         Item shakeItem = reg("shake", new ShakeItem(cupItem));
+        Item shakeBook = reg("shake_book", new ShakeBookItem());
 
         // ── 3. Entity types ───────────────────────────────────────────────────
         EntityType<AppleBombEntity> appleBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
@@ -310,6 +311,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.BANANA                       = () -> banana;
         ModRegistries.CUP_ITEM                     = () -> cupItem;
         ModRegistries.SHAKE_ITEM                   = () -> shakeItem;
+        ModRegistries.SHAKE_BOOK                   = () -> shakeBook;
+        ModRegistries.BANANA_PEEL_ITEM             = () -> ModBlocks.BANANA_PEEL_ITEM;
         ModRegistries.APPLE_BOMB_ENTITY            = () -> appleBombEntity;
         ModRegistries.SHAKE_BOMB_ENTITY            = () -> shakeBombEntity;
         ModRegistries.TNT_APPLE_ENTITY             = () -> tntAppleEntity;
@@ -329,6 +332,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ComposterBlock.COMPOSTABLES.put(roastedApple,       0.65f);
         ComposterBlock.COMPOSTABLES.put(birne,              0.65f);
         ComposterBlock.COMPOSTABLES.put(banana,             0.65f);
+        ComposterBlock.COMPOSTABLES.put(ModBlocks.BANANA_PEEL_ITEM, 0.30f);
         ComposterBlock.COMPOSTABLES.put(blazeApple,         0.65f);
         ComposterBlock.COMPOSTABLES.put(honeyApple,         0.65f);
         ComposterBlock.COMPOSTABLES.put(moonApple,          0.65f);
@@ -386,8 +390,9 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                     output.accept(dragonApple); output.accept(netherStarApple); output.accept(dirtApple);
                     output.accept(totemApple); output.accept(quantumApple); output.accept(voidApple);
                     output.accept(timeFreezeApple); output.accept(longevityApple); output.accept(prismApple);
-                    output.accept(banana); output.accept(cupItem); output.accept(shakeItem);
-                    output.accept(ModBlocks.MIXER_ITEM);
+                    output.accept(banana); output.accept(ModBlocks.BANANA_PEEL_ITEM);
+                    output.accept(cupItem); output.accept(shakeItem);
+                    output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);
                 })
                 .build());
 

@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.forge.block;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 
+import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
@@ -35,6 +36,13 @@ public class ModBlocks {
     /** Block item that places the mixer — goes in all item registries. */
     public static final RegistryObject<Item> MIXER_ITEM =
         ITEMS.register("mixer", () -> new BlockItem(MIXER.get(), new Item.Properties()));
+
+    // ── Banana Peel ────────────────────────────────────────────────────────
+
+    public static final RegistryObject<Block> BANANA_PEEL = BLOCKS.register("banana_peel", BananaPeelBlock::new);
+
+    public static final RegistryObject<Item> BANANA_PEEL_ITEM =
+        ITEMS.register("banana_peel", () -> new BlockItem(BANANA_PEEL.get(), new Item.Properties()));
 
     // ── Register both DeferredRegisters ───────────────────────────────────
 

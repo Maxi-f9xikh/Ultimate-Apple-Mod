@@ -65,6 +65,8 @@ public class ModRegistries {
     public static Supplier<Item> LONGEVITY_APPLE;
     public static Supplier<Item> PRISM_APPLE;
     public static Supplier<Item> BANANA;
+    public static Supplier<Item> BANANA_PEEL_ITEM;
+    public static Supplier<Item> SHAKE_BOOK;
     public static Supplier<Item> CUP_ITEM;
     public static Supplier<Item> SHAKE_ITEM;
 

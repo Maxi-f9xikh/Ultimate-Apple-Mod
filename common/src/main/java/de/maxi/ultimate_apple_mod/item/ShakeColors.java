@@ -53,6 +53,7 @@ public final class ShakeColors {
         put("dirt_apple",    0x8A6440);
         put("honey_apple",   0xEC9208);
         put("pear_apple",    0xC9D64C);
+        put("banana",        0xF6DC6E);
         // Magic
         put("blaze_apple",       0xFF8C1A);
         put("ender_pearl_apple", 0x1F7D6A);
