@@ -32,6 +32,8 @@ import de.maxi.ultimate_apple_mod.item.DragonAppleItem;
 import de.maxi.ultimate_apple_mod.item.HoneyAppleItem;
 import de.maxi.ultimate_apple_mod.item.OrchardCallerItem;
 import de.maxi.ultimate_apple_mod.item.RewindAppleItem;
+import de.maxi.ultimate_apple_mod.item.BananaItem;
+import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import de.maxi.ultimate_apple_mod.item.ShakeItem;
 import de.maxi.ultimate_apple_mod.item.WitherAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
@@ -502,7 +504,7 @@ public final class ultimate_apple_modForge {
     // ── Banana ───────────────────────────────────────────────────────────────
 
     public static final Supplier<Item> BANANA = ITEMS.register("banana", () ->
-        new Item(new Item.Properties()
+        new BananaItem(new Item.Properties()
             .food(new FoodProperties.Builder()
                 .nutrition(4)
                 .saturationModifier(0.5f)
@@ -516,6 +518,9 @@ public final class ultimate_apple_modForge {
 
     public static final Supplier<Item> SHAKE_ITEM =
         ITEMS.register("shake", () -> new ShakeItem(CUP_ITEM.get()));
+
+    public static final Supplier<Item> SHAKE_BOOK =
+        ITEMS.register("shake_book", ShakeBookItem::new);
 
     // ── Creative Tab ─────────────────────────────────────────────────────────
 
@@ -565,9 +570,11 @@ public final class ultimate_apple_modForge {
                 output.accept(LONGEVITY_APPLE.get());
                 output.accept(PRISM_APPLE.get());
                 output.accept(BANANA.get());
+                output.accept(ModBlocks.BANANA_PEEL_ITEM.get());
                 output.accept(CUP_ITEM.get());
                 output.accept(SHAKE_ITEM.get());
                 output.accept(ModBlocks.MIXER_ITEM.get());
+                output.accept(SHAKE_BOOK.get());
             })
             .build());
 
@@ -643,6 +650,8 @@ public final class ultimate_apple_modForge {
         ModRegistries.BANANA                       = BANANA;
         ModRegistries.CUP_ITEM                     = CUP_ITEM;
         ModRegistries.SHAKE_ITEM                   = SHAKE_ITEM;
+        ModRegistries.SHAKE_BOOK                   = SHAKE_BOOK;
+        ModRegistries.BANANA_PEEL_ITEM             = ModBlocks.BANANA_PEEL_ITEM;
 
         // ── Entity types ──────────────────────────────────────────────────────
         ModRegistries.APPLE_BOMB_ENTITY    = APPLE_BOMB_ENTITY;

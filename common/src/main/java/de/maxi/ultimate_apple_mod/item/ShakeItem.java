@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
@@ -23,6 +24,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
@@ -123,6 +125,16 @@ public class ShakeItem extends Item {
 
         // Not a bomb — drink normally
         return super.use(level, player, hand);
+    }
+
+    // ── Shake Book ──────────────────────────────────────────────────────────
+
+    /** Writes the shake down for the Shake Book, no matter how the player got it. */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean held) {
+        if (entity instanceof ServerPlayer player && (level.getGameTime() + slot) % 10 == 0) {
+            ShakeBook.discover(player, NbtCompat.getTag(stack));
+        }
     }
 
     // ── Consumption ─────────────────────────────────────────────────────────
@@ -267,6 +279,8 @@ public class ShakeItem extends Item {
                 .withStyle(ChatFormatting.GRAY));
             return;
         }
+
+        ShakeBook.names(tag).ifPresent(names -> components.add(names.withStyle(ChatFormatting.GRAY)));
 
         ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
         if (!effectsList.isEmpty()) {

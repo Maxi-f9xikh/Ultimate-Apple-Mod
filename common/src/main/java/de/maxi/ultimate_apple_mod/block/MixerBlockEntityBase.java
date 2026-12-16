@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.block;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CupItem;
@@ -19,6 +20,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -113,51 +115,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             be.setChanged();
         } else {
             if (be.canStartMix()) {
-                MixerRecipes.ShakeContribution c1 =
-                        MixerRecipes.getContribution(be.items.get(SLOT_ING1)).get();
-                MixerRecipes.ShakeContribution c2 =
-                        MixerRecipes.getContribution(be.items.get(SLOT_ING2)).get();
-
-                ResourceLocation quantumId = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "quantum_apple");
-                var rng = level.getRandom();
-                List<MixerRecipes.ShakeContribution> pool = MixerRecipes.getRandomizableContributions();
-                if (!pool.isEmpty()) {
-                    if (quantumId.equals(BuiltInRegistries.ITEM.getKey(be.items.get(SLOT_ING1).getItem())))
-                        c1 = pool.get(rng.nextInt(pool.size()));
-                    if (quantumId.equals(BuiltInRegistries.ITEM.getKey(be.items.get(SLOT_ING2).getItem())))
-                        c2 = pool.get(rng.nextInt(pool.size()));
-                }
-
-                ResourceLocation COAL_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "coal_apple");
-                ResourceLocation TNT_ID  = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "tnt_apple");
-                ResourceLocation BOMB_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "apple_bomb");
-                ResourceLocation id1 = BuiltInRegistries.ITEM.getKey(be.items.get(SLOT_ING1).getItem());
-                ResourceLocation id2 = BuiltInRegistries.ITEM.getKey(be.items.get(SLOT_ING2).getItem());
-
-                boolean coalTnt  = (COAL_ID.equals(id1) && TNT_ID.equals(id2)) || (TNT_ID.equals(id1) && COAL_ID.equals(id2));
-                boolean coalBomb = (COAL_ID.equals(id1) && BOMB_ID.equals(id2)) || (BOMB_ID.equals(id1) && COAL_ID.equals(id2));
-                boolean coalMix  = COAL_ID.equals(id1) || COAL_ID.equals(id2);
-
-                if (coalTnt) {
-                    if (COAL_ID.equals(id1)) c1 = emptyContribution();
-                    else                     c2 = emptyContribution();
-                } else if (coalBomb) {
-                    if (COAL_ID.equals(id1)) c1 = withDoubledDuration(c1);
-                    else                     c2 = withDoubledDuration(c2);
-                }
-
-                double rawMultiplier = Math.max(c1.durationMultiplier(), c2.durationMultiplier());
-                CompoundTag shakeTag = buildShakeNbt(c1, c2);
-                ShakeColors.store(shakeTag, be.items.get(SLOT_ING1), be.items.get(SLOT_ING2));
-                if (coalMix && !coalTnt) {
-                    shakeTag.putBoolean("isCoalFuel", true);
-                    // Coal + Longevity doubles the burn time (as far as a furnace can handle it)
-                    int burnTime = (rawMultiplier >= 2.0)
-                        ? Math.min(CoalAppleItem.SHAKE_BURN_TIME * 2, CoalAppleItem.MAX_BURN_TIME)
-                        : CoalAppleItem.SHAKE_BURN_TIME;
-                    shakeTag.putInt("coalFuelBurnTime", burnTime);
-                }
-                be.pendingShakeTag = shakeTag;
+                be.pendingShakeTag = mix(be.items.get(SLOT_ING1), be.items.get(SLOT_ING2), level.getRandom());
                 be.progress = 0;
                 be.stateDirty = true;
                 be.setChanged();
@@ -183,6 +141,57 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         if (MixerRecipes.areIncompatible(ing1, ing2)) return false;
         return MixerRecipes.getContribution(ing1).isPresent()
                 && MixerRecipes.getContribution(ing2).isPresent();
+    }
+
+    /**
+     * The tag of the shake made of two mixable items. Without {@code random} the
+     * effect a Quantum Apple would add stays out (preview in the Shake Book).
+     */
+    public static CompoundTag mix(ItemStack first, ItemStack second, @Nullable RandomSource random) {
+        MixerRecipes.ShakeContribution c1 =
+                MixerRecipes.getContribution(first).get();
+        MixerRecipes.ShakeContribution c2 =
+                MixerRecipes.getContribution(second).get();
+
+        ResourceLocation quantumId = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "quantum_apple");
+        List<MixerRecipes.ShakeContribution> pool = random == null
+            ? List.of(emptyContribution()) : MixerRecipes.getRandomizableContributions();
+        if (quantumId.equals(BuiltInRegistries.ITEM.getKey(first.getItem())))
+            c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
+        if (quantumId.equals(BuiltInRegistries.ITEM.getKey(second.getItem())))
+            c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
+
+        ResourceLocation COAL_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "coal_apple");
+        ResourceLocation TNT_ID  = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "tnt_apple");
+        ResourceLocation BOMB_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "apple_bomb");
+        ResourceLocation id1 = BuiltInRegistries.ITEM.getKey(first.getItem());
+        ResourceLocation id2 = BuiltInRegistries.ITEM.getKey(second.getItem());
+
+        boolean coalTnt  = (COAL_ID.equals(id1) && TNT_ID.equals(id2)) || (TNT_ID.equals(id1) && COAL_ID.equals(id2));
+        boolean coalBomb = (COAL_ID.equals(id1) && BOMB_ID.equals(id2)) || (BOMB_ID.equals(id1) && COAL_ID.equals(id2));
+        boolean coalMix  = COAL_ID.equals(id1) || COAL_ID.equals(id2);
+
+        if (coalTnt) {
+            if (COAL_ID.equals(id1)) c1 = emptyContribution();
+            else                     c2 = emptyContribution();
+        } else if (coalBomb) {
+            if (COAL_ID.equals(id1)) c1 = withDoubledDuration(c1);
+            else                     c2 = withDoubledDuration(c2);
+        }
+
+        double rawMultiplier = Math.max(c1.durationMultiplier(), c2.durationMultiplier());
+        CompoundTag shakeTag = buildShakeNbt(c1, c2);
+        ShakeColors.store(shakeTag, first, second);
+        shakeTag.putString(ShakeBook.INGREDIENTS, ShakeBook.pair(first.getItem(), second.getItem()));
+        if (coalMix && !coalTnt) {
+            shakeTag.putBoolean("isCoalFuel", true);
+            // Coal + Longevity doubles the burn time (as far as a furnace can handle it)
+            int burnTime = (rawMultiplier >= 2.0)
+                ? Math.min(CoalAppleItem.SHAKE_BURN_TIME * 2, CoalAppleItem.MAX_BURN_TIME)
+                : CoalAppleItem.SHAKE_BURN_TIME;
+            shakeTag.putInt("coalFuelBurnTime", burnTime);
+        }
+        return shakeTag;
     }
 
     private static CompoundTag buildShakeNbt(MixerRecipes.ShakeContribution c1,

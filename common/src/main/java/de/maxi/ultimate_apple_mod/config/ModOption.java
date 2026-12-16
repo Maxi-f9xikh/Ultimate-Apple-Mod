@@ -23,6 +23,10 @@ public enum ModOption {
     APPLE_DECAY("applesRot"),
     /** Off: Copper Apples keep their stage. */
     COPPER_OXIDATION("copperApplesOxidize"),
+    /** Off: banana peels are only decoration. */
+    BANANA_PEEL("bananaPeelsSlip"),
+    /** Off: players get no Shake Book when they join a world for the first time. */
+    START_BOOK("startWithShakeBook"),
     /** How long the Mixer needs for one shake, in seconds. */
     MIXER_SECONDS("mixerSeconds", 5, 1, 2, 3, 5, 8, 10, 15, 20),
     /** Chance for apples dropped by mobs, in percent of the normal chance. */
