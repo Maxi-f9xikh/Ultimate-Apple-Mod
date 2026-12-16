@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Coal Apple — can be eaten (bad effects via FoodProperties), used as furnace
- * fuel (burns for 20 000 ticks = 100 items, same as a lava bucket), and mixed
+ * fuel (burns for 11 200 ticks = 56 items), and mixed
  * in the Mixer for special combo behaviour.
  */
 public class CoalAppleItem extends Item {
@@ -28,10 +28,17 @@ public class CoalAppleItem extends Item {
     /**
      * Burn time of a coal-infused shake in ticks.
      * Equal to a lava bucket (20 000 t = exactly 100 items smelted).
-     * When mixed with a Longevity Apple the Mixer doubles this to
-     * 40 000 t = 200 items.
+     * When mixed with a Longevity Apple the Mixer doubles this, up to
+     * {@link #MAX_BURN_TIME}.
      */
     public static final int SHAKE_BURN_TIME = 20_000;
+
+    /**
+     * Longest burn time a furnace can handle: 32 000 t = 160 items.
+     * Furnaces save the remaining time as a short (max. 32 767). A higher value
+     * turns negative when the world is saved, and the rest of the fuel is lost.
+     */
+    public static final int MAX_BURN_TIME = 32_000;
 
     public CoalAppleItem(Properties properties) {
         super(properties);

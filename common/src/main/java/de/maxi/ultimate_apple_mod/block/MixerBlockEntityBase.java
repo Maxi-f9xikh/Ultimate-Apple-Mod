@@ -133,9 +133,9 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
                 CompoundTag shakeTag = buildShakeNbt(c1, c2);
                 if (coalMix && !coalTnt) {
                     shakeTag.putBoolean("isCoalFuel", true);
-                    // Coal + Longevity doubles the burn time
+                    // Coal + Longevity doubles the burn time (as far as a furnace can handle it)
                     int burnTime = (rawMultiplier >= 2.0)
-                        ? CoalAppleItem.SHAKE_BURN_TIME * 2
+                        ? Math.min(CoalAppleItem.SHAKE_BURN_TIME * 2, CoalAppleItem.MAX_BURN_TIME)
                         : CoalAppleItem.SHAKE_BURN_TIME;
                     shakeTag.putInt("coalFuelBurnTime", burnTime);
                 }
@@ -291,6 +291,11 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Contai
     }
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
     @Override public void setItem(int slot, ItemStack stack) {
+        // The result is fixed when mixing starts, so a swapped ingredient must restart it
+        if (pendingShakeTag != null && slot != SLOT_OUTPUT && !ItemStack.isSameItem(items.get(slot), stack)) {
+            pendingShakeTag = null;
+            progress = 0;
+        }
         items.set(slot, stack);
         if (stack.getCount() > getMaxStackSize()) stack.setCount(getMaxStackSize());
         stateDirty = true; setChanged();

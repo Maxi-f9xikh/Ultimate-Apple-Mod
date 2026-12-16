@@ -1,0 +1,118 @@
+{
+  "values": {
+    "ultimate_apple_mod:rotten_apple": {
+      "chance": 0.3
+    },
+    "ultimate_apple_mod:burnt_apple": {
+      "chance": 0.3
+    },
+    "ultimate_apple_mod:dirt_apple": {
+      "chance": 0.3
+    },
+    "ultimate_apple_mod:tnt_apple": {
+      "chance": 0.3
+    },
+    "ultimate_apple_mod:coal_apple": {
+      "chance": 0.3
+    },
+    "ultimate_apple_mod:baked_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:roasted_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:pear_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:banana": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:blaze_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:honey_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:moon_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:iron_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:exposed_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:weathered_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:oxidized_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:waxed_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:waxed_exposed_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:waxed_weathered_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:waxed_oxidized_copper_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:lapislazuli_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:redstone_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:emerald_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:diamond_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:netherite_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:prism_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:time_freeze_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:void_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:ender_pearl_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:echo_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:rewind_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:longevity_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:quantum_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:wither_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:dragon_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:totem_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:orchard_apple": {
+      "chance": 0.85
+    }
+  }
+}

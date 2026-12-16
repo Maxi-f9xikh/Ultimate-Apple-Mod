@@ -87,7 +87,9 @@ public class TimeFreezeEffect extends MobEffect {
                 // Disable AI once — this stops all movement, pathfinding, attacks, etc.
                 // Skip mobs that are already frozen so we don't redo the map writes
                 // for every mob in range on every single tick.
-                if (!FrozenMobCache.isFrozen(mob.getUUID())) {
+                // Mobs without AI (statues, display mobs) stand still anyway; freezing
+                // them would switch their AI on when the effect ends.
+                if (!mob.isNoAi() && !FrozenMobCache.isFrozen(mob.getUUID())) {
                     mob.setNoAi(true);
                     // Persisted marker — lets the entity-load handlers restore AI
                     // even after a server restart or chunk unload orphaned the cache

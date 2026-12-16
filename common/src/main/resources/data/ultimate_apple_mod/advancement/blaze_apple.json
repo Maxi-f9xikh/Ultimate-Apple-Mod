@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "ultimate_apple_mod:blaze_apple" },
+    "icon": { "id": "ultimate_apple_mod:blaze_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.blaze_apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.blaze_apple.description" },
     "frame": "task",

@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "minecraft:enchanted_golden_apple" },
+    "icon": { "id": "minecraft:enchanted_golden_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.enchanted_golden_apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.enchanted_golden_apple.description" },
     "frame": "challenge",

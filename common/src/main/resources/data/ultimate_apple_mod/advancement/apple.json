@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "minecraft:apple" },
+    "icon": { "id": "minecraft:apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.apple.description" },
     "frame": "task",

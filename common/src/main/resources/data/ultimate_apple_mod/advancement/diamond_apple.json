@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "ultimate_apple_mod:diamond_apple" },
+    "icon": { "id": "ultimate_apple_mod:diamond_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.diamond_apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.diamond_apple.description" },
     "frame": "challenge",

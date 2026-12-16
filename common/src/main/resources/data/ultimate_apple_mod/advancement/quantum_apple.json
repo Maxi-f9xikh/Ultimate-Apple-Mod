@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "ultimate_apple_mod:quantum_apple" },
+    "icon": { "id": "ultimate_apple_mod:quantum_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.quantum_apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.quantum_apple.description" },
     "frame": "challenge",

@@ -51,7 +51,8 @@ public class KeyInputHandler {
         if (!isBoundToMouse) {
             isFireDown = ModClient.FIRE_DRAGON_BREATH_KEY.isDown();
         }
-        if (isFireDown && !prevFireBreathDown) {
+        // The raw mouse state also reports clicks inside inventories and menus
+        if (isFireDown && !prevFireBreathDown && mc.screen == null) {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
             var mainHand = mc.player.getMainHandItem();

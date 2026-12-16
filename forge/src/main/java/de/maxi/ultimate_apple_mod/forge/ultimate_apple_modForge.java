@@ -52,8 +52,6 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.core.Holder;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -659,62 +657,9 @@ public final class ultimate_apple_modForge {
         ModRegistries.MIXER_ITEM         = ModBlocks.MIXER_ITEM;
 
         ultimate_apple_mod.init();
-        modEventBus.addListener(ultimate_apple_modForge::commonSetup);
     }
 
-    // ── Common Setup ─────────────────────────────────────────────────────────
-
-    private static void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-
-            // ── Composter values ───────────────────────────────────────────────
-            // Rotten / burnt / negative / explosive apples: low chance (0.30)
-            ComposterBlock.COMPOSTABLES.put(ROTTEN_APPLE.get(),       0.30f);
-            ComposterBlock.COMPOSTABLES.put(BURNT_APPLE.get(),        0.30f);
-            ComposterBlock.COMPOSTABLES.put(DIRT_APPLE.get(),         0.30f);
-            ComposterBlock.COMPOSTABLES.put(TNT_APPLE.get(),          0.30f);
-            ComposterBlock.COMPOSTABLES.put(COAL_APPLE.get(),         0.30f);
-
-            // Normal food apples: same as vanilla apple (0.65)
-            ComposterBlock.COMPOSTABLES.put(BAKED_APPLE.get(),        0.65f);
-            ComposterBlock.COMPOSTABLES.put(ROASTED_APPLE.get(),      0.65f);
-            ComposterBlock.COMPOSTABLES.put(BIRNE.get(),              0.65f); // pear_apple
-            ComposterBlock.COMPOSTABLES.put(BANANA.get(),             0.65f);
-            ComposterBlock.COMPOSTABLES.put(BLAZE_APPLE.get(),        0.65f);
-            ComposterBlock.COMPOSTABLES.put(HONEY_APPLE.get(),        0.65f);
-            ComposterBlock.COMPOSTABLES.put(MOON_APPLE.get(),         0.65f);
-
-            // Crafted / ore-tier apples: 0.65
-            ComposterBlock.COMPOSTABLES.put(IRON_APPLE.get(),         0.65f);
-            ComposterBlock.COMPOSTABLES.put(COPPER_APPLE.get(),              0.65f);
-            ComposterBlock.COMPOSTABLES.put(EXPOSED_COPPER_APPLE.get(),      0.65f);
-            ComposterBlock.COMPOSTABLES.put(WEATHERED_COPPER_APPLE.get(),    0.65f);
-            ComposterBlock.COMPOSTABLES.put(OXIDIZED_COPPER_APPLE.get(),     0.65f);
-            ComposterBlock.COMPOSTABLES.put(WAXED_COPPER_APPLE.get(),        0.65f);
-            ComposterBlock.COMPOSTABLES.put(WAXED_EXPOSED_COPPER_APPLE.get(),0.65f);
-            ComposterBlock.COMPOSTABLES.put(WAXED_WEATHERED_COPPER_APPLE.get(),0.65f);
-            ComposterBlock.COMPOSTABLES.put(WAXED_OXIDIZED_COPPER_APPLE.get(),0.65f);
-            ComposterBlock.COMPOSTABLES.put(LAPISLAZULI_APPLE.get(),  0.65f);
-            ComposterBlock.COMPOSTABLES.put(REDSTONE_APPLE.get(),     0.65f);
-            ComposterBlock.COMPOSTABLES.put(EMERALD_APPLE.get(),      0.65f);
-            ComposterBlock.COMPOSTABLES.put(DIAMOND_APPLE.get(),      0.65f);
-            ComposterBlock.COMPOSTABLES.put(NETHERITE_APPLE.get(),    0.65f);
-            ComposterBlock.COMPOSTABLES.put(PRISM_APPLE.get(),        0.65f);
-            ComposterBlock.COMPOSTABLES.put(TIME_FREEZE_APPLE.get(),  0.65f);
-            ComposterBlock.COMPOSTABLES.put(VOID_APPLE.get(),         0.65f);
-            ComposterBlock.COMPOSTABLES.put(ENDER_PEARL_APPLE.get(),  0.65f);
-            ComposterBlock.COMPOSTABLES.put(ECHO_APPLE.get(),         0.65f);
-            ComposterBlock.COMPOSTABLES.put(REWIND_APPLE.get(),       0.65f);
-            ComposterBlock.COMPOSTABLES.put(LONGEVITY_APPLE.get(),    0.65f);
-            ComposterBlock.COMPOSTABLES.put(QUANTUM_APPLE.get(),      0.65f);
-            ComposterBlock.COMPOSTABLES.put(WITHER_APPLE.get(),       0.65f);
-            ComposterBlock.COMPOSTABLES.put(DRAGON_APPLE.get(),       0.65f);
-            ComposterBlock.COMPOSTABLES.put(TOTEM_APPLE.get(),        0.65f);
-
-            // Nature-themed / ultra-organic: highest chance (0.85)
-            ComposterBlock.COMPOSTABLES.put(ORCHARD_APPLE.get(),      0.85f);
-            // Nether Star Apple intentionally excluded — it's crafted from a Nether Star,
-            // composting that away would be a waste and doesn't fit thematically.
-        });
-    }
+    // Composter values: data/neoforge/data_maps/item/compostables.json
+    // (NeoForge ignores ComposterBlock.COMPOSTABLES and reads this data map instead.)
+    // The Nether Star Apple is left out on purpose: composting it would be a waste.
 }

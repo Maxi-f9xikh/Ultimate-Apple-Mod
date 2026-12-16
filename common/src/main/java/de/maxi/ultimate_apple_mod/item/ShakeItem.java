@@ -26,8 +26,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -63,19 +63,23 @@ public class ShakeItem extends Item {
 
     /**
      * A shake made with a Coal Apple can be used as furnace fuel.
-     * Burn time: {@value CoalAppleItem#SHAKE_BURN_TIME} ticks (120 items; 20% bonus over raw coal apple).
+     * Burn time: {@value CoalAppleItem#SHAKE_BURN_TIME} ticks (100 items).
      * Note: Forge calls this hook via its own extension; the @Override annotation is omitted
      * because vanilla Item does not declare this method.
      */
     public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-        CompoundTag tag = NbtCompat.getTag(stack);
-        if (tag != null && tag.getBoolean("isCoalFuel")) {
-            // coalFuelBurnTime is set by the Mixer (doubled when mixed with Longevity Apple)
-            return tag.contains("coalFuelBurnTime")
-                ? tag.getInt("coalFuelBurnTime")
-                : CoalAppleItem.SHAKE_BURN_TIME;
-        }
-        return 0;  // not a fuel by default
+        return burnTimeOf(NbtCompat.getTag(stack));
+    }
+
+    /** Burn time in ticks stored in a shake's tag, 0 when the shake is no fuel. */
+    public static int burnTimeOf(@Nullable CompoundTag tag) {
+        if (tag == null || !tag.getBoolean("isCoalFuel")) return 0;
+        // coalFuelBurnTime is set by the Mixer (longer when mixed with Longevity Apple)
+        int burnTime = tag.contains("coalFuelBurnTime")
+            ? tag.getInt("coalFuelBurnTime")
+            : CoalAppleItem.SHAKE_BURN_TIME;
+        // Shakes brewed before the limit existed may still carry a higher value
+        return Math.min(burnTime, CoalAppleItem.MAX_BURN_TIME);
     }
 
     // ── Use animation ───────────────────────────────────────────────────────
@@ -182,11 +186,11 @@ public class ShakeItem extends Item {
                 ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
         }
 
-        // Wither curse — applies Wither II to nearby mobs
+        // Wither curse — applies Wither II to nearby hostile mobs (like the Wither Apple)
         if (tag.getBoolean("witherCurse")) {
             AABB area = player.getBoundingBox().inflate(8.0);
             List<LivingEntity> mobs = level.getEntitiesOfClass(
-                LivingEntity.class, area, e -> e != player && e instanceof Mob);
+                LivingEntity.class, area, e -> e != player && e instanceof Enemy);
             for (LivingEntity mob : mobs) {
                 mob.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 60, 1));
             }
@@ -200,7 +204,7 @@ public class ShakeItem extends Item {
         // Void launch — same upward burst as eating the Void Apple directly
         if (tag.getBoolean("voidLaunch")) {
             Vec3 motion = player.getDeltaMovement();
-            boolean falling = motion.y < -0.05;
+            boolean falling = VoidAppleItem.isFalling(player);
             if (falling) {
                 player.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
             } else {
@@ -216,6 +220,10 @@ public class ShakeItem extends Item {
             Vec3 oldPos = RewindPositionCache.getPositionTenSecondsAgo(player);
             if (oldPos != null) {
                 player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
+                // Forget the fall that happened before the rewind
+                player.resetFallDistance();
+                player.setDeltaMovement(player.getDeltaMovement().x, 0,
+                    player.getDeltaMovement().z);
                 player.displayClientMessage(
                     Component.translatable("message.ultimate_apple_mod.rewind"), true);
             } else {
@@ -292,7 +300,7 @@ public class ShakeItem extends Item {
             components.add(Component.literal("§c♥ Lifesteal (60s)"));
         }
         if (tag.getBoolean("witherCurse")) {
-            components.add(Component.literal("§5Wither Curse on nearby mobs"));
+            components.add(Component.literal("§5Wither Curse on nearby hostile mobs"));
         }
         if (tag.getBoolean("clearsEffects")) {
             components.add(Component.literal("§bClears all active effects"));
@@ -310,10 +318,7 @@ public class ShakeItem extends Item {
             components.add(Component.literal("§5⚡ Ender-teleports you on drink"));
         }
         if (tag.getBoolean("isCoalFuel")) {
-            int burnTime = tag.contains("coalFuelBurnTime")
-                ? tag.getInt("coalFuelBurnTime")
-                : CoalAppleItem.SHAKE_BURN_TIME;
-            int items = burnTime / 200; // furnace: 200 ticks per item
+            int items = burnTimeOf(tag) / 200; // furnace: 200 ticks per item
             components.add(Component.literal("§6🔥 Usable as furnace fuel (" + items + " items)")
                 .withStyle(ChatFormatting.GOLD));
         }

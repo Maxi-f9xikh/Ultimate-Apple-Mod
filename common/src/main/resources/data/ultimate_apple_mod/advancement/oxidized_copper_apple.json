@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "ultimate_apple_mod:oxidized_copper_apple" },
+    "icon": { "id": "ultimate_apple_mod:oxidized_copper_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.oxidized_copper_apple.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.oxidized_copper_apple.description" },
     "frame": "challenge",

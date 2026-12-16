@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": { "item": "ultimate_apple_mod:dragon_apple" },
+    "icon": { "id": "ultimate_apple_mod:dragon_apple" },
     "title": { "translate": "advancements.ultimate_apple_mod.root.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.root.description" },
     "frame": "task",
@@ -13,7 +13,7 @@
     "has_apple": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "items": [{ "item": "minecraft:apple" }]
+        "items": [{ "items": ["minecraft:apple"] }]
       }
     }
   }
