@@ -63,18 +63,13 @@ public class CurseOfRotten extends MobEffect {
     @Override
     public void addAttributeModifiers(LivingEntity entity, AttributeMap attributeMap, int amplifier) {
         super.addAttributeModifiers(entity, attributeMap, amplifier);
-        entity.refreshDimensions();
+        // The size is refreshed by the per-tick handlers of each loader. Doing it here as well
+        // left the player small when the curse was added and cleared within the same tick.
         // Witch particles on application
         if (!entity.level().isClientSide() && entity.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.WITCH,
                 entity.getX(), entity.getY() + 1.0, entity.getZ(),
                 6, 0.3, 0.5, 0.3, 0.1);
         }
-    }
-
-    @Override
-    public void removeAttributeModifiers(LivingEntity entity, AttributeMap attributeMap, int amplifier) {
-        super.removeAttributeModifiers(entity, attributeMap, amplifier);
-        entity.refreshDimensions();
     }
 }

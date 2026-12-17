@@ -7,7 +7,6 @@
     "PlayerRendererMixin"
   ],
   "mixins": [
-    "FabricPlayerSizeMixin",
     "FurnaceFuelMixin"
   ],
   "injectors": {

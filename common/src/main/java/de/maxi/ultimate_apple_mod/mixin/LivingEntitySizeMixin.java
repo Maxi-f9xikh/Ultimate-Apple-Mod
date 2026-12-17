@@ -23,12 +23,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Player.class)
 public class LivingEntitySizeMixin {
 
+    /** Standing eye height (1.62) times the render scale of the shrunken player (0.35). */
+    private static final float ROTTEN_EYE_HEIGHT = 1.62f * 0.35f;
+
     @Inject(method = "getDimensions", at = @At("RETURN"), cancellable = true)
     private void uam_shrinkWhenCursed(Pose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         try {
             if (ModRegistries.CURSE_OF_ROTTEN == null) return;
             if (((Player) (Object) this).hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
                 cir.setReturnValue(EntityDimensions.scalable(0.25f, 0.6f));
+            }
+        } catch (NullPointerException ignored) {}
+    }
+
+    /**
+     * Lowers the camera to match. {@code Player} returns fixed eye heights per pose that ignore
+     * the dimensions above, so without this the view stays in the ceiling of a 1-block gap.
+     */
+    @Inject(method = "getStandingEyeHeight", at = @At("RETURN"), cancellable = true)
+    private void uam_lowerEyesWhenCursed(Pose pose, EntityDimensions dimensions, CallbackInfoReturnable<Float> cir) {
+        try {
+            if (ModRegistries.CURSE_OF_ROTTEN == null) return;
+            if (((Player) (Object) this).hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
+                cir.setReturnValue(ROTTEN_EYE_HEIGHT);
             }
         } catch (NullPointerException ignored) {}
     }
