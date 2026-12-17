@@ -5,6 +5,7 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -13,8 +14,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.lwjgl.glfw.GLFW;
 
 public class FabricModClient implements ClientModInitializer {
@@ -42,6 +45,8 @@ public class FabricModClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModRegistries.SHAKE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModRegistries.TNT_APPLE_ENTITY.get(),     ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModRegistries.NUCLEAR_APPLE_ENTITY.get(), ThrownItemRenderer::new);
+
+        BlockEntityRenderers.register((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(), MixerRenderer::new);
 
         // ── Screen registration ───────────────────────────────────────────────
         MenuScreens.register(

@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "调酒师",
   "advancements.ultimate_apple_mod.shakes_25.description": "在奶昔手册中收集25种不同的奶昔。",
   "advancements.ultimate_apple_mod.shakes_100.title": "奶昔大师",
-  "advancements.ultimate_apple_mod.shakes_100.description": "在奶昔手册中收集100种不同的奶昔。"
+  "advancements.ultimate_apple_mod.shakes_100.description": "在奶昔手册中收集100种不同的奶昔。",
+  "config.ultimate_apple_mod.mixerAnimation": "搅拌机动画",
+  "config.ultimate_apple_mod.mixerAnimation.info": "关：搅拌机运行时没有任何动画。仅对你生效。",
+  "config.ultimate_apple_mod.mixerSound": "搅拌机声音",
+  "config.ultimate_apple_mod.mixerSound.info": "关：搅拌机静音运行。仅对你生效。",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "搅拌机：嗡嗡作响",
+  "subtitles.ultimate_apple_mod.mixer_finished": "搅拌机：完成"
 }

@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Barkeepa",
   "advancements.ultimate_apple_mod.shakes_25.description": "Sammel 25 vaschiedene Shakes in deim Shake-Biachl.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Shake-Moasta",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Sammel 100 vaschiedene Shakes in deim Shake-Biachl."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Sammel 100 vaschiedene Shakes in deim Shake-Biachl.",
+  "config.ultimate_apple_mod.mixerAnimation": "Mixa-Animation",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Aus: Beim Mixn riat si nix. Guid nua fia di.",
+  "config.ultimate_apple_mod.mixerSound": "Mixa-Grausch",
+  "config.ultimate_apple_mod.mixerSound.info": "Aus: Da Mixa laaft staad. Guid nua fia di.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Mixa brummt",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Mixa is featig"
 }

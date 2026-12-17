@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Бармен",
   "advancements.ultimate_apple_mod.shakes_25.description": "Соберите в книге 25 разных коктейлей.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Мастер коктейлей",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Соберите в книге 100 разных коктейлей."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Соберите в книге 100 разных коктейлей.",
+  "config.ultimate_apple_mod.mixerAnimation": "Анимация миксера",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Выкл.: пока миксер работает, в нём ничего не движется. Действует только для вас.",
+  "config.ultimate_apple_mod.mixerSound": "Звук миксера",
+  "config.ultimate_apple_mod.mixerSound.info": "Выкл.: миксер работает беззвучно. Действует только для вас.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Миксер гудит",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Миксер закончил"
 }

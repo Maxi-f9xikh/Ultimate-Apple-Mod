@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Barmen",
   "advancements.ultimate_apple_mod.shakes_25.description": "Kitabında 25 farklı shake topla.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Shake Ustası",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Kitabında 100 farklı shake topla."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Kitabında 100 farklı shake topla.",
+  "config.ultimate_apple_mod.mixerAnimation": "Mikser animasyonu",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Kapalı: Mikser çalışırken hiçbir şey hareket etmez. Yalnızca senin için geçerli.",
+  "config.ultimate_apple_mod.mixerSound": "Mikser sesi",
+  "config.ultimate_apple_mod.mixerSound.info": "Kapalı: Mikser sessiz çalışır. Yalnızca senin için geçerli.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Mikser vızıldar",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Mikser bitirir"
 }

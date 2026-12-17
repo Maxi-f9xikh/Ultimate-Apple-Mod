@@ -31,6 +31,8 @@ public abstract class MixerBlock extends BaseEntityBlock {
 
     public static final BooleanProperty HAS_JAR   = BooleanProperty.create("has_jar");
     public static final BooleanProperty HAS_SHAKE  = BooleanProperty.create("has_shake");
+    /** The Mixer is running: its model is empty then, MixerRenderer draws the shaking block. */
+    public static final BooleanProperty MIXING     = BooleanProperty.create("mixing");
 
     // Base hitbox (no jar): foot + body + collar, up to y=12
     private static final VoxelShape SHAPE_BASE = box(2, 0, 2, 14, 12, 14);
@@ -50,14 +52,15 @@ public abstract class MixerBlock extends BaseEntityBlock {
             .requiresCorrectToolForDrops());
         registerDefaultState(stateDefinition.any()
             .setValue(HAS_JAR,  false)
-            .setValue(HAS_SHAKE, false));
+            .setValue(HAS_SHAKE, false)
+            .setValue(MIXING,    false));
     }
 
     // ── Block state ────────────────────────────────────────────────────────
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HAS_JAR, HAS_SHAKE);
+        builder.add(HAS_JAR, HAS_SHAKE, MIXING);
     }
 
     @Override
@@ -85,10 +88,9 @@ public abstract class MixerBlock extends BaseEntityBlock {
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
         return createTickerHelper(type,
             (BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
-            MixerBlockEntityBase::serverTick);
+            level.isClientSide ? MixerBlockEntityBase::clientTick : MixerBlockEntityBase::serverTick);
     }
 
     // ── Interaction: open GUI ──────────────────────────────────────────────
