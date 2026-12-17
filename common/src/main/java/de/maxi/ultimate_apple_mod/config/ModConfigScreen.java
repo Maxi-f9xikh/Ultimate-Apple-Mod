@@ -54,7 +54,8 @@ public class ModConfigScreen extends Screen {
     }
 
     private int topOfButtons() {
-        return Math.max(40, height / 4);
+        int needed = (ModOption.values().length + 1) / 2 * ROW_HEIGHT + 40;
+        return Math.max(40, Math.min(height / 4, (height - needed) / 2 + 14));
     }
 
     private static Component label(ModOption option) {

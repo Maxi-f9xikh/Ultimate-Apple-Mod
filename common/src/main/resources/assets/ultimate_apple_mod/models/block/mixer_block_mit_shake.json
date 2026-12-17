@@ -6,8 +6,7 @@
     "jar": "ultimate_apple_mod:block/mixer_jar",
     "lid": "ultimate_apple_mod:block/mixer_lid",
     "liquid": "ultimate_apple_mod:block/mixer_liquid",
-    "liquid_upper": "ultimate_apple_mod:block/mixer_liquid_upper",
-    "foam": "ultimate_apple_mod:block/mixer_foam",
+    "liquid_upper": "ultimate_apple_mod:block/mixer_liquid_upper",
     "particle": "ultimate_apple_mod:block/mixer_dark"
   },
   "elements": [
@@ -68,18 +67,7 @@
         "east": {"uv": [0, 0, 7, 8], "texture": "#liquid_upper", "tintindex": 1},
         "up": {"uv": [8, 0, 15, 7], "texture": "#liquid_upper", "tintindex": 1}
       }
-    },
-    {
-      "name": "foam",
-      "from": [4.5, 11, 4.5], "to": [11.5, 19, 11.5],
-      "faces": {
-        "north": {"uv": [0, 0, 7, 8], "texture": "#foam"},
-        "south": {"uv": [0, 0, 7, 8], "texture": "#foam"},
-        "west": {"uv": [0, 0, 7, 8], "texture": "#foam"},
-        "east": {"uv": [0, 0, 7, 8], "texture": "#foam"},
-        "up": {"uv": [8, 0, 15, 7], "texture": "#foam"}
-      }
-    },
+    },
     {
       "name": "jar_north",
       "from": [4, 11, 4], "to": [12, 21, 4],

@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "バーテンダー",
   "advancements.ultimate_apple_mod.shakes_25.description": "シェイクの本に25種類のシェイクを集める。",
   "advancements.ultimate_apple_mod.shakes_100.title": "シェイクマスター",
-  "advancements.ultimate_apple_mod.shakes_100.description": "シェイクの本に100種類のシェイクを集める。"
+  "advancements.ultimate_apple_mod.shakes_100.description": "シェイクの本に100種類のシェイクを集める。",
+  "config.ultimate_apple_mod.mixerAnimation": "ミキサーのアニメーション",
+  "config.ultimate_apple_mod.mixerAnimation.info": "オフ：ミキサーの動作中に何も動かない。自分にだけ有効。",
+  "config.ultimate_apple_mod.mixerSound": "ミキサーの音",
+  "config.ultimate_apple_mod.mixerSound.info": "オフ：ミキサーが静かに動く。自分にだけ有効。",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "ミキサーがうなる",
+  "subtitles.ultimate_apple_mod.mixer_finished": "ミキサーが完了する"
 }

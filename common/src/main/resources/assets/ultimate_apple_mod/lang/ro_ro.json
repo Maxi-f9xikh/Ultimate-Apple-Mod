@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Barman",
   "advancements.ultimate_apple_mod.shakes_25.description": "Adună 25 de shake-uri diferite în cartea ta.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Maestrul shake-urilor",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Adună 100 de shake-uri diferite în cartea ta."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Adună 100 de shake-uri diferite în cartea ta.",
+  "config.ultimate_apple_mod.mixerAnimation": "Animația mixerului",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Nu: nimic nu se mișcă în timp ce mixerul merge. Contează doar pentru tine.",
+  "config.ultimate_apple_mod.mixerSound": "Sunetul mixerului",
+  "config.ultimate_apple_mod.mixerSound.info": "Nu: mixerul merge în liniște. Contează doar pentru tine.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Mixerul bâzâie",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Mixerul a terminat"
 }

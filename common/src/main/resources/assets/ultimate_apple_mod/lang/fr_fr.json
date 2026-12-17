@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Barman",
   "advancements.ultimate_apple_mod.shakes_25.description": "Réunissez 25 milk-shakes différents dans votre livre.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Maître du milk-shake",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Réunissez 100 milk-shakes différents dans votre livre."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Réunissez 100 milk-shakes différents dans votre livre.",
+  "config.ultimate_apple_mod.mixerAnimation": "Animation du mixeur",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Non : rien ne bouge pendant que le mixeur tourne. Ne vaut que pour vous.",
+  "config.ultimate_apple_mod.mixerSound": "Son du mixeur",
+  "config.ultimate_apple_mod.mixerSound.info": "Non : le mixeur tourne en silence. Ne vaut que pour vous.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Mixeur ronronne",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Mixeur termine"
 }

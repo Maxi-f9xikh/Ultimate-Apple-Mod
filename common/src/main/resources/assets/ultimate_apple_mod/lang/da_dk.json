@@ -266,5 +266,11 @@
   "advancements.ultimate_apple_mod.shakes_25.title": "Bartender",
   "advancements.ultimate_apple_mod.shakes_25.description": "Saml 25 forskellige shakes i din shakebog.",
   "advancements.ultimate_apple_mod.shakes_100.title": "Shakemester",
-  "advancements.ultimate_apple_mod.shakes_100.description": "Saml 100 forskellige shakes i din shakebog."
+  "advancements.ultimate_apple_mod.shakes_100.description": "Saml 100 forskellige shakes i din shakebog.",
+  "config.ultimate_apple_mod.mixerAnimation": "Mixeranimation",
+  "config.ultimate_apple_mod.mixerAnimation.info": "Fra: Intet bevæger sig, når mixeren kører. Gælder kun for dig.",
+  "config.ultimate_apple_mod.mixerSound": "Mixerlyd",
+  "config.ultimate_apple_mod.mixerSound.info": "Fra: Mixeren kører lydløst. Gælder kun for dig.",
+  "subtitles.ultimate_apple_mod.mixer_mixing": "Mixer brummer",
+  "subtitles.ultimate_apple_mod.mixer_finished": "Mixer er færdig"
 }

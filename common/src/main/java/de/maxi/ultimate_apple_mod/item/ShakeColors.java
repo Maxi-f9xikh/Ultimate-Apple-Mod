@@ -110,11 +110,16 @@ public final class ShakeColors {
         int top = top(tag);
         int bottom = bottom(tag);
         int color = switch (layer) {
-            case 1  -> mix(mix(top, bottom, 0.5f), 0xFFFFFF, 0.62f); // foam: both, whipped up
+            case 1  -> foam(top, bottom);
             case 2  -> top;
             default -> bottom;
         };
         return 0xFF000000 | color;
+    }
+
+    /** Both colours, whipped up. */
+    public static int foam(int top, int bottom) {
+        return mix(mix(top, bottom, 0.5f), 0xFFFFFF, 0.62f);
     }
 
     private static int brightness(int color) {

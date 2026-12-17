@@ -1,10 +1,14 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import de.maxi.ultimate_apple_mod.config.ModOption;
+import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -39,7 +43,6 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     private static final int SLOT_LIGHT   = 0xFFFFFFFF;
     private static final int SEP_LINE     = 0xFF888888;
     private static final int ARROW_BG     = 0xFF8B8B8B;
-    private static final int ARROW_FILL   = 0xFF55C820;  // bright green matching the shake colour
     private static final int ARROW_LINE   = 0xFF373737;
     private static final int TEXT_COLOR   = 0x404040;
 
@@ -111,17 +114,14 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         // ── Progress arrow ────────────────────────────────────────────────
         int progress    = menu.getProgress();
         int maxProgress = menu.getMaxProgress();
-        int filled = (maxProgress > 0 && progress > 0) ? (progress * ARROW_W) / maxProgress : 0;
 
         // Track outline + background
         g.fill(x + ARROW_X - 1,          y + ARROW_Y - 1,
                x + ARROW_X + ARROW_W + 1, y + ARROW_Y + ARROW_H + 1, ARROW_LINE);
         g.fill(x + ARROW_X, y + ARROW_Y,
                x + ARROW_X + ARROW_W, y + ARROW_Y + ARROW_H, ARROW_BG);
-        // Green fill
-        if (filled > 0) {
-            g.fill(x + ARROW_X, y + ARROW_Y,
-                   x + ARROW_X + filled, y + ARROW_Y + ARROW_H, ARROW_FILL);
+        if (maxProgress > 0 && progress > 0) {
+            drawLiquid(g, x + ARROW_X, y + ARROW_Y, Math.min(progress + partialTick, maxProgress), maxProgress);
         }
         // Arrowhead ">" — pixel-by-pixel diagonals, capped at 7 steps
         int ax = x + ARROW_X + ARROW_W + 3;
@@ -162,6 +162,48 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         g.drawString(font,
             Component.translatable("gui.ultimate_apple_mod.mixer.cup"),
             5, CUP_Y + 18, 0x606060, false);
+    }
+
+    // ── Liquid in the progress bar ─────────────────────────────────────────
+
+    /** Fills the bar from the left with both colours of the shake, sloshing while the Mixer runs. */
+    private void drawLiquid(GuiGraphics g, int x, int y, float time, int maxTime) {
+        CompoundTag colors = new CompoundTag();
+        ShakeColors.store(colors, menu.getSlot(MixerBlockEntityBase.SLOT_ING1).getItem(),
+            menu.getSlot(MixerBlockEntityBase.SLOT_ING2).getItem());
+        int top = ShakeColors.top(colors), bottom = ShakeColors.bottom(colors);
+        boolean moving = ModOption.MIXER_ANIMATION.isOn();
+        float flow = moving ? time * 0.05f : 0;
+
+        for (int row = 0; row < ARROW_H; row++) {
+            float slosh = moving ? 1.3f * Mth.sin(row * 0.7f + time * 0.4f) : 0;
+            int end = Mth.clamp(Math.round(time * ARROW_W / maxTime + slosh), 0, ARROW_W);
+            if (time >= maxTime) end = ARROW_W;
+            float light = row < 2 ? 1.2f : row >= ARROW_H - 2 ? 0.8f : 1.0f;
+            for (int from = 0, to; from < end; from = to) {
+                boolean upper = isUpperStripe(from, row, flow);
+                for (to = from + 1; to < end && isUpperStripe(to, row, flow) == upper; ) to++;
+                g.fill(x + from, y + row, x + to, y + row + 1, shade(upper ? top : bottom, light));
+            }
+            // Small bubbles rising to the top
+            for (int bubble = 0; moving && bubble < 4; bubble++) {
+                int column = 3 + bubble * 5;
+                if (column < end - 1 && row == ARROW_H - 1 - (int) (time * 0.6f + bubble * 7) % ARROW_H) {
+                    g.fill(x + column, y + row, x + column + 1, y + row + 1, shade(top, 1.45f));
+                }
+            }
+        }
+    }
+
+    private static boolean isUpperStripe(int column, int row, float flow) {
+        return Mth.frac((column + row * 0.6f) / 11 - flow) < 0.5f;
+    }
+
+    private static int shade(int color, float light) {
+        int red   = Math.min(255, (int) ((color >> 16 & 255) * light));
+        int green = Math.min(255, (int) ((color >> 8 & 255) * light));
+        int blue  = Math.min(255, (int) ((color & 255) * light));
+        return 0xFF000000 | red << 16 | green << 8 | blue;
     }
 
     // ── Slot drawing helpers ───────────────────────────────────────────────

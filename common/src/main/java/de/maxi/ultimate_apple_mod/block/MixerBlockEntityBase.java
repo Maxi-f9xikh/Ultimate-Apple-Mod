@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.block;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
+import de.maxi.ultimate_apple_mod.client.MixerSounds;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CupItem;
@@ -61,6 +62,18 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     private int liquidTop    = ShakeColors.DEFAULT_TOP;
     private int liquidBottom = ShakeColors.DEFAULT_BOTTOM;
 
+    /** What the players nearby were told last, see {@link #look()}. */
+    private CompoundTag sentLook = new CompoundTag();
+
+    // Only on the client, filled by the update packet:
+    /** Ticks the running shake takes, 0 while the Mixer stands still. */
+    private int mixTime = 0;
+    private ItemStack shownFirst  = ItemStack.EMPTY;
+    private ItemStack shownSecond = ItemStack.EMPTY;
+    /** Ticks the renderer goes on after the end, until the block itself is drawn again. */
+    private int ticksSinceMixing = 1000;
+    private boolean humming = false;
+
     final ContainerData data = new ContainerData() {
         @Override public int get(int i)         { return i == 0 ? progress : maxProgress(); }
         @Override public void set(int i, int v) { if (i == 0) progress = v; }
@@ -114,6 +127,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             }
             be.setChanged();
         } else {
+            if (state.getValue(MixerBlock.MIXING)) be.stateDirty = true;
             if (be.canStartMix()) {
                 be.pendingShakeTag = mix(be.items.get(SLOT_ING1), be.items.get(SLOT_ING2), level.getRandom());
                 be.progress = 0;
@@ -127,6 +141,28 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             be.stateDirty = false;
             be.setChanged();
         }
+    }
+
+    /** Lets the animation and the sound run along; the result comes from the server. */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, MixerBlockEntityBase be) {
+        if (be.progress < be.mixTime) be.progress++;
+        if (state.getValue(MixerBlock.MIXING)) be.ticksSinceMixing = 0;
+        else if (be.ticksSinceMixing < 1000) be.ticksSinceMixing++;
+
+        if (be.mixTime > 0 && !be.humming) MixerSounds.start(be);
+        be.humming = be.mixTime > 0;
+    }
+
+    public boolean isMixing()         { return mixTime > 0; }
+    public boolean hasAfterglow()     { return ticksSinceMixing < 5; }
+    public int getTicksSinceMixing()  { return ticksSinceMixing; }
+    public ItemStack getShownFirst()  { return shownFirst; }
+    public ItemStack getShownSecond() { return shownSecond; }
+    public int getLiquidTop()         { return liquidTop; }
+    public int getLiquidBottom()      { return liquidBottom; }
+
+    public MixerMotion motion(float partialTick) {
+        return new MixerMotion(Math.min(progress + partialTick, mixTime), mixTime);
     }
 
     private boolean canStartMix() {
@@ -304,18 +340,48 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         boolean hasShake = !items.get(SLOT_OUTPUT).isEmpty();
         BlockState newState = state
                 .setValue(MixerBlock.HAS_JAR,   hasJar)
-                .setValue(MixerBlock.HAS_SHAKE, hasShake);
+                .setValue(MixerBlock.HAS_SHAKE, hasShake)
+                .setValue(MixerBlock.MIXING,    pendingShakeTag != null);
         if (!newState.equals(state)) level.setBlock(pos, newState, 3);
 
-        // Send the colours of the shake in the jar to the players nearby
-        CompoundTag shake = hasShake ? NbtCompat.getTag(items.get(SLOT_OUTPUT)) : null;
-        int top    = ShakeColors.top(shake);
-        int bottom = ShakeColors.bottom(shake);
-        if (hasShake && (top != liquidTop || bottom != liquidBottom)) {
-            liquidTop    = top;
-            liquidBottom = bottom;
+        CompoundTag look = look();
+        if (!look.equals(sentLook)) {
+            sentLook = look;
             level.sendBlockUpdated(pos, newState, newState, 2);
         }
+    }
+
+    /** What can be seen in the jar: the two ingredients, the colours, and whether it is running. */
+    private CompoundTag look() {
+        CompoundTag shake = pendingShakeTag != null ? pendingShakeTag
+                : NbtCompat.getTag(items.get(SLOT_OUTPUT));
+        CompoundTag tag = new CompoundTag();
+        tag.putInt(ShakeColors.TOP,    ShakeColors.top(shake));
+        tag.putInt(ShakeColors.BOTTOM, ShakeColors.bottom(shake));
+        tag.putString("First",  BuiltInRegistries.ITEM.getKey(items.get(SLOT_ING1).getItem()).toString());
+        tag.putString("Second", BuiltInRegistries.ITEM.getKey(items.get(SLOT_ING2).getItem()).toString());
+        tag.putInt("MixTime", pendingShakeTag != null ? maxProgress() : 0);
+        tag.putBoolean("Finished", !items.get(SLOT_OUTPUT).isEmpty());
+        return tag;
+    }
+
+    private void readLook(CompoundTag tag) {
+        boolean wasMixing = mixTime > 0;
+        liquidTop    = tag.getInt(ShakeColors.TOP);
+        liquidBottom = tag.getInt(ShakeColors.BOTTOM);
+        shownFirst   = shown(tag.getString("First"));
+        shownSecond  = shown(tag.getString("Second"));
+        mixTime      = tag.getInt("MixTime");
+        if (level != null && level.isClientSide) {
+            if (wasMixing && mixTime == 0 && tag.getBoolean("Finished")) MixerSounds.finished(this);
+            // Draw the jar again in the new colours
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        }
+    }
+
+    private static ItemStack shown(String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        return key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(key));
     }
 
     /**
@@ -398,12 +464,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         pendingShakeTag = tag.contains("PendingShake", Tag.TAG_COMPOUND)
                 ? tag.getCompound("PendingShake").copy() : null;
         if (tag.contains(ShakeColors.TOP)) {
-            liquidTop    = tag.getInt(ShakeColors.TOP);
-            liquidBottom = tag.getInt(ShakeColors.BOTTOM);
-            // Draw the jar again in the new colours
-            if (level != null && level.isClientSide) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
-            }
+            readLook(tag);
         } else {
             CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));
             liquidTop    = ShakeColors.top(shake);
@@ -411,13 +472,12 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         }
     }
 
-    // ── Client sync: only the colours of the liquid ────────────────────────
+    // ── Client sync: what can be seen in the jar ───────────────────────────
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));
-        tag.putInt(ShakeColors.TOP,    ShakeColors.top(shake));
-        tag.putInt(ShakeColors.BOTTOM, ShakeColors.bottom(shake));
+        tag.merge(look());
+        tag.putInt("Progress", progress);
         return tag;
     }
     @Override public Packet<ClientGamePacketListener> getUpdatePacket() {

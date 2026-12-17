@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
  * offers. Read a setting with {@link #isOn()} or {@link #get()}; the values are
  * loaded and saved by {@link ModConfig}.
  *
- * All settings are used by the server. In singleplayer that is the own game, on
- * a dedicated server the file in the server's config folder counts.
+ * All settings but the two marked "own game" are used by the server. In singleplayer
+ * that is the own game, on a dedicated server the file in the server's config folder counts.
  */
 public enum ModOption {
     /** Off: the Nuclear Apple cannot be thrown. */
@@ -29,6 +29,10 @@ public enum ModOption {
     START_BOOK("startWithShakeBook"),
     /** How long the Mixer needs for one shake, in seconds. */
     MIXER_SECONDS("mixerSeconds", 5, 1, 2, 3, 5, 8, 10, 15, 20),
+    /** Own game. Off: nothing moves in the Mixer, it stays still with an empty jar. */
+    MIXER_ANIMATION("mixerAnimation"),
+    /** Own game. Off: the Mixer makes no sound. */
+    MIXER_SOUND("mixerSound"),
     /** Chance for apples dropped by mobs, in percent of the normal chance. */
     MOB_DROPS("mobDropPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300),
     /** Chance for apples in structure chests, in percent of the normal chance. */
