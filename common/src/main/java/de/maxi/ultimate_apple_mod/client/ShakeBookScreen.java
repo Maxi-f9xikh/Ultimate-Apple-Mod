@@ -26,8 +26,8 @@ import java.util.Map;
 
 /**
  * The open Shake Book. Left page: all ingredients. Right page: every shake with
- * the chosen ingredient; shakes the player never had show the faded second
- * ingredient instead.
+ * the chosen ingredient, the second ingredient small in the corner. Shakes the
+ * player never had are only a dark shape.
  */
 @Environment(EnvType.CLIENT)
 public class ShakeBookScreen extends Screen {
@@ -39,7 +39,7 @@ public class ShakeBookScreen extends Screen {
     private static final int WIDTH = 304, HEIGHT = 188;
     private static final int COLUMNS = 7, CELL = 18;
     private static final int LEFT_PAGE = 15, RIGHT_PAGE = 163, GRID_TOP = 32, PAGE_WIDTH = COLUMNS * CELL;
-    private static final int INK = 0x4A2F18, FADED_INK = 0x8A6A48, PAPER_VEIL = 0xB8F0E2BE;
+    private static final int INK = 0x4A2F18, FADED_INK = 0x8A6A48;
 
     /** Stays chosen while the game runs. */
     private static int selected;
@@ -47,6 +47,7 @@ public class ShakeBookScreen extends Screen {
     private final InteractionHand hand;
     private final List<Item> ingredients = ShakeBook.ingredients();
     private final Map<String, ItemStack> shakes = new HashMap<>();
+    private final ItemStack unknown = new ItemStack(ModRegistries.SHAKE_ITEM.get());
     /** Number of shakes each ingredient can make, and how many of them the player had. */
     private final int[] possible = new int[ingredients.size()], mixed = new int[ingredients.size()];
     private BitSet known = new BitSet();
@@ -93,8 +94,8 @@ public class ShakeBookScreen extends Screen {
         readBook();
         Item chosen = ingredients.get(selected);
 
-        heading(graphics, title, LEFT_PAGE);
-        heading(graphics, name(chosen), RIGHT_PAGE);
+        heading(graphics, title, "", LEFT_PAGE);
+        heading(graphics, name(chosen), " + ...", RIGHT_PAGE);
         for (int i = 0; i < ingredients.size(); i++) {
             drawIngredient(graphics, i);
             drawShake(graphics, i, chosen);
@@ -132,16 +133,19 @@ public class ShakeBookScreen extends Screen {
         Item other = ingredients.get(i);
         if (ShakeBook.contains(known, chosen, other)) {
             graphics.renderItem(shake(chosen, other), x + 1, y + 1);
-            return;
+        } else if (ShakeBook.canMix(chosen, other)) {
+            graphics.setColor(0.30f, 0.17f, 0.10f, 0.5f);
+            graphics.renderItem(unknown, x + 1, y + 1);
+            graphics.setColor(1, 1, 1, 1);
+        } else {
+            graphics.drawString(font, "✕", x + 4, y + 3, 0xB03A2E, false);
         }
-        graphics.renderItem(new ItemStack(other), x + 1, y + 1);
-        graphics.fill(RenderType.guiOverlay(), x + 1, y + 1, x + 17, y + 17, PAPER_VEIL);
-        if (!ShakeBook.canMix(chosen, other)) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 200);
-            graphics.drawString(font, "✕", x + 6, y + 5, 0xB03A2E, false);
-            graphics.pose().popPose();
-        }
+        // Second ingredient, half as big and in front of the shake
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + 9, y + 9, 200);
+        graphics.pose().scale(0.5f, 0.5f, 0.5f);
+        graphics.renderItem(new ItemStack(other), 0, 0);
+        graphics.pose().popPose();
     }
 
     private void highlight(GuiGraphics graphics, int cell, int page) {
@@ -149,12 +153,14 @@ public class ShakeBookScreen extends Screen {
         graphics.fill(RenderType.guiOverlay(), x + 1, y + 1, x + 17, y + 17, 0x60FFFFFF);
     }
 
-    /** One line at the top of a page, shortened if the page is too narrow. */
-    private void heading(GuiGraphics graphics, Component text, int page) {
+    /** One line at the top of a page; the text is shortened if the page is too narrow. */
+    private void heading(GuiGraphics graphics, Component text, String end, int page) {
         String line = text.getString();
-        if (font.width(line) > PAGE_WIDTH) {
-            line = font.plainSubstrByWidth(line, PAGE_WIDTH - font.width("...")).stripTrailing() + "...";
+        int room = PAGE_WIDTH - font.width(end);
+        if (font.width(line) > room) {
+            line = font.plainSubstrByWidth(line, room - font.width("...")).stripTrailing() + "...";
         }
+        line += end;
         graphics.drawString(font, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK, false);
     }
 
