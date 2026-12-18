@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMotion;
@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -24,7 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,8 +121,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
     private static void shake(PoseStack pose, MixerMotion motion) {
         float strength = 0.9f * motion.speed();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose(Axis.XP.rotationDegrees(strength * Mth.sin(motion.time() * 2.7f)));
-        pose.mulPose(Axis.ZP.rotationDegrees(strength * Mth.cos(motion.time() * 3.4f)));
+        pose.mulPose(Vector3f.XP.rotationDegrees(strength * Mth.sin(motion.time() * 2.7f)));
+        pose.mulPose(Vector3f.ZP.rotationDegrees(strength * Mth.cos(motion.time() * 3.4f)));
         pose.translate(-0.5, 0, -0.5);
     }
 
@@ -137,12 +137,13 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
         pose.pushPose();
         pose.translate(0.5, Math.min(y, 18) / 16, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-turn));
+        pose.mulPose(Vector3f.YP.rotationDegrees(-turn));
         pose.translate(x / 16, 0, z / 16);
-        pose.mulPose(Axis.YP.rotationDegrees(angle - turn * 0.7f));
-        pose.mulPose(Axis.ZP.rotationDegrees(18 + turn * 0.4f));
+        pose.mulPose(Vector3f.YP.rotationDegrees(angle - turn * 0.7f));
+        pose.mulPose(Vector3f.ZP.rotationDegrees(18 + turn * 0.4f));
         pose.scale(size, size, size);
-        items.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0);
+        items.renderStatic(null, stack, ItemTransforms.TransformType.FIXED, false, pose, buffers, level, light,
+            OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 

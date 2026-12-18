@@ -5,7 +5,7 @@ import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import de.maxi.ultimate_apple_mod.item.TntAppleItem;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -45,7 +45,7 @@ public final class ShakeBook {
     public static List<Item> ingredients() {
         if (ingredients == null) {
             List<Item> found = new ArrayList<>();
-            for (Item item : BuiltInRegistries.ITEM) {
+            for (Item item : Registry.ITEM) {
                 if (MixerRecipes.getContribution(item).isPresent()) found.add(item);
             }
             ingredients = List.copyOf(found);
@@ -55,8 +55,8 @@ public final class ShakeBook {
 
     /** "id+id" in alphabetical order, so both orders in the Mixer are the same shake. */
     public static String pair(Item a, Item b) {
-        String first  = BuiltInRegistries.ITEM.getKey(a).toString();
-        String second = BuiltInRegistries.ITEM.getKey(b).toString();
+        String first  = Registry.ITEM.getKey(a).toString();
+        String second = Registry.ITEM.getKey(b).toString();
         return first.compareTo(second) <= 0 ? first + "+" + second : second + "+" + first;
     }
 
@@ -68,7 +68,7 @@ public final class ShakeBook {
         for (int i = 0; i < 2; i++) {
             ResourceLocation id = ResourceLocation.tryParse(ids[i]);
             if (id == null) return Optional.empty();
-            names.append(i == 0 ? "" : " + ").append(new ItemStack(BuiltInRegistries.ITEM.get(id)).getHoverName());
+            names.append(i == 0 ? "" : " + ").append(new ItemStack(Registry.ITEM.get(id)).getHoverName());
         }
         return Optional.of(names);
     }

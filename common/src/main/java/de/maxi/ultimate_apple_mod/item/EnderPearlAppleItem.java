@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -71,7 +72,7 @@ public class EnderPearlAppleItem extends Item {
                     player.resetFallDistance();
 
                     // Enderperlen-Schaden (2.5 Herzen)
-                    player.hurt(level.damageSources().fall(), 5.0F);
+                    player.hurt(DamageSource.FALL, 5.0F);
 
                     // Sound und Effekte
                     level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);

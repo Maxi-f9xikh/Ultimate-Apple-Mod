@@ -2,10 +2,11 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -52,7 +53,7 @@ public class QuantumAppleItem extends Item {
     private static volatile List<MixerRecipes.ShakeContribution> NEGATIVE_POOL = null;
 
     public QuantumAppleItem() {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder()
                 .nutrition(6)
                 .saturationMod(0.6f)
@@ -126,7 +127,7 @@ public class QuantumAppleItem extends Item {
 
         // ── Standard mob effects ──────────────────────────────────────────
         for (MixerRecipes.EffectData e : chosen.effects()) {
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(
+            MobEffect effect = Registry.MOB_EFFECT.get(
                 ResourceLocation.tryParse(e.id().toString()));
             if (effect != null) {
                 player.addEffect(new MobEffectInstance(effect, e.duration(), e.amplifier()));

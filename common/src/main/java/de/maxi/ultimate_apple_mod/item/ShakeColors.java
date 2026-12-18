@@ -1,6 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -81,7 +81,7 @@ public final class ShakeColors {
     /** Colour of one ingredient, or null if none is defined. */
     @Nullable
     public static Integer of(ItemStack ingredient) {
-        return COLORS.get(BuiltInRegistries.ITEM.getKey(ingredient.getItem()).toString());
+        return COLORS.get(Registry.ITEM.getKey(ingredient.getItem()).toString());
     }
 
     /** Stores the colours of both ingredients; their order in the Mixer does not matter. */

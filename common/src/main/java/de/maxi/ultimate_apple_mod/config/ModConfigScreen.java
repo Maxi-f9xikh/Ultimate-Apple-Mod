@@ -1,15 +1,19 @@
 package de.maxi.ultimate_apple_mod.config;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 /** Settings screen: one button per {@link ModOption}, a click switches to the next value. */
 @Environment(EnvType.CLIENT)
@@ -19,6 +23,12 @@ public class ModConfigScreen extends Screen {
 
     @Nullable
     private final Screen parent;
+
+    /** The button under the mouse or chosen with the keyboard, and what its description says. */
+    @Nullable
+    private Button describedButton;
+    @Nullable
+    private ModOption described;
 
     public ModConfigScreen(@Nullable Screen parent) {
         super(Component.translatable("config.ultimate_apple_mod.title"));
@@ -34,23 +44,32 @@ public class ModConfigScreen extends Screen {
         ModOption[] options = ModOption.values();
         for (int i = 0; i < options.length; i++) {
             ModOption option = options[i];
-            addRenderableWidget(Button.builder(label(option), button -> {
+            addRenderableWidget(new Button(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * ROW_HEIGHT,
+                buttonWidth, 20, label(option), button -> {
                     option.next();
                     button.setMessage(label(option));
-                })
-                .bounds(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * ROW_HEIGHT, buttonWidth, 20)
-                .tooltip(Tooltip.create(option.description()))
-                .build());
+                }, new Button.OnTooltip() {
+                    @Override
+                    public void onTooltip(Button button, PoseStack pose, int mouseX, int mouseY) {
+                        describedButton = button;
+                        described = option;
+                    }
+
+                    @Override
+                    public void narrateTooltip(Consumer<Component> narrator) {
+                        narrator.accept(option.description());
+                    }
+                }));
         }
 
         int bottom = top + (options.length + 1) / 2 * ROW_HEIGHT + 12;
-        addRenderableWidget(Button.builder(Component.translatable("config.ultimate_apple_mod.reset"), button -> {
+        addRenderableWidget(new Button(left, bottom, buttonWidth, 20,
+            Component.translatable("config.ultimate_apple_mod.reset"), button -> {
                 for (ModOption option : ModOption.values()) option.reset();
                 rebuildWidgets();
-            })
-            .bounds(left, bottom, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-            .bounds(left + buttonWidth + 10, bottom, buttonWidth, 20).build());
+            }));
+        addRenderableWidget(new Button(left + buttonWidth + 10, bottom, buttonWidth, 20,
+            CommonComponents.GUI_DONE, button -> onClose()));
     }
 
     private int topOfButtons() {
@@ -63,15 +82,45 @@ public class ModConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, topOfButtons() - 28, 0xFFFFFF);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        describedButton = null;
+        renderBackground(pose);
+        super.render(pose, mouseX, mouseY, partialTick);
+        drawCenteredString(pose, font, title, width / 2, topOfButtons() - 28, 0xFFFFFF);
         // On someone else's server these settings have no effect
         if (minecraft != null && minecraft.level != null && !minecraft.hasSingleplayerServer()) {
-            graphics.drawCenteredString(font, Component.translatable("config.ultimate_apple_mod.server")
+            drawCenteredString(pose, font, Component.translatable("config.ultimate_apple_mod.server")
                 .withStyle(ChatFormatting.YELLOW), width / 2, topOfButtons() - 15, 0xFFFFFF);
         }
+        if (describedButton != null) drawDescription(pose, mouseX, mouseY);
+    }
+
+    /** In front of everything, and above or below the button so that its text stays readable. */
+    private void drawDescription(PoseStack pose, int mouseX, int mouseY) {
+        List<FormattedCharSequence> lines = font.split(described.description(), 170);
+        int tipWidth = lines.stream().mapToInt(font::width).max().orElse(0);
+        int tipHeight = lines.size() == 1 ? 8 : lines.size() * 10;
+        int buttonTop = describedButton.y, buttonHeight = describedButton.getHeight();
+        int x, y;
+        if (describedButton.isMouseOver(mouseX, mouseY)) {
+            x = mouseX + 12 + tipWidth > width - 5 ? Math.max(mouseX - 12 - tipWidth, 9) : mouseX + 12;
+            y = mouseY + 3;
+            if (buttonTop + 2 * buttonHeight + tipHeight + 6 <= height - 5) {
+                y += gap(y - buttonTop, buttonHeight);
+            } else {
+                y -= tipHeight + 6 + gap(y - buttonTop - buttonHeight, buttonHeight);
+            }
+        } else {
+            x = describedButton.x + 3;
+            y = buttonTop + buttonHeight + 4;
+            if (y + tipHeight + 3 > height) y = buttonTop - tipHeight - 4;
+        }
+        renderTooltip(pose, lines, x - 12, y + 12); // moves them back by the same amount
+    }
+
+    private static int gap(int distance, int buttonHeight) {
+        return Math.round(Mth.lerp(Math.min(Math.abs(distance), buttonHeight) / (float) buttonHeight,
+            buttonHeight - 3, 5));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -28,7 +29,7 @@ import java.util.List;
 public class VoidAppleItem extends Item {
 
     public VoidAppleItem() {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder()
                 .nutrition(2)
                 .saturationMod(0.2f)
@@ -44,7 +45,7 @@ public class VoidAppleItem extends Item {
      * stands still, so the vertical speed alone would report everybody as falling.
      */
     static boolean isFalling(LivingEntity entity) {
-        return !entity.onGround() && entity.getDeltaMovement().y < -0.05;
+        return !entity.isOnGround() && entity.getDeltaMovement().y < -0.05;
     }
 
     @Override

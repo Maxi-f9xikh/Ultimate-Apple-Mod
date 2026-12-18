@@ -21,7 +21,7 @@ public final class MixerSounds {
     private static final SoundEvent FINISHED = sound("block.mixer.finished");
 
     private static SoundEvent sound(String name) {
-        return SoundEvent.createVariableRangeEvent(ResourceLocation.tryParse("ultimate_apple_mod:" + name));
+        return new SoundEvent(ResourceLocation.tryParse("ultimate_apple_mod:" + name));
     }
 
     /** Hums until the Mixer stops. */

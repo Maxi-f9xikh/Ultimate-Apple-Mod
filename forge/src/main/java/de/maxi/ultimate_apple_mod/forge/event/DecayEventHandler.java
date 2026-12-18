@@ -48,7 +48,7 @@ public class DecayEventHandler {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.player.level() instanceof ServerLevel serverLevel)) return;
+        if (!(event.player.level instanceof ServerLevel serverLevel)) return;
 
         // Check once per second to keep overhead negligible
         if (serverLevel.getGameTime() % 20 != 0) return;

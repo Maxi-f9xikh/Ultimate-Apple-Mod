@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.fabric;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
@@ -13,10 +14,8 @@ import de.maxi.ultimate_apple_mod.fabric.network.FabricNetworkHandler;
 import de.maxi.ultimate_apple_mod.item.*;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,15 +34,15 @@ public final class ultimate_apple_modFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         // ── 1. Effects (must be before items that reference them) ─────────────
-        MobEffect curseOfRotten = Registry.register(BuiltInRegistries.MOB_EFFECT,
+        MobEffect curseOfRotten = Registry.register(Registry.MOB_EFFECT,
             rl("curse_of_rotten"), new CurseOfRotten());
-        MobEffect moonGravity = Registry.register(BuiltInRegistries.MOB_EFFECT,
+        MobEffect moonGravity = Registry.register(Registry.MOB_EFFECT,
             rl("moon_gravity"), new MoonGravityEffect());
-        MobEffect lifesteal = Registry.register(BuiltInRegistries.MOB_EFFECT,
+        MobEffect lifesteal = Registry.register(Registry.MOB_EFFECT,
             rl("lifesteal"), new LifestealEffect());
-        MobEffect totemProtection = Registry.register(BuiltInRegistries.MOB_EFFECT,
+        MobEffect totemProtection = Registry.register(Registry.MOB_EFFECT,
             rl("totem_protection"), new TotemProtectionEffect());
-        MobEffect timeFreeze = Registry.register(BuiltInRegistries.MOB_EFFECT,
+        MobEffect timeFreeze = Registry.register(Registry.MOB_EFFECT,
             rl("time_freeze"), new TimeFreezeEffect());
 
         ModRegistries.CURSE_OF_ROTTEN  = () -> curseOfRotten;
@@ -53,7 +52,12 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.TIME_FREEZE      = () -> timeFreeze;
 
         // ── 2. Items ──────────────────────────────────────────────────────────
-        Item diamondApple = reg("diamond_apple", new Item(new Item.Properties()
+        // The tab comes first: every item names it
+        ModTab.TAB = FabricItemGroupBuilder.create(rl("ultimate_tab"))
+            .icon(() -> new ItemStack(ModRegistries.DIAMOND_APPLE.get()))
+            .appendItems(items -> items.addAll(ModTab.items()))
+            .build();
+        Item diamondApple = reg("diamond_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(8).saturationMod(0.9f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20*60, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*20, 1), 1f)
@@ -61,19 +65,19 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*60, 0), 1f).build())
             .stacksTo(64)));
         Item lapislazuliApple = reg("lapislazuli_apple", new LapislazuliAppleItem());
-        Item emeraldApple = reg("emerald_apple", new Item(new Item.Properties()
+        Item emeraldApple = reg("emerald_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(8).saturationMod(0.9f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.LUCK, 20*60, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20*30, 0), 1f).build())
             .stacksTo(64)));
-        Item redstoneApple = reg("redstone_apple", new Item(new Item.Properties()
+        Item redstoneApple = reg("redstone_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(8).saturationMod(0.9f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20*20, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*20, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.GLOWING, 20*20, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*15, 0), 1f).build())
             .stacksTo(64)));
-        Item netheriteApple = reg("netherite_apple", new Item(new Item.Properties().fireResistant()
+        Item netheriteApple = reg("netherite_apple", new Item(new Item.Properties().tab(ModTab.TAB).fireResistant()
             .food(new FoodProperties.Builder().nutrition(10).saturationMod(1.0f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20*120, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20*120, 0), 1f)
@@ -82,133 +86,133 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*30, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*120, 2), 1f).build())
             .stacksTo(64)));
-        Item ironApple = reg("iron_apple", new Item(new Item.Properties()
+        Item ironApple = reg("iron_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(6).saturationMod(0.7f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20*30, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*10, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20*15, 0), 1f).build())
             .stacksTo(64)));
-        Item rottenApple = reg("rotten_apple", new Item(new Item.Properties()
+        Item rottenApple = reg("rotten_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(curseOfRotten, 400, 0, false, true), 1f)
                 .effect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0), 1f).build())
             .stacksTo(64)));
-        Item roastedApple = reg("roasted_apple", new Item(new Item.Properties()
+        Item roastedApple = reg("roasted_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20*20, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.SATURATION, 20*10, 0), 1f).build())
             .stacksTo(64)));
-        Item bakedApple = reg("baked_apple", new Item(new Item.Properties()
+        Item bakedApple = reg("baked_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*5, 0), 1f).build())
             .stacksTo(64)));
-        Item burntApple = reg("burnt_apple", new Item(new Item.Properties()
+        Item burntApple = reg("burnt_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(1).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HUNGER, 20*15, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.CONFUSION, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20*15, 0), 1f).build())
             .stacksTo(64)));
-        Item blazeApple = reg("blaze_apple", new Item(new Item.Properties()
+        Item blazeApple = reg("blaze_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(6).saturationMod(0.5f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20*15, 0), 1f).build())
             .stacksTo(64)));
-        Item birne = reg("pear_apple", new Item(new Item.Properties()
+        Item birne = reg("pear_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(1).saturationMod(0.1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*15, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.SATURATION, 20*5, 0), 1f).build())
             .stacksTo(64)));
-        Item copperApple = reg("copper_apple", new CopperAppleItem(new Item.Properties()
+        Item copperApple = reg("copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(5).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*25, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*25, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20*25, 0), 1f).build())
             .stacksTo(64), 0, false));
-        Item exposedCopperApple = reg("exposed_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item exposedCopperApple = reg("exposed_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.5f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*20, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*15, 0), 1f).build())
             .stacksTo(64), 1, false));
-        Item weatheredCopperApple = reg("weathered_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item weatheredCopperApple = reg("weathered_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*10, 0), 1f).build())
             .stacksTo(64), 2, false));
-        Item oxidizedCopperApple = reg("oxidized_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item oxidizedCopperApple = reg("oxidized_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.WEAKNESS, 20*5, 0), 1f).build())
             .stacksTo(64), 3, false));
-        Item waxedCopperApple = reg("waxed_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item waxedCopperApple = reg("waxed_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(5).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*25, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*25, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20*25, 0), 1f).build())
             .stacksTo(64), 0, true));
-        Item waxedExposedCopperApple = reg("waxed_exposed_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item waxedExposedCopperApple = reg("waxed_exposed_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.5f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*20, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*15, 0), 1f).build())
             .stacksTo(64), 1, true));
-        Item waxedWeatheredCopperApple = reg("waxed_weathered_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item waxedWeatheredCopperApple = reg("waxed_weathered_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DIG_SPEED, 20*10, 0), 1f).build())
             .stacksTo(64), 2, true));
-        Item waxedOxidizedCopperApple = reg("waxed_oxidized_copper_apple", new CopperAppleItem(new Item.Properties()
+        Item waxedOxidizedCopperApple = reg("waxed_oxidized_copper_apple", new CopperAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20*5, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.WEAKNESS, 20*5, 0), 1f).build())
             .stacksTo(64), 3, true));
         Item enderPearlApple = reg("ender_pearl_apple", new EnderPearlAppleItem());
-        Item moonApple = reg("moon_apple", new Item(new Item.Properties()
+        Item moonApple = reg("moon_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(moonGravity, 20*30, 0), 1f).build())
             .stacksTo(64)));
-        Item orchardApple = reg("orchard_apple", new OrchardCallerItem(new Item.Properties()
+        Item orchardApple = reg("orchard_apple", new OrchardCallerItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.4f).alwaysEat().build())
             .stacksTo(64)));
-        Item echoApple = reg("echo_apple", new EchoAppleItem(new Item.Properties()
+        Item echoApple = reg("echo_apple", new EchoAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(5).saturationMod(0.5f).alwaysEat().build())
             .stacksTo(64)));
-        Item rewindApple = reg("rewind_apple", new RewindAppleItem(new Item.Properties()
+        Item rewindApple = reg("rewind_apple", new RewindAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.3f).alwaysEat().build())
             .stacksTo(64)));
-        Item appleBomb = reg("apple_bomb", new AppleBombItem(new Item.Properties().stacksTo(16)));
-        Item coalApple = reg("coal_apple", new CoalAppleItem(new Item.Properties()
+        Item appleBomb = reg("apple_bomb", new AppleBombItem(new Item.Properties().tab(ModTab.TAB).stacksTo(16)));
+        Item coalApple = reg("coal_apple", new CoalAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.0f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HUNGER, 20*30, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.CONFUSION, 20*10, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20*15, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.BLINDNESS, 20*5, 0), 1f).build())
             .stacksTo(64)));
-        Item tntApple = reg("tnt_apple", new TntAppleItem(new Item.Properties().stacksTo(64)));
+        Item tntApple = reg("tnt_apple", new TntAppleItem(new Item.Properties().tab(ModTab.TAB).stacksTo(64)));
         Item nuclearApple = reg("nuclear_apple",
-            new NuclearAppleItem(new Item.Properties().stacksTo(1).fireResistant()));
-        Item witherApple = reg("wither_apple", new WitherAppleItem(new Item.Properties()
+            new NuclearAppleItem(new Item.Properties().tab(ModTab.TAB).stacksTo(1).fireResistant()));
+        Item witherApple = reg("wither_apple", new WitherAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*30, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20*10, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*5, 1), 1f).build())
             .stacksTo(64)));
-        Item honeyApple = reg("honey_apple", new HoneyAppleItem(new Item.Properties()
+        Item honeyApple = reg("honey_apple", new HoneyAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20*5, 0), 1f).build())
             .stacksTo(64)));
-        Item dragonApple = reg("dragon_apple", new DragonAppleItem(new Item.Properties()
+        Item dragonApple = reg("dragon_apple", new DragonAppleItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*10, 3), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*10, 1), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*10, 2), 1f).build())
             .stacksTo(64)));
-        Item netherStarApple = reg("nether_star_apple", new Item(new Item.Properties()
+        Item netherStarApple = reg("nether_star_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(10).saturationMod(1.0f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 4), 1f)
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*30, 3), 1f)
                 .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20*10, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*5, 3), 1f).build())
             .stacksTo(1)));
-        Item dirtApple = reg("dirt_apple", new Item(new Item.Properties()
+        Item dirtApple = reg("dirt_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(1).saturationMod(0.0f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.HUNGER, 20*30, 2), 1f)
                 .effect(new MobEffectInstance(MobEffects.CONFUSION, 20*10, 0), 1f).build())
@@ -216,18 +220,18 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         Item totemApple  = reg("totem_apple",  new TotemAppleItem());
         Item quantumApple = reg("quantum_apple", new QuantumAppleItem());
         Item voidApple   = reg("void_apple",   new VoidAppleItem());
-        Item timeFreezeApple = reg("time_freeze_apple", new Item(new Item.Properties()
+        Item timeFreezeApple = reg("time_freeze_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.4f).alwaysEat()
                 .effect(new MobEffectInstance(timeFreeze, 20*30, 0), 1f).build())
             .stacksTo(64)));
-        Item longevityApple = reg("longevity_apple", new Item(new Item.Properties()
+        Item longevityApple = reg("longevity_apple", new Item(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).alwaysEat()
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*120, 3), 1f)
                 .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20*60, 0), 1f)
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*15, 0), 1f).build())
             .stacksTo(64)));
         Item prismApple  = reg("prism_apple",  new PrismAppleItem());
-        Item banana = reg("banana", new BananaItem(new Item.Properties()
+        Item banana = reg("banana", new BananaItem(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.5f).build())
             .stacksTo(64)));
         Item cupItem   = reg("cup",   new CupItem());
@@ -235,19 +239,19 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         Item shakeBook = reg("shake_book", new ShakeBookItem());
 
         // ── 3. Entity types ───────────────────────────────────────────────────
-        EntityType<AppleBombEntity> appleBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        EntityType<AppleBombEntity> appleBombEntity = Registry.register(Registry.ENTITY_TYPE,
             rl("apple_bomb"),
             EntityType.Builder.<AppleBombEntity>of(AppleBombEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(4).build("apple_bomb"));
-        EntityType<ShakeBombEntity> shakeBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        EntityType<ShakeBombEntity> shakeBombEntity = Registry.register(Registry.ENTITY_TYPE,
             rl("shake_bomb"),
             EntityType.Builder.<ShakeBombEntity>of(ShakeBombEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(4).build("shake_bomb"));
-        EntityType<TntAppleEntity> tntAppleEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        EntityType<TntAppleEntity> tntAppleEntity = Registry.register(Registry.ENTITY_TYPE,
             rl("tnt_apple"),
             EntityType.Builder.<TntAppleEntity>of(TntAppleEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(4).build("tnt_apple"));
-        EntityType<NuclearAppleEntity> nuclearAppleEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        EntityType<NuclearAppleEntity> nuclearAppleEntity = Registry.register(Registry.ENTITY_TYPE,
             rl("nuclear_apple"),
             EntityType.Builder.<NuclearAppleEntity>of(NuclearAppleEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(8).build("nuclear_apple"));
@@ -256,16 +260,15 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModBlocks.register();
 
         BlockEntityType<de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity> mixerBE =
-            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, rl("mixer"),
+            Registry.register(Registry.BLOCK_ENTITY_TYPE, rl("mixer"),
                 BlockEntityType.Builder.of(
                     de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity::new,
                     ModBlocks.MIXER).build(null));
-        MenuType<MixerMenu> mixerMenu = Registry.register(BuiltInRegistries.MENU,
+        MenuType<MixerMenu> mixerMenu = Registry.register(Registry.MENU,
             rl("mixer"),
             new MenuType<>((id, inv) -> new MixerMenu(id, inv,
                 new net.minecraft.world.SimpleContainer(4),
-                new net.minecraft.world.inventory.SimpleContainerData(2)),
-                net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+                new net.minecraft.world.inventory.SimpleContainerData(2))));
 
         // ── 5. Fill ModRegistries ─────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = () -> diamondApple;
@@ -369,33 +372,6 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         // Coal-infused shakes (isCoalFuel NBT tag) are handled by FurnaceFuelMixin
         // so that only coal-mixed shakes are accepted as fuel, not all shakes.
 
-        // ── 8. Creative tab ───────────────────────────────────────────────────
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, rl("ultimate_tab"),
-            FabricItemGroup.builder()
-                .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
-                .icon(() -> new ItemStack(diamondApple))
-                .displayItems((params, output) -> {
-                    output.accept(lapislazuliApple); output.accept(coalApple);
-                    output.accept(copperApple); output.accept(exposedCopperApple);
-                    output.accept(weatheredCopperApple); output.accept(oxidizedCopperApple);
-                    output.accept(waxedCopperApple); output.accept(waxedExposedCopperApple);
-                    output.accept(waxedWeatheredCopperApple); output.accept(waxedOxidizedCopperApple);
-                    output.accept(redstoneApple); output.accept(ironApple); output.accept(diamondApple);
-                    output.accept(netheriteApple); output.accept(emeraldApple); output.accept(rottenApple);
-                    output.accept(roastedApple); output.accept(bakedApple); output.accept(burntApple);
-                    output.accept(birne); output.accept(blazeApple); output.accept(enderPearlApple);
-                    output.accept(moonApple); output.accept(orchardApple); output.accept(echoApple);
-                    output.accept(rewindApple); output.accept(appleBomb); output.accept(tntApple);
-                    output.accept(nuclearApple); output.accept(witherApple); output.accept(honeyApple);
-                    output.accept(dragonApple); output.accept(netherStarApple); output.accept(dirtApple);
-                    output.accept(totemApple); output.accept(quantumApple); output.accept(voidApple);
-                    output.accept(timeFreezeApple); output.accept(longevityApple); output.accept(prismApple);
-                    output.accept(banana); output.accept(ModBlocks.BANANA_PEEL_ITEM);
-                    output.accept(cupItem); output.accept(shakeItem);
-                    output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);
-                })
-                .build());
-
         // ── 8. Common init (after all ModRegistries fields are set) ──────────
         ultimate_apple_mod.init();
 
@@ -405,7 +381,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
     }
 
     private static Item reg(String id, Item item) {
-        return Registry.register(BuiltInRegistries.ITEM, rl(id), item);
+        return Registry.register(Registry.ITEM, rl(id), item);
     }
 
     private static ResourceLocation rl(String path) {

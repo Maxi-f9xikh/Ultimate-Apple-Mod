@@ -7,7 +7,7 @@ import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.OrchardCallerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -76,7 +77,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (level().isClientSide()) return;
+        if (level.isClientSide()) return;
         Entity hit = result.getEntity();
         if (hit instanceof LivingEntity living) {
             applyToTarget(living, getShakeTag());
@@ -88,11 +89,11 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (level().isClientSide()) return;
+        if (level.isClientSide()) return;
         // AOE splash — apply to every living entity within 4 blocks
         CompoundTag tag = getShakeTag();
         double cx = getX(), cy = getY(), cz = getZ();
-        level().getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
+        level.getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
             .forEach(e -> applyToTarget(e, tag));
         applyOnImpact(tag, result.getLocation());
         explode();
@@ -121,7 +122,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
             if (id == null) continue;
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+            MobEffect effect = Registry.MOB_EFFECT.get(id);
             if (effect != null) {
                 target.addEffect(new MobEffectInstance(
                     effect, et.getInt("duration"), et.getInt("amplifier")));
@@ -180,12 +181,12 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
      * the orchard at the impact location and the rewards for the thrower.
      */
     private void applyOnImpact(@Nullable CompoundTag tag, Vec3 impact) {
-        if (tag == null || !(level() instanceof ServerLevel serverLevel)) return;
+        if (tag == null || !(level instanceof ServerLevel serverLevel)) return;
 
         // ── Orchard spawn — plant trees at impact location ───────────────────
         if (tag.getBoolean("orchardSpawn")) {
             OrchardCallerItem.plantTrees(serverLevel,
-                BlockPos.containing(impact.x, impact.y, impact.z), serverLevel.getRandom(), 6);
+                new BlockPos(impact.x, impact.y, impact.z), serverLevel.getRandom(), 6);
         }
 
         // ── Thrower-only rewards ─────────────────────────────────────────────
@@ -212,7 +213,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     }
 
     public static void performEnderTeleport(ServerPlayer player, int range) {
-        Level level = player.level();
+        Level level = player.level;
         Vec3 start = player.getEyePosition();
         Vec3 look  = player.getLookAngle();
         Vec3 end   = start.add(look.scale(range));
@@ -230,7 +231,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     teleportPos.getY(),
                     teleportPos.getZ() + 0.5);
                 player.resetFallDistance();
-                player.hurt(level.damageSources().fall(), 5.0f);
+                player.hurt(DamageSource.FALL, 5.0f);
                 level.playSound(null, player.blockPosition(),
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
@@ -258,7 +259,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     // ── Impact VFX / Detonation ──────────────────────────────────────────────
 
     private void explode() {
-        if (!(level() instanceof ServerLevel sl)) return;
+        if (!(level instanceof ServerLevel sl)) return;
 
         CompoundTag tag = getShakeTag();
         boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
@@ -268,14 +269,14 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             // Effects from the other ingredient were already applied in applyToTarget().
             float power = (tag != null && tag.contains("tntExplosionPower"))
                 ? tag.getFloat("tntExplosionPower") : 4.8f;
-            level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
+            level.explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
         } else {
             // Normal shake bomb splash VFX
             sl.sendParticles(ParticleTypes.SPLASH,
                 getX(), getY(), getZ(), 40, 0.5, 0.5, 0.5, 0.15);
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 getX(), getY(), getZ(), 12, 0.4, 0.4, 0.4, 0.08);
-            level().playSound(null, getX(), getY(), getZ(),
+            level.playSound(null, getX(), getY(), getZ(),
                 SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
         discard();

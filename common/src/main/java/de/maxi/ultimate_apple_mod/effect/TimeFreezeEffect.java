@@ -70,9 +70,9 @@ public class TimeFreezeEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity caster, int amplifier) {
-        if (caster.level().isClientSide()) return;
+        if (caster.level.isClientSide()) return;
 
-        List<LivingEntity> targets = caster.level().getEntitiesOfClass(
+        List<LivingEntity> targets = caster.level.getEntitiesOfClass(
             LivingEntity.class,
             caster.getBoundingBox().inflate(RADIUS),
             e -> e != caster
@@ -116,8 +116,8 @@ public class TimeFreezeEffect extends MobEffect {
     @Override
     public void removeAttributeModifiers(LivingEntity caster, AttributeMap attributeMap, int amplifier) {
         super.removeAttributeModifiers(caster, attributeMap, amplifier);
-        if (!caster.level().isClientSide()) {
-            MinecraftServer server = caster.level().getServer();
+        if (!caster.level.isClientSide()) {
+            MinecraftServer server = caster.level.getServer();
             if (server != null) {
                 FrozenMobCache.releaseAll(server, caster.getUUID());
             }

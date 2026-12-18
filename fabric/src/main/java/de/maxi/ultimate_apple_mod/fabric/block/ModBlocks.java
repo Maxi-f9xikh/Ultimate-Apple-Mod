@@ -1,11 +1,11 @@
 package de.maxi.ultimate_apple_mod.fabric.block;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -21,7 +21,7 @@ public class ModBlocks {
     public static Item  BANANA_PEEL_ITEM;
 
     public static void register() {
-        MIXER = Registry.register(BuiltInRegistries.BLOCK,
+        MIXER = Registry.register(Registry.BLOCK,
             new ResourceLocation(ultimate_apple_mod.MOD_ID, "mixer"),
             new MixerBlock() {
                 @Override
@@ -29,12 +29,12 @@ public class ModBlocks {
                     return new de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity(pos, state);
                 }
             });
-        MIXER_ITEM = Registry.register(BuiltInRegistries.ITEM,
+        MIXER_ITEM = Registry.register(Registry.ITEM,
             new ResourceLocation(ultimate_apple_mod.MOD_ID, "mixer"),
-            new BlockItem(MIXER, new Item.Properties()));
+            new BlockItem(MIXER, new Item.Properties().tab(ModTab.TAB)));
 
-        BANANA_PEEL = Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(ultimate_apple_mod.MOD_ID, "banana_peel"), new BananaPeelBlock());
-        BANANA_PEEL_ITEM = Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(ultimate_apple_mod.MOD_ID, "banana_peel"),
-            new BlockItem(BANANA_PEEL, new Item.Properties()));
+        BANANA_PEEL = Registry.register(Registry.BLOCK, new ResourceLocation(ultimate_apple_mod.MOD_ID, "banana_peel"), new BananaPeelBlock());
+        BANANA_PEEL_ITEM = Registry.register(Registry.ITEM, new ResourceLocation(ultimate_apple_mod.MOD_ID, "banana_peel"),
+            new BlockItem(BANANA_PEEL, new Item.Properties().tab(ModTab.TAB)));
     }
 }

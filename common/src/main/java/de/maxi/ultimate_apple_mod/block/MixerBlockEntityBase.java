@@ -10,7 +10,7 @@ import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -190,16 +190,16 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         ResourceLocation quantumId = new ResourceLocation("ultimate_apple_mod", "quantum_apple");
         List<MixerRecipes.ShakeContribution> pool = random == null
             ? List.of(emptyContribution()) : MixerRecipes.getRandomizableContributions();
-        if (quantumId.equals(BuiltInRegistries.ITEM.getKey(first.getItem())))
+        if (quantumId.equals(Registry.ITEM.getKey(first.getItem())))
             c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
-        if (quantumId.equals(BuiltInRegistries.ITEM.getKey(second.getItem())))
+        if (quantumId.equals(Registry.ITEM.getKey(second.getItem())))
             c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
 
         ResourceLocation COAL_ID = new ResourceLocation("ultimate_apple_mod", "coal_apple");
         ResourceLocation TNT_ID  = new ResourceLocation("ultimate_apple_mod", "tnt_apple");
         ResourceLocation BOMB_ID = new ResourceLocation("ultimate_apple_mod", "apple_bomb");
-        ResourceLocation id1 = BuiltInRegistries.ITEM.getKey(first.getItem());
-        ResourceLocation id2 = BuiltInRegistries.ITEM.getKey(second.getItem());
+        ResourceLocation id1 = Registry.ITEM.getKey(first.getItem());
+        ResourceLocation id2 = Registry.ITEM.getKey(second.getItem());
 
         boolean coalTnt  = (COAL_ID.equals(id1) && TNT_ID.equals(id2)) || (TNT_ID.equals(id1) && COAL_ID.equals(id2));
         boolean coalBomb = (COAL_ID.equals(id1) && BOMB_ID.equals(id2)) || (BOMB_ID.equals(id1) && COAL_ID.equals(id2));
@@ -356,8 +356,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         CompoundTag tag = new CompoundTag();
         tag.putInt(ShakeColors.TOP,    ShakeColors.top(shake));
         tag.putInt(ShakeColors.BOTTOM, ShakeColors.bottom(shake));
-        tag.putString("First",  BuiltInRegistries.ITEM.getKey(items.get(SLOT_ING1).getItem()).toString());
-        tag.putString("Second", BuiltInRegistries.ITEM.getKey(items.get(SLOT_ING2).getItem()).toString());
+        tag.putString("First",  Registry.ITEM.getKey(items.get(SLOT_ING1).getItem()).toString());
+        tag.putString("Second", Registry.ITEM.getKey(items.get(SLOT_ING2).getItem()).toString());
         tag.putInt("MixTime", pendingShakeTag != null ? maxProgress() : 0);
         tag.putBoolean("Finished", !items.get(SLOT_OUTPUT).isEmpty());
         return tag;
@@ -379,7 +379,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     private static ItemStack shown(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
-        return key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(key));
+        return key == null ? ItemStack.EMPTY : new ItemStack(Registry.ITEM.get(key));
     }
 
     /**
@@ -407,7 +407,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
     @Override public void setItem(int slot, ItemStack stack) {
         // The result is fixed when mixing starts, so a swapped ingredient must restart it
-        if (pendingShakeTag != null && slot != SLOT_OUTPUT && !ItemStack.isSameItem(items.get(slot), stack)) {
+        if (pendingShakeTag != null && slot != SLOT_OUTPUT && items.get(slot).getItem() != stack.getItem()) {
             pendingShakeTag = null;
             progress = 0;
         }

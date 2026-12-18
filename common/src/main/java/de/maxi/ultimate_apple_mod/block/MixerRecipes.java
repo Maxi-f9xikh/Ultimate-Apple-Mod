@@ -1,6 +1,6 @@
 package de.maxi.ultimate_apple_mod.block;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -384,8 +384,8 @@ public final class MixerRecipes {
      */
     public static boolean areIncompatible(ItemStack a, ItemStack b) {
         if (a.isEmpty() || b.isEmpty()) return false;
-        ResourceLocation idA = BuiltInRegistries.ITEM.getKey(a.getItem());
-        ResourceLocation idB = BuiltInRegistries.ITEM.getKey(b.getItem());
+        ResourceLocation idA = Registry.ITEM.getKey(a.getItem());
+        ResourceLocation idB = Registry.ITEM.getKey(b.getItem());
         if (idA == null || idB == null) return false;
         return pair(idA, idB, ID_APPLE_BOMB,        ID_ENDER_PEARL_APPLE)
             || pair(idA, idB, ID_ENDER_PEARL_APPLE, ID_REWIND_APPLE);
@@ -409,13 +409,13 @@ public final class MixerRecipes {
 
     public static Optional<ShakeContribution> getContribution(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        ResourceLocation id = Registry.ITEM.getKey(stack.getItem());
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
     }
 
     public static Optional<ShakeContribution> getContribution(Item item) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        ResourceLocation id = Registry.ITEM.getKey(item);
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
     }

@@ -22,7 +22,7 @@ public class FabricMobDropHandler {
                 // The vanilla loot table has just dropped a Totem of Undying.
                 // 30 % chance: turn that totem into a Totem Apple.
                 if (entity.getRandom().nextDouble() < LootRolls.mobDropChance(0.3)) {
-                    entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.0),
+                    entity.level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.0),
                             drop -> drop.tickCount == 0 && drop.getItem().is(Items.TOTEM_OF_UNDYING))
                         .stream().findFirst()
                         .ifPresent(drop -> drop.setItem(new ItemStack(ModRegistries.TOTEM_APPLE.get())));
@@ -32,7 +32,7 @@ public class FabricMobDropHandler {
     }
 
     private static void spawnAt(net.minecraft.world.entity.LivingEntity entity, ItemStack stack) {
-        entity.level().addFreshEntity(new ItemEntity(
-            entity.level(), entity.getX(), entity.getY(), entity.getZ(), stack));
+        entity.level.addFreshEntity(new ItemEntity(
+            entity.level, entity.getX(), entity.getY(), entity.getZ(), stack));
     }
 }

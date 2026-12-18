@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.world.item.Item;
 
 /**
@@ -9,6 +10,6 @@ import net.minecraft.world.item.Item;
 public class CupItem extends Item {
 
     public CupItem() {
-        super(new Item.Properties().stacksTo(16));
+        super(new Item.Properties().tab(ModTab.TAB).stacksTo(16));
     }
 }

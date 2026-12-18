@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,7 +30,7 @@ public class TotemAppleItem extends Item {
     public static final int PROTECTION_DURATION = 24_000 * 10;
 
     public TotemAppleItem() {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder()
                 .nutrition(4)
                 .saturationMod(0.5f)

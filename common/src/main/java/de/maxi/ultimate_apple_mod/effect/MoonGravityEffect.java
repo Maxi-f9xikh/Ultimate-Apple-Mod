@@ -49,8 +49,8 @@ public class MoonGravityEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (entity.level().isClientSide()) return;
-        if (entity.onGround()) return;
+        if (entity.level.isClientSide()) return;
+        if (entity.isOnGround()) return;
 
         Vec3 v = entity.getDeltaMovement();
         entity.setDeltaMovement(

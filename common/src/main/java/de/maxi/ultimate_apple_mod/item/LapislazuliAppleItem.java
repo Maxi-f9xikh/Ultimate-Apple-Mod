@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,7 @@ public class LapislazuliAppleItem extends Item {
     public static final int XP_LEVELS = 5;
 
     public LapislazuliAppleItem() {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder()
                 .nutrition(8)
                 .saturationMod(0.9f)

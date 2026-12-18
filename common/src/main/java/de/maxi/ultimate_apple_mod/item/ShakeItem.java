@@ -1,12 +1,13 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -50,7 +51,7 @@ public class ShakeItem extends Item {
 
     /** @param cup what stays in the fuel slot after a coal shake has burnt in a furnace */
     public ShakeItem(Item cup) {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .craftRemainder(cup)
             .food(new FoodProperties.Builder()
                 .nutrition(4)
@@ -174,7 +175,7 @@ public class ShakeItem extends Item {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
             if (id == null) continue;
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+            MobEffect effect = Registry.MOB_EFFECT.get(id);
             if (effect != null) {
                 player.addEffect(new MobEffectInstance(
                     effect, et.getInt("duration"), et.getInt("amplifier")));
@@ -287,7 +288,7 @@ public class ShakeItem extends Item {
                 CompoundTag et = effectsList.getCompound(i);
                 ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
                 if (id == null) continue;
-                MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+                MobEffect effect = Registry.MOB_EFFECT.get(id);
                 if (effect == null) continue;
 
                 int amp = et.getInt("amplifier");

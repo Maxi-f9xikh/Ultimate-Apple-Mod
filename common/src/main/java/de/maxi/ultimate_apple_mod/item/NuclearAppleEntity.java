@@ -66,7 +66,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide()) return;
+        if (level.isClientSide()) return;
 
         if (hasDetonated) {
             // Hover in place while the staged wipe runs
@@ -92,7 +92,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     // ── Chunk wipe (staged across ticks) ──────────────────────────────────────
 
     private void startDetonation() {
-        Level world = level();
+        Level world = level;
         if (world.isClientSide() || hasDetonated) return;
         hasDetonated = true;
         setNoGravity(true);
@@ -118,7 +118,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
 
     /** Clears the next {@value #LAYERS_PER_TICK} Y-layers, top-down. */
     private void wipeStep() {
-        Level world = level();
+        Level world = level;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean breakBedrock = ModOption.NUCLEAR_BEDROCK.isOn();
         int target = Math.max(wipeMinY, wipeY - LAYERS_PER_TICK + 1);

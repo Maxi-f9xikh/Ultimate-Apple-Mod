@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -85,7 +85,7 @@ public class CopperAppleItem extends Item {
         // P(one specific apple oxidizes this second) = 1 / avgSeconds
         // Rain counts double, so the apple effectively ages 2 s per real second.
         double p = 1.0 / OXIDATION_AVG_SECONDS;
-        if (player.level().isRainingAt(player.blockPosition())) p *= 2.0;
+        if (player.level.isRainingAt(player.blockPosition())) p *= 2.0;
 
         // P(at least one apple in a stack of N fires) = 1 - (1-p)^N
         int count = stack.getCount();
@@ -94,7 +94,7 @@ public class CopperAppleItem extends Item {
         if (level.getRandom().nextDouble() < pAny) {
             ResourceLocation nextId = new ResourceLocation(
                 "ultimate_apple_mod", NEXT_STAGE_IDS[stage]);
-            Item nextItem = BuiltInRegistries.ITEM.get(nextId);
+            Item nextItem = Registry.ITEM.get(nextId);
             if (nextItem != null && nextItem != net.minecraft.world.item.Items.AIR) {
                 // Oxidise exactly ONE apple — shrink the stack by one…
                 stack.shrink(1);

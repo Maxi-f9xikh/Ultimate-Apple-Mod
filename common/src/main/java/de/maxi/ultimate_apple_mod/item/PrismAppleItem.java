@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,7 +26,7 @@ import java.util.List;
 public class PrismAppleItem extends Item {
 
     public PrismAppleItem() {
-        super(new Item.Properties()
+        super(new Item.Properties().tab(ModTab.TAB)
             .food(new FoodProperties.Builder()
                 .nutrition(6)
                 .saturationMod(0.8f)

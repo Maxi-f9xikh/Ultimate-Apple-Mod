@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.config;
 
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Explosion;
 
 /**
  * Every setting of the mod with its default and the values the settings screen
@@ -87,8 +87,8 @@ public enum ModOption {
     }
 
     /** How TNT Apples and TNT shakes treat blocks. */
-    public static Level.ExplosionInteraction tntInteraction() {
-        return TNT_BLOCK_DAMAGE.isOn() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
+    public static Explosion.BlockInteraction tntInteraction() {
+        return TNT_BLOCK_DAMAGE.isOn() ? Explosion.BlockInteraction.BREAK : Explosion.BlockInteraction.NONE;
     }
 
     public Component title() {
