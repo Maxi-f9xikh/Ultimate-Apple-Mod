@@ -6,6 +6,7 @@ import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
+import de.maxi.ultimate_apple_mod.item.AppleProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
@@ -28,7 +29,7 @@ public class ModBlocks {
     // ── Mixer ──────────────────────────────────────────────────────────────
 
     public static final Supplier<Block> MIXER =
-        BLOCKS.register("mixer", () -> new MixerBlock() {
+        BLOCKS.register("mixer", id -> new MixerBlock(id) {
             @Override
             public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
                 return new MixerBlockEntity(pos, state);
@@ -43,14 +44,14 @@ public class ModBlocks {
 
     /** Block item that places the mixer — goes in all item registries. */
     public static final Supplier<Item> MIXER_ITEM =
-        ITEMS.register("mixer", () -> new BlockItem(MIXER.get(), new Item.Properties()));
+        ITEMS.register("mixer", id -> new BlockItem(MIXER.get(), new AppleProperties(id).useBlockDescriptionPrefix()));
 
     // ── Banana Peel ────────────────────────────────────────────────────────
 
     public static final Supplier<Block> BANANA_PEEL = BLOCKS.register("banana_peel", BananaPeelBlock::new);
 
     public static final Supplier<Item> BANANA_PEEL_ITEM =
-        ITEMS.register("banana_peel", () -> new BlockItem(BANANA_PEEL.get(), new Item.Properties()));
+        ITEMS.register("banana_peel", id -> new BlockItem(BANANA_PEEL.get(), new AppleProperties(id).useBlockDescriptionPrefix()));
 
     // ── Register both DeferredRegisters ───────────────────────────────────
 

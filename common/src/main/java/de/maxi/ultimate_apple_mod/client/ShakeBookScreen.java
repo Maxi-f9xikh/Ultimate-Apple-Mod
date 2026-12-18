@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
@@ -85,7 +86,7 @@ public class ShakeBookScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
+        graphics.blit(RenderType::guiTextured, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
     }
 
     @Override
@@ -134,9 +135,10 @@ public class ShakeBookScreen extends Screen {
         if (ShakeBook.contains(known, chosen, other)) {
             graphics.renderItem(shake(chosen, other), x + 1, y + 1);
         } else if (ShakeBook.canMix(chosen, other)) {
-            graphics.setColor(0.30f, 0.17f, 0.10f, 0.5f);
+            graphics.flush(); // only the shake gets the colour
+            RenderSystem.setShaderColor(0.30f, 0.17f, 0.10f, 0.5f);
             graphics.renderItem(unknown, x + 1, y + 1);
-            graphics.setColor(1, 1, 1, 1);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
         } else {
             graphics.drawString(font, "✕", x + 4, y + 3, 0xB03A2E, false);
         }

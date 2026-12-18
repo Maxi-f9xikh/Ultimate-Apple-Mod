@@ -1,8 +1,8 @@
 ﻿{
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    { "item": "minecraft:apple" },
-    { "item": "minecraft:dirt" }
+    "minecraft:apple",
+    "minecraft:dirt"
   ],
   "result": {
     "id": "ultimate_apple_mod:dirt_apple"

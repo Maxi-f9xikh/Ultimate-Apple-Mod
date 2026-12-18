@@ -6,12 +6,8 @@
     "CCC"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:coal"
-    },
-    "A": {
-      "item": "minecraft:apple"
-    }
+    "C": "minecraft:coal",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:coal_apple"

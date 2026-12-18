@@ -3,7 +3,7 @@ package de.maxi.ultimate_apple_mod.fabric.event;
 import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 public class FabricLootTableHandler {
 
     public static void register() {
-        LootTableEvents.MODIFY.register((key, tableBuilder, source) -> {
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             ResourceLocation id = key.location();
 
             // ── Entity drops ───────────────────────────────────────────────────

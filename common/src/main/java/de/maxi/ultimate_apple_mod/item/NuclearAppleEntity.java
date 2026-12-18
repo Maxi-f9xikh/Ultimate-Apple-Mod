@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Projectile thrown by {@link NuclearAppleItem}.
  * On impact (block, entity, or entering water/lava), removes every block in
- * the 16×16 column of the hit chunk from {@link Level#getMinBuildHeight()} to
- * {@link Level#getMaxBuildHeight()}.
+ * the 16×16 column of the hit chunk from {@link Level#getMinY()} to
+ * {@link Level#getMaxY()}.
  *
  * The wipe is spread across multiple ticks ({@value #LAYERS_PER_TICK} Y-layers
  * per tick, top-down) so a full-height chunk (~98 000 blocks) doesn't stall the
@@ -54,7 +55,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     }
 
     public NuclearAppleEntity(LivingEntity thrower, Level level) {
-        super(ModRegistries.NUCLEAR_APPLE_ENTITY.get(), thrower, level);
+        super(ModRegistries.NUCLEAR_APPLE_ENTITY.get(), thrower, level, new ItemStack(ModRegistries.NUCLEAR_APPLE.get()));
     }
 
     @Override
@@ -103,8 +104,8 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
         int chunkZ = (int) Math.floor(getZ()) >> 4;
         originX  = chunkX << 4;                    // chunk-local x = 0
         originZ  = chunkZ << 4;                    // chunk-local z = 0
-        wipeMinY = world.getMinBuildHeight();      // -64 in overworld
-        wipeY    = world.getMaxBuildHeight() - 1;  //  319 in overworld
+        wipeMinY = world.getMinY();  // -64 in overworld
+        wipeY    = world.getMaxY();  //  319 in overworld
 
         // Loud explosion sound at impact for feedback (no block damage — we clear manually)
         world.playSound(null, getX(), getY(), getZ(),

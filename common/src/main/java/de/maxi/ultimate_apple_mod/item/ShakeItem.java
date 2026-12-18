@@ -20,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,13 +30,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,14 +50,13 @@ import java.util.List;
 public class ShakeItem extends Item {
 
     /** @param cup what stays in the fuel slot after a coal shake has burnt in a furnace */
-    public ShakeItem(Item cup) {
-        super(new Item.Properties()
-            .craftRemainder(cup)
-            .food(new FoodProperties.Builder()
+    public ShakeItem(ResourceLocation id, Item cup) {
+        super(new AppleProperties(id)
+            .drink(new AppleFood()
                 .nutrition(4)
                 .saturationModifier(0.5f)
-                .alwaysEdible()
-                .build())
+                .alwaysEdible())
+            .craftRemainder(cup)
             .stacksTo(1));   // shakes never stack — each has unique NBT
     }
 
@@ -70,7 +68,7 @@ public class ShakeItem extends Item {
      * Note: Forge calls this hook via its own extension; the @Override annotation is omitted
      * because vanilla Item does not declare this method.
      */
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
+    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
         return burnTimeOf(NbtCompat.getTag(stack));
     }
 
@@ -85,14 +83,6 @@ public class ShakeItem extends Item {
         return Math.min(burnTime, CoalAppleItem.MAX_BURN_TIME);
     }
 
-    // ── Use animation ───────────────────────────────────────────────────────
-
-    /** Shows the potion-drinking animation instead of the eating-bite animation. */
-    @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.DRINK;
-    }
-
     // ── Throw (bomb shake) ───────────────────────────────────────────────────
 
     /**
@@ -100,7 +90,7 @@ public class ShakeItem extends Item {
      * instead of drinking it. Returns the empty cup as the replacement item.
      */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag tag = NbtCompat.getTag(stack);
 
@@ -117,10 +107,10 @@ public class ShakeItem extends Item {
 
             // Consuming the shake always leaves a cup in hand (like drinking does)
             if (player.getAbilities().instabuild) {
-                return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+                return InteractionResult.SUCCESS;
             }
-            return InteractionResultHolder.sidedSuccess(
-                new ItemStack(ModRegistries.CUP_ITEM.get()), level.isClientSide());
+            return InteractionResult.SUCCESS.heldItemTransformedTo(
+                new ItemStack(ModRegistries.CUP_ITEM.get()));
         }
 
         // Not a bomb — drink normally
@@ -177,7 +167,7 @@ public class ShakeItem extends Item {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
             if (id == null) continue;
-            Holder<MobEffect> effectHolder = BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
+            Holder<MobEffect> effectHolder = BuiltInRegistries.MOB_EFFECT.get(id).orElse(null);
             if (effectHolder != null) {
                 player.addEffect(new MobEffectInstance(
                     effectHolder, et.getInt("duration"), et.getInt("amplifier")));
@@ -290,7 +280,7 @@ public class ShakeItem extends Item {
                 CompoundTag et = effectsList.getCompound(i);
                 ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
                 if (id == null) continue;
-                MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+                MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
                 if (effect == null) continue;
 
                 int amp = et.getInt("amplifier");

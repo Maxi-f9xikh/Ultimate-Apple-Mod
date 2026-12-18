@@ -14,8 +14,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 
 import java.util.List;
 
@@ -63,12 +66,14 @@ public final class AppleTooltips {
     }
 
     private static void addFoodEffects(ItemStack stack, List<Component> lines) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
-        if (food == null || food.effects().isEmpty()) return;
+        Consumable food = stack.get(DataComponents.CONSUMABLE);
+        if (food == null || food.onConsumeEffects().isEmpty()) return;
         lines.add(Component.translatable(KEY + "shake.effects").withStyle(ChatFormatting.GOLD));
-        for (var possible : food.effects()) {
-            var effect = possible.effect();
-            lines.add(EffectText.line(effect.getEffect().value(), effect.getAmplifier(), effect.getDuration()));
+        for (ConsumeEffect consumed : food.onConsumeEffects()) {
+            if (!(consumed instanceof ApplyStatusEffectsConsumeEffect possible)) continue;
+            for (MobEffectInstance effect : possible.effects()) {
+                lines.add(EffectText.line(effect.getEffect().value(), effect.getAmplifier(), effect.getDuration()));
+            }
         }
     }
 

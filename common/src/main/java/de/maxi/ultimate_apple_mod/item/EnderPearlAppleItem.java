@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import de.maxi.ultimate_apple_mod.item.TntAppleItem;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -29,15 +29,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class EnderPearlAppleItem extends Item {
-    public EnderPearlAppleItem() {
-        super(new Properties()
-                .stacksTo(16)
-                .food(new FoodProperties.Builder()
+    public EnderPearlAppleItem(ResourceLocation id) {
+        super(new AppleProperties(id)
+                .food(new AppleFood()
                         .nutrition(6)
                         .saturationModifier(0.8f)
                         .alwaysEdible()
-                        .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20 * 30, 2), 1.0f)
-                        .build()));
+                        .effect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20 * 30, 2), 1.0f))
+                .stacksTo(16));
     }
 
     @Override
@@ -71,14 +70,14 @@ public class EnderPearlAppleItem extends Item {
                     player.resetFallDistance();
 
                     // Enderperlen-Schaden (2.5 Herzen)
-                    player.hurt(level.damageSources().fall(), 5.0F);
+                    player.hurtServer(player.serverLevel(), level.damageSources().fall(), 5.0F);
 
                     // Sound und Effekte
                     level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
                     level.gameEvent(GameEvent.TELEPORT, player.position(), GameEvent.Context.of(player));
 
                     // Kurzer Cooldown
-                    player.getCooldowns().addCooldown(this, 20);
+                    player.getCooldowns().addCooldown(new ItemStack(this), 20);
 
                     // 5 % Chance eine Endermite am Zielort zu spawnen (wie bei vanilla Enderperle)
                     if (level instanceof ServerLevel serverLevel
@@ -121,7 +120,7 @@ public class EnderPearlAppleItem extends Item {
         }
 
         // Als letzte Option, versuche eine Position in der Richtung des Hits zu finden
-        Vec3 direction = Vec3.atLowerCornerOf(hitDirection.getNormal());
+        Vec3 direction = hitDirection.getUnitVec3();
         for (int i = 1; i <= 5; i++) {
             BlockPos testPos = hitPos.offset(
                     (int)(direction.x * i),

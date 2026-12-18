@@ -6,8 +6,8 @@
     "FFF"
   ],
   "key": {
-    "F": { "tag": "minecraft:flowers" },
-    "D": { "item": "ultimate_apple_mod:dirt_apple" }
+    "F": "#minecraft:flowers",
+    "D": "ultimate_apple_mod:dirt_apple"
   },
   "result": {
     "id": "ultimate_apple_mod:orchard_apple",

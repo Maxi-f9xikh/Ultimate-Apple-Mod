@@ -1,10 +1,10 @@
 ﻿{
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    { "item": "minecraft:apple" },
-    { "item": "minecraft:sand" },
-    { "item": "minecraft:gunpowder" },
-    { "item": "minecraft:gunpowder" }
+    "minecraft:apple",
+    "minecraft:sand",
+    "minecraft:gunpowder",
+    "minecraft:gunpowder"
   ],
   "result": {
     "id": "ultimate_apple_mod:tnt_apple",

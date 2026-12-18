@@ -6,9 +6,9 @@
     "BCB"
   ],
   "key": {
-    "B": { "item": "minecraft:blue_ice" },
-    "C": { "item": "minecraft:clock" },
-    "A": { "item": "minecraft:golden_apple" }
+    "B": "minecraft:blue_ice",
+    "C": "minecraft:clock",
+    "A": "minecraft:golden_apple"
   },
   "result": {
     "id": "ultimate_apple_mod:time_freeze_apple"

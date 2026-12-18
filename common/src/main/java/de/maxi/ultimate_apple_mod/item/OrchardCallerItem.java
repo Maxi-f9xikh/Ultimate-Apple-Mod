@@ -141,13 +141,13 @@ public class OrchardCallerItem extends Item {
                 ResourceKey<ConfiguredFeature<?, ?>> treeType =
                     treeTypeForBiome(serverLevel, treePos, rng);
                 var featureOpt = serverLevel.registryAccess()
-                    .registry(Registries.CONFIGURED_FEATURE)
-                    .flatMap(reg -> reg.getHolder(treeType));
+                    .lookup(Registries.CONFIGURED_FEATURE)
+                    .flatMap(reg -> reg.get(treeType));
                 // Fall back to oak if the biome-specific feature isn't registered
                 if (featureOpt.isEmpty()) {
                     featureOpt = serverLevel.registryAccess()
-                        .registry(Registries.CONFIGURED_FEATURE)
-                        .flatMap(reg -> reg.getHolder(TreeFeatures.OAK));
+                        .lookup(Registries.CONFIGURED_FEATURE)
+                        .flatMap(reg -> reg.get(TreeFeatures.OAK));
                 }
                 if (featureOpt.isEmpty()) continue;
 

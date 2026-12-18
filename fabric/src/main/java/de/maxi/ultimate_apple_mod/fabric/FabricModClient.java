@@ -1,11 +1,11 @@
 package de.maxi.ultimate_apple_mod.fabric;
 
-import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
+import de.maxi.ultimate_apple_mod.client.ShakeTint;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -59,7 +60,7 @@ public class FabricModClient implements ClientModInitializer {
             net.minecraft.client.renderer.RenderType.cutoutMipped());
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
-        ColorProviderRegistry.ITEM.register(ShakeColors::itemTint, ModRegistries.SHAKE_ITEM.get());
+        ItemTintSources.ID_MAPPER.put(ShakeTint.ID, ShakeTint.CODEC);
         ColorProviderRegistry.BLOCK.register(
             (state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
             de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);

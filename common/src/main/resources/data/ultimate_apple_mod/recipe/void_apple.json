@@ -6,8 +6,8 @@
     "CCC"
   ],
   "key": {
-    "C": { "item": "minecraft:chorus_fruit" },
-    "A": { "item": "minecraft:golden_apple" }
+    "C": "minecraft:chorus_fruit",
+    "A": "minecraft:golden_apple"
   },
   "result": {
     "id": "ultimate_apple_mod:void_apple"

@@ -6,8 +6,8 @@
     "WWW"
   ],
   "key": {
-    "W": { "item": "minecraft:wither_rose" },
-    "A": { "item": "minecraft:apple" }
+    "W": "minecraft:wither_rose",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:wither_apple"

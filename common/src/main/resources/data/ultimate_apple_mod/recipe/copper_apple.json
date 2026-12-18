@@ -6,8 +6,8 @@
     "CCC"
   ],
   "key": {
-    "C": { "item": "minecraft:copper_ingot" },
-    "A": { "item": "minecraft:apple" }
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:copper_apple"

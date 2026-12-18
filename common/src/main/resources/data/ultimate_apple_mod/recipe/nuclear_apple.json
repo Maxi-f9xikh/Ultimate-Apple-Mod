@@ -6,9 +6,9 @@
     "TST"
   ],
   "key": {
-    "T": { "item": "ultimate_apple_mod:tnt_apple" },
-    "S": { "item": "minecraft:tnt" },
-    "N": { "item": "ultimate_apple_mod:netherite_apple" }
+    "T": "ultimate_apple_mod:tnt_apple",
+    "S": "minecraft:tnt",
+    "N": "ultimate_apple_mod:netherite_apple"
   },
   "result": {
     "id": "ultimate_apple_mod:nuclear_apple",

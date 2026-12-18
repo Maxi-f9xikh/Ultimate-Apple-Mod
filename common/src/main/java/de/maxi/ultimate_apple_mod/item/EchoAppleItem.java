@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -39,14 +39,14 @@ public class EchoAppleItem extends Item {
      * instead of letting the player chew through the full animation for nothing.
      */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide() && EchoPositionCache.hasPosition(player.getUUID())) {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(player.getUUID());
             if (saved != null
                     && !saved.dimension.equals(level.dimension().location().toString())) {
                 player.displayClientMessage(
                     Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
-                return InteractionResultHolder.fail(player.getItemInHand(hand));
+                return InteractionResult.FAIL;
             }
         }
         return super.use(level, player, hand);

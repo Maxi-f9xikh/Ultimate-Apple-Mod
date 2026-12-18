@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ultimate_apple_mod:item/shake",
+    "tints": [
+      { "type": "minecraft:constant", "value": -1 },
+      { "type": "ultimate_apple_mod:shake", "layer": 1 },
+      { "type": "ultimate_apple_mod:shake", "layer": 2 },
+      { "type": "ultimate_apple_mod:shake", "layer": 3 }
+    ]
+  }
+}

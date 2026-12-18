@@ -69,7 +69,7 @@ public final class ShakeBook {
         for (int i = 0; i < 2; i++) {
             ResourceLocation id = ResourceLocation.tryParse(ids[i]);
             if (id == null) return Optional.empty();
-            names.append(i == 0 ? "" : " + ").append(new ItemStack(BuiltInRegistries.ITEM.get(id)).getHoverName());
+            names.append(i == 0 ? "" : " + ").append(new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getHoverName());
         }
         return Optional.of(names);
     }

@@ -6,12 +6,8 @@
     "DDD"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:redstone"
-    },
-    "A": {
-      "item": "minecraft:apple"
-    }
+    "D": "minecraft:redstone",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:redstone_apple"

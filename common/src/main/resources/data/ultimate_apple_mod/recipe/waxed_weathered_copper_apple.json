@@ -1,8 +1,8 @@
 ﻿{
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    { "item": "ultimate_apple_mod:weathered_copper_apple" },
-    { "item": "minecraft:honeycomb" }
+    "ultimate_apple_mod:weathered_copper_apple",
+    "minecraft:honeycomb"
   ],
   "result": {
     "id": "ultimate_apple_mod:waxed_weathered_copper_apple"

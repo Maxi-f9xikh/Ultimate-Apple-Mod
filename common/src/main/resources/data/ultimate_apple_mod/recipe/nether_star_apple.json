@@ -6,9 +6,9 @@
     "GNG"
   ],
   "key": {
-    "G": { "item": "minecraft:gold_ingot" },
-    "A": { "item": "minecraft:apple" },
-    "N": { "item": "minecraft:nether_star" }
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:apple",
+    "N": "minecraft:nether_star"
   },
   "result": {
     "id": "ultimate_apple_mod:nether_star_apple",

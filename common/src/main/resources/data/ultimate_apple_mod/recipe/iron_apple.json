@@ -6,12 +6,8 @@
     "III"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "A": {
-      "item": "minecraft:apple"
-    }
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:iron_apple"

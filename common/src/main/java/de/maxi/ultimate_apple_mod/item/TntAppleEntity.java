@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -17,7 +18,7 @@ public class TntAppleEntity extends ThrowableItemProjectile {
     }
 
     public TntAppleEntity(LivingEntity thrower, Level level) {
-        super(ModRegistries.TNT_APPLE_ENTITY.get(), thrower, level);
+        super(ModRegistries.TNT_APPLE_ENTITY.get(), thrower, level, new ItemStack(ModRegistries.TNT_APPLE.get()));
     }
 
     @Override

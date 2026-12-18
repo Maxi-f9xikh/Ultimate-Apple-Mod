@@ -2,6 +2,9 @@ package de.maxi.ultimate_apple_mod.block;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -42,8 +45,9 @@ public abstract class MixerBlock extends BaseEntityBlock {
         box(4, 11, 4, 12, 22, 12)
     );
 
-    public MixerBlock() {
+    public MixerBlock(ResourceLocation id) {
         super(BlockBehaviour.Properties.of()
+            .setId(ResourceKey.create(Registries.BLOCK, id))
             .mapColor(MapColor.METAL)
             .strength(3.5f, 6.0f)   // destroyTime=3.5 (like iron block), blastResistance=6
             .sound(SoundType.METAL)

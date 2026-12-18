@@ -381,7 +381,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     private static ItemStack shown(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
-        return key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(key));
+        return key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(key));
     }
 
     /**

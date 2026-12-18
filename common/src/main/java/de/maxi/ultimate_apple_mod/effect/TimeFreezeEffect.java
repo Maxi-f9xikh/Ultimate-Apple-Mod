@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.effect;
 
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -67,10 +68,8 @@ public class TimeFreezeEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity caster, int amplifier) {
-        if (caster.level().isClientSide()) return true;
-
-        List<LivingEntity> targets = caster.level().getEntitiesOfClass(
+    public boolean applyEffectTick(ServerLevel level, LivingEntity caster, int amplifier) {
+        List<LivingEntity> targets = level.getEntitiesOfClass(
             LivingEntity.class,
             caster.getBoundingBox().inflate(RADIUS),
             e -> e != caster

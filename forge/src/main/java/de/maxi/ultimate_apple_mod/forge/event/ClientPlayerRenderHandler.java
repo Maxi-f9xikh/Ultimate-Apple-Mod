@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.client.RottenPlayer;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.client.Minecraft;
@@ -51,8 +52,6 @@ public class ClientPlayerRenderHandler {
 
     @SubscribeEvent
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
-        if (event.getEntity().hasEffect(ultimate_apple_modForge.CURSE_OF_ROTTEN)) {
-            event.getPoseStack().scale(0.35f, 0.35f, 0.35f);
-        }
+        RottenPlayer.scale(event.getRenderState(), event.getPoseStack());
     }
 }

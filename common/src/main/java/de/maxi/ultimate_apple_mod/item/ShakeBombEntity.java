@@ -63,8 +63,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
 
     /** Called from ShakeItem.use() when throwing a bomb shake. */
     public ShakeBombEntity(LivingEntity thrower, Level level, ItemStack shakeStack) {
-        super(ModRegistries.SHAKE_BOMB_ENTITY.get(), thrower, level);
-        setItem(shakeStack);
+        super(ModRegistries.SHAKE_BOMB_ENTITY.get(), thrower, level, shakeStack);
     }
 
     @Override
@@ -122,7 +121,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
             if (id == null) continue;
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
             if (effect != null) {
                 target.addEffect(new MobEffectInstance(
                     BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), et.getInt("duration"), et.getInt("amplifier")));
@@ -231,7 +230,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     teleportPos.getY(),
                     teleportPos.getZ() + 0.5);
                 player.resetFallDistance();
-                player.hurt(level.damageSources().fall(), 5.0f);
+                player.hurtServer(player.serverLevel(), level.damageSources().fall(), 5.0f);
                 level.playSound(null, player.blockPosition(),
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
             }

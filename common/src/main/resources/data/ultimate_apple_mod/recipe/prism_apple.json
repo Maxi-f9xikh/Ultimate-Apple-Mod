@@ -6,8 +6,8 @@
     "PPP"
   ],
   "key": {
-    "P": { "item": "minecraft:prismarine_shard" },
-    "A": { "item": "minecraft:golden_apple" }
+    "P": "minecraft:prismarine_shard",
+    "A": "minecraft:golden_apple"
   },
   "result": {
     "id": "ultimate_apple_mod:prism_apple"

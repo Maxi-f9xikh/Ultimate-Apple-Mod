@@ -3,10 +3,10 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -28,13 +28,12 @@ public class TotemAppleItem extends Item {
     /** 10 in-game days × 24000 ticks/day = 240 000 ticks ≈ 3.3 real hours. */
     public static final int PROTECTION_DURATION = 24_000 * 10;
 
-    public TotemAppleItem() {
-        super(new Item.Properties()
-            .food(new FoodProperties.Builder()
+    public TotemAppleItem(ResourceLocation id) {
+        super(new AppleProperties(id)
+            .food(new AppleFood()
                 .nutrition(4)
                 .saturationModifier(0.5f)
-                .alwaysEdible()
-                .build())
+                .alwaysEdible())
             .stacksTo(1));   // like Totem of Undying — one at a time
     }
 

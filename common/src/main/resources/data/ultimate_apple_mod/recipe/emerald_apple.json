@@ -6,12 +6,8 @@
     "DDD"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:emerald"
-    },
-    "A": {
-      "item": "minecraft:apple"
-    }
+    "D": "minecraft:emerald",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:emerald_apple"

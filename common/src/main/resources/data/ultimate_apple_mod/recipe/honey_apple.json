@@ -6,8 +6,8 @@
     " H "
   ],
   "key": {
-    "H": { "item": "minecraft:honey_bottle" },
-    "A": { "item": "minecraft:apple" }
+    "H": "minecraft:honey_bottle",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:honey_apple"

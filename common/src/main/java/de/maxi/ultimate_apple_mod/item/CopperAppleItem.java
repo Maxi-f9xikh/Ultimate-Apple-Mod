@@ -94,7 +94,7 @@ public class CopperAppleItem extends Item {
         if (level.getRandom().nextDouble() < pAny) {
             ResourceLocation nextId = ResourceLocation.fromNamespaceAndPath(
                 "ultimate_apple_mod", NEXT_STAGE_IDS[stage]);
-            Item nextItem = BuiltInRegistries.ITEM.get(nextId);
+            Item nextItem = BuiltInRegistries.ITEM.getValue(nextId);
             if (nextItem != null && nextItem != net.minecraft.world.item.Items.AIR) {
                 // Oxidise exactly ONE apple — shrink the stack by one…
                 stack.shrink(1);

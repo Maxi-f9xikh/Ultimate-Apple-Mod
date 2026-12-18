@@ -10,7 +10,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.Level;
 
 public class CurseOfRotten extends MobEffect {
 
@@ -25,9 +24,7 @@ public class CurseOfRotten extends MobEffect {
      * ignite them for 8 seconds — exactly like a zombie in daylight.
      */
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-        Level level = entity.level();
-        if (level.isClientSide()) return true;
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         if (level.isDay()
                 && level.canSeeSky(entity.blockPosition())
                 && !entity.isInWater()

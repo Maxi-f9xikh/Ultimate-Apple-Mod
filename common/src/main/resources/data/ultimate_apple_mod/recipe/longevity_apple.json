@@ -6,8 +6,8 @@
     "MMM"
   ],
   "key": {
-    "M": { "item": "minecraft:glistering_melon_slice" },
-    "A": { "item": "minecraft:apple" }
+    "M": "minecraft:glistering_melon_slice",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:longevity_apple",

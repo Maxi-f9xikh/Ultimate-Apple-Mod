@@ -4,11 +4,11 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
+import de.maxi.ultimate_apple_mod.client.ShakeTint;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
-import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -62,8 +62,8 @@ public class ModClient {
 
     /** Colours of the two layers in a shake. */
     @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(ShakeColors::itemTint, ultimate_apple_modForge.SHAKE_ITEM.get());
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(ShakeTint.ID, ShakeTint.CODEC);
     }
 
     /** Colours of the liquid in the Mixer's jar. */

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:book"
-    },
-    {
-      "item": "ultimate_apple_mod:cup"
-    }
+    "minecraft:book",
+    "ultimate_apple_mod:cup"
   ],
   "result": {
     "id": "ultimate_apple_mod:shake_book",

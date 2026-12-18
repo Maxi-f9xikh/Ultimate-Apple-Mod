@@ -6,8 +6,8 @@
     "PPP"
   ],
   "key": {
-    "P": { "item": "minecraft:phantom_membrane" },
-    "A": { "item": "minecraft:apple" }
+    "P": "minecraft:phantom_membrane",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:moon_apple"

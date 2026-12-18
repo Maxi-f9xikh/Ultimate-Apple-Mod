@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -51,13 +50,12 @@ public class QuantumAppleItem extends Item {
     private static volatile List<MixerRecipes.ShakeContribution> POSITIVE_POOL = null;
     private static volatile List<MixerRecipes.ShakeContribution> NEGATIVE_POOL = null;
 
-    public QuantumAppleItem() {
-        super(new Item.Properties()
-            .food(new FoodProperties.Builder()
+    public QuantumAppleItem(ResourceLocation id) {
+        super(new AppleProperties(id)
+            .food(new AppleFood()
                 .nutrition(6)
                 .saturationModifier(0.6f)
-                .alwaysEdible()
-                .build())
+                .alwaysEdible())
             .stacksTo(64));
     }
 
@@ -126,7 +124,7 @@ public class QuantumAppleItem extends Item {
 
         // ── Standard mob effects ──────────────────────────────────────────
         for (MixerRecipes.EffectData e : chosen.effects()) {
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(
                 ResourceLocation.tryParse(e.id().toString()));
             if (effect != null) {
                 player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), e.duration(), e.amplifier()));

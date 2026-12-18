@@ -1,5 +1,5 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
+    id 'com.gradleup.shadow'
 }
 
 architectury {
@@ -7,7 +7,7 @@ architectury {
     neoForge()
 }
 
-// The subproject directory is still named "forge", but on 1.21.1 it contains
+// The subproject directory is still named "forge", but since 1.21.1 it contains
 // NeoForge code — name the built jar accordingly so users grab the right file.
 base {
     archivesName = "$rootProject.archives_name-neoforge"
@@ -36,11 +36,6 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'namedElements')
     implementation project(":common")
-
-    // JEI (Just Enough Items) — compile-only
-    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.0.247"
-    // Uncomment to test JEI features in the dev environment:
-    // runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.21.0.247"
 }
 
 processResources {

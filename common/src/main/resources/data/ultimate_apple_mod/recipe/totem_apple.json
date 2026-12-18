@@ -6,9 +6,9 @@
     "GTG"
   ],
   "key": {
-    "G": { "item": "minecraft:gold_ingot" },
-    "A": { "item": "minecraft:apple" },
-    "T": { "item": "minecraft:totem_of_undying" }
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:apple",
+    "T": "minecraft:totem_of_undying"
   },
   "result": {
     "id": "ultimate_apple_mod:totem_apple",

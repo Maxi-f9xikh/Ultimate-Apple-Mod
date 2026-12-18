@@ -5,7 +5,7 @@ license = "Internet Systems Consortium (ISC) License"
 
 [[mods]]
 modId = "ultimate_apple_mod"
-version = "1.21.1_1.0.0"
+version = "1.21.4_1.0.0"
 displayName = "Ultimate Apples (UAM)"
 authors = "Maxi"
 description = """
@@ -21,21 +21,21 @@ logoBlur=false
 [[dependencies.ultimate_apple_mod]]
 modId = "neoforge"
 mandatory = true
-versionRange = "[21.1,)"
+versionRange = "[21.4,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.ultimate_apple_mod]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.21.1,1.21.2)"
+versionRange = "[1.21.4,1.21.5)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.ultimate_apple_mod]]
 modId = "architectury"
 mandatory = true
-versionRange = "[13,)"
+versionRange = "[15,)"
 ordering = "AFTER"
 side = "BOTH"
 

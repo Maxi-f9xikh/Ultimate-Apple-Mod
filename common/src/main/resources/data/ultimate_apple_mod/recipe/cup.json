@@ -5,7 +5,7 @@
     "GGG"
   ],
   "key": {
-    "G": { "item": "minecraft:glass" }
+    "G": "minecraft:glass"
   },
   "result": {
     "id": "ultimate_apple_mod:cup",

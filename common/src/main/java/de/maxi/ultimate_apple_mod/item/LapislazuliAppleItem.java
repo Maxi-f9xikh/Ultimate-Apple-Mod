@@ -2,11 +2,11 @@ package de.maxi.ultimate_apple_mod.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -30,15 +30,14 @@ public class LapislazuliAppleItem extends Item {
     /** Experience levels granted on each eat. */
     public static final int XP_LEVELS = 5;
 
-    public LapislazuliAppleItem() {
-        super(new Item.Properties()
-            .food(new FoodProperties.Builder()
+    public LapislazuliAppleItem(ResourceLocation id) {
+        super(new AppleProperties(id)
+            .food(new AppleFood()
                 .nutrition(8)
                 .saturationModifier(0.9f)
                 .alwaysEdible()
                 .effect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 300, 0), 1.0f) // 5 min
-                .effect(new MobEffectInstance(MobEffects.LUCK,         20 * 120, 0), 1.0f) // 2 min
-                .build())
+                .effect(new MobEffectInstance(MobEffects.LUCK,         20 * 120, 0), 1.0f)) // 2 min
             .stacksTo(64));
     }
 

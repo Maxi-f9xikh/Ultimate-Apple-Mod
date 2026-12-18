@@ -6,12 +6,8 @@
     "DDD"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:lapis_lazuli"
-    },
-    "A": {
-      "item": "minecraft:apple"
-    }
+    "D": "minecraft:lapis_lazuli",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:lapislazuli_apple"

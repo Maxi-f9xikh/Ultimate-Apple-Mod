@@ -6,8 +6,8 @@
     "DDD"
   ],
   "key": {
-    "D": { "item": "minecraft:dragon_breath" },
-    "A": { "item": "minecraft:apple" }
+    "D": "minecraft:dragon_breath",
+    "A": "minecraft:apple"
   },
   "result": {
     "id": "ultimate_apple_mod:dragon_apple"

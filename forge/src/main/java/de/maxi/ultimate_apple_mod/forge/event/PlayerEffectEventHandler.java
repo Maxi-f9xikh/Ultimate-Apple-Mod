@@ -49,7 +49,7 @@ public class PlayerEffectEventHandler {
      */
     /**
      * Visual scale used for rendering (ClientPlayerRenderHandler) and physics (here).
-     * Keep in sync with the scale(0.35f) call in ClientPlayerRenderHandler.onRenderPlayerPre.
+     * Keep in sync with the scale(0.35f) call in RottenPlayer.
      */
     private static final float ROTTEN_SCALE = 0.35f;
 
