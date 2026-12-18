@@ -1,33 +1,46 @@
 package de.maxi.ultimate_apple_mod.neoforge.network;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
+import de.maxi.ultimate_apple_mod.network.FireDragonBreathPayload;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.PlayPayloadContext;
 
-import java.util.function.Supplier;
+/**
+ * Sent client → server when the player presses the "Fire Dragon Breath" keybind
+ * while holding a Dragon Apple with at least 1 charge.
+ */
+public record FireDragonBreathPacket() implements CustomPacketPayload {
 
-public class FireDragonBreathPacket {
+    public static final ResourceLocation ID = FireDragonBreathPayload.CHANNEL;
 
-    public FireDragonBreathPacket() {}
-
-    public static void encode(FireDragonBreathPacket msg, FriendlyByteBuf buf) {}
-
-    public static FireDragonBreathPacket decode(FriendlyByteBuf buf) {
-        return new FireDragonBreathPacket();
+    public FireDragonBreathPacket(FriendlyByteBuf buf) {
+        this();   // no payload
     }
 
-    public static void handle(FireDragonBreathPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        // no payload
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static void handle(FireDragonBreathPacket msg, PlayPayloadContext ctx) {
+        ctx.workHandler().submitAsync(() -> {
+            if (!(ctx.player().orElse(null) instanceof ServerPlayer player)) return;
 
             int charges = DragonChargesCache.getCharges(player.getUUID());
             if (charges <= 0) return;
 
+            // Fire the dragon fireball in the direction the player is looking
             Vec3 look = player.getLookAngle();
             DragonFireball fireball = new DragonFireball(player.level(), player,
                 look.x, look.y, look.z);
@@ -44,6 +57,5 @@ public class FireDragonBreathPacket {
                 Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", remaining),
                 true);
         });
-        ctx.get().setPacketHandled(true);
     }
 }

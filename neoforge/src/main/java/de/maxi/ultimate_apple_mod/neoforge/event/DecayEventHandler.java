@@ -1,6 +1,6 @@
 package de.maxi.ultimate_apple_mod.neoforge.event;
 
-import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.nbt.CompoundTag;
@@ -8,27 +8,49 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.event.TickEvent;
 
-@Mod.EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.NEOFORGE)
+/**
+ * Decay System — vanilla apples in a player's inventory rot over time.
+ *
+ * Only INVENTORY items are tracked (not items in chests / dropped items).
+ * A {@code "uam:decay_start"} NBT long tag records the world tick at which
+ * the item first entered the player's inventory.  Once enough ticks have
+ * elapsed the stack is replaced with Rotten Apples.
+ *
+ * Thresholds:
+ *   Apple                  →  Rotten Apple  after 30 min (36 000 ticks)
+ *   Golden Apple           →  Apple         after 45 min (54 000 ticks)
+ *   Enchanted Golden Apple →  Golden Apple  after 60 min (72 000 ticks)
+ *
+ * The decay tag is synced to the client via normal inventory sync,
+ * so ClientEventHandler can show a live countdown in the item tooltip.
+ */
+@Mod.EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DecayEventHandler {
 
+    // Constants delegated to the common DecayHelper
     public static final String DECAY_TAG = DecayHelper.DECAY_TAG;
-    public static final long APPLE_DECAY_TICKS           = DecayHelper.APPLE_DECAY_TICKS;
-    public static final long GOLDEN_APPLE_DECAY_TICKS    = 20L * 60 * 45;
-    public static final long ENCHANTED_APPLE_DECAY_TICKS = 20L * 60 * 60;
 
+    public static final long APPLE_DECAY_TICKS              = DecayHelper.APPLE_DECAY_TICKS;
+    public static final long GOLDEN_APPLE_DECAY_TICKS       = DecayHelper.GOLDEN_APPLE_DECAY_TICKS;
+    public static final long ENCHANTED_APPLE_DECAY_TICKS    = DecayHelper.ENCHANTED_APPLE_DECAY_TICKS;
+
+    /** Returns the decay threshold in ticks for the given item, or 0 if it does not decay. */
     public static long getDecayThreshold(net.minecraft.world.item.Item item) {
         return DecayHelper.getDecayThreshold(item);
     }
+
+    // ── Server-side tick: stamp new items and decay expired ones ──────────────
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (!(event.player.level() instanceof ServerLevel serverLevel)) return;
+
+        // Check once per second to keep overhead negligible
         if (serverLevel.getGameTime() % 20 != 0) return;
 
         Player player = event.player;
@@ -41,9 +63,15 @@ public class DecayEventHandler {
 
             long threshold = getDecayThreshold(stack.getItem());
             if (threshold == 0) continue;
+            if (!ModOption.APPLE_DECAY.isOn()) {
+                DecayHelper.removeTimer(stack);
+                continue;
+            }
 
             CompoundTag tag = stack.getOrCreateTag();
+
             if (!tag.contains(DECAY_TAG)) {
+                // First time we see this apple — stamp it
                 tag.putLong(DECAY_TAG, now);
                 continue;
             }
@@ -51,16 +79,9 @@ public class DecayEventHandler {
             long elapsed = now - tag.getLong(DECAY_TAG);
             if (elapsed < threshold) continue;
 
-            ItemStack replacement = getDecayReplacement(stack);
-            inv.setItem(i, replacement);
+            // Time's up — replace with the next decay stage
+            // (enchanted golden → golden → apple → rotten apple)
+            inv.setItem(i, DecayHelper.getDecayReplacement(stack));
         }
-    }
-
-    private static ItemStack getDecayReplacement(ItemStack original) {
-        int count = original.getCount();
-        if (original.getItem() == Items.APPLE) {
-            return new ItemStack(ModRegistries.ROTTEN_APPLE.get(), count);
-        }
-        return ItemStack.EMPTY;
     }
 }

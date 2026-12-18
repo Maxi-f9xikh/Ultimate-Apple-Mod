@@ -6,12 +6,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.NEOFORGE, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientPlayerRenderHandler {
 
     private static boolean wasRottenActive = false;
@@ -31,6 +31,11 @@ public class ClientPlayerRenderHandler {
         }
     }
 
+    /**
+     * END-phase mirror: after the client's updatePlayerPose() runs, force STANDING
+     * so the crawl/swim animation is never shown on land while cursed.
+     * Both client and server converge to STANDING every tick, so no rubber-banding occurs.
+     */
     @SubscribeEvent
     public static void onClientTickEnd(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
