@@ -15,6 +15,7 @@ Craft the apples, find them in structures or get them from mobs. Everything can 
 """
 
 logoFile="logo.png"
+logoBlur=false
 
 
 [[dependencies.ultimate_apple_mod]]
