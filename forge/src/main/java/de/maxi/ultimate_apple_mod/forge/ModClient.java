@@ -38,7 +38,7 @@ public class ModClient {
     /**
      * Default: Left Mouse Button. Fires a dragon fireball if charges > 0.
      * Suppressed client-side when aiming at an entity with a melee weapon (normal attack takes priority).
-     * Rebindable in Options → Controls → "Ultimate Apple Mod".
+     * Rebindable in Options → Controls → "Ultimate Apples (UAM)".
      */
     public static final KeyMapping FIRE_DRAGON_BREATH_KEY = new KeyMapping(
         "key.ultimate_apple_mod.fire_dragon_breath",

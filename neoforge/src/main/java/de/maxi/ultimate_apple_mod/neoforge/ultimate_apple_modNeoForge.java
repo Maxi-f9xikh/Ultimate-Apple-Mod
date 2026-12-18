@@ -496,7 +496,7 @@ public final class ultimate_apple_modNeoForge {
 
     public static final RegistryObject<CreativeModeTab> ULTIMATE_TAB = TABS.register("ultimate_tab", () ->
         CreativeModeTab.builder()
-            .title(Component.literal("Ultimate Apple Mod"))
+            .title(Component.literal("Ultimate Apples (UAM)"))
             .icon(() -> new ItemStack(DIAMOND_APPLE.get()))
             .displayItems((parameters, output) -> {
                 output.accept(LAPISLAZULI_APPLE.get());

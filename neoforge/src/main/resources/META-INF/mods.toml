@@ -5,7 +5,7 @@ license = "Internet Systems Consortium (ISC) License"
 [[mods]]
 modId = "ultimate_apple_mod"
 version = "${version}"
-displayName = "Ultimate Apple Mod"
+displayName = "Ultimate Apples (UAM)"
 authors = "Maxi"
 description = """
 This mod adds new types of special apples, from ore apples to lucky blocks or apples with effects.
