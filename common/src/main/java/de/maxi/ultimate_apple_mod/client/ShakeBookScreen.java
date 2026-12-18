@@ -158,20 +158,19 @@ public class ShakeBookScreen extends Screen {
         RenderSystem.applyModelViewMatrix();
     }
 
-    /** Only the dark shape of the item. The game's own method for items in a window cannot change the colour. */
+    /** Only the dark shape of the item. The game resets the shader colour, so the vertices get the colour. */
     private void drawShape(ItemStack stack, int x, int y) {
         PoseStack pose = new PoseStack();
         pose.translate(x + 8, y + 8, 100);
         pose.scale(16, -16, 16);
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        RenderSystem.setShaderColor(0.30f, 0.17f, 0.10f, 0.5f);
         Lighting.setupForFlatItems();
         itemRenderer.renderStatic(stack, ItemTransforms.TransformType.GUI, LightTexture.FULL_BRIGHT,
-            OverlayTexture.NO_OVERLAY, pose, buffers, 0);
+            OverlayTexture.NO_OVERLAY, pose,
+            type -> new TintedVertices(buffers.getBuffer(type), 0.30f, 0.17f, 0.10f, 0.5f), 0);
         buffers.endBatch();
         RenderSystem.enableDepthTest();
         Lighting.setupFor3DItems();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
     private static void outline(PoseStack pose, int x, int y, int width, int height, int color) {

@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +32,7 @@ import java.util.List;
 
 public class EnderPearlAppleItem extends Item {
     public EnderPearlAppleItem() {
-        super(new Properties()
+        super(new Properties().tab(ModTab.TAB)
                 .stacksTo(16)
                 .food(new FoodProperties.Builder()
                         .nutrition(6)

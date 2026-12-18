@@ -54,7 +54,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
     private static final ResourceLocation LIQUID       = texture("mixer_liquid");
     private static final ResourceLocation LIQUID_UPPER = texture("mixer_liquid_upper");
-    private static final ResourceLocation FOAM         = texture("mixer_foam");
+    /** In no block model, so the loaders have to add it to the block textures (automatic since 1.19.3). */
+    public  static final ResourceLocation FOAM         = texture("mixer_foam");
 
     private final BlockRenderDispatcher blocks;
     private final ItemRenderer items;
