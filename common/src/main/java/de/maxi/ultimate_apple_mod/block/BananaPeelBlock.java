@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -87,9 +88,11 @@ public class BananaPeelBlock extends Block {
         // The game also calls this when only the empty part of the block is touched
         if (!victim.getBoundingBox().intersects(SHAPE.bounds().move(pos))) return;
 
-        // Movement since the last tick: the stored speed of a player is always 0 on the server
-        double x = victim.getX() - victim.xo;
-        double z = victim.getZ() - victim.zo;
+        // Movement since the last tick: the stored speed of a player is always 0 on the server.
+        // Since 1.21.2 this runs after the old position of a player was reset, so ask for the movement the client sent.
+        Vec3 moved = victim.isControlledByClient() ? victim.getKnownMovement() : victim.position().subtract(victim.oldPosition());
+        double x = moved.x;
+        double z = moved.z;
         double speed = Math.sqrt(x * x + z * z);
         if (speed < MIN_SPEED) return;
 
