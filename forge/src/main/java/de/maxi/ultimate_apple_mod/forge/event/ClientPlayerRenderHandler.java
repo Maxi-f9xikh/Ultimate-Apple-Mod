@@ -51,7 +51,7 @@ public class ClientPlayerRenderHandler {
     }
 
     @SubscribeEvent
-    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre<?> event) {
         RottenPlayer.scale(event.getRenderState(), event.getPoseStack());
     }
 }

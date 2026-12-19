@@ -1,7 +1,7 @@
 package de.maxi.ultimate_apple_mod.effect;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -39,19 +39,19 @@ public class CurseOfRotten extends MobEffect {
 
         this.addAttributeModifier(
             Attributes.MOVEMENT_SPEED,
-            ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_speed"),
+            Identifier.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_speed"),
             1.5D,
             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
         this.addAttributeModifier(
             Attributes.MAX_HEALTH,
-            ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_health"),
+            Identifier.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_health"),
             20.0D,
             AttributeModifier.Operation.ADD_VALUE
         );
         this.addAttributeModifier(
             Attributes.ATTACK_SPEED,
-            ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_attack_speed"),
+            Identifier.fromNamespaceAndPath("ultimate_apple_mod", "curse_of_rotten_attack_speed"),
             2.0D,
             AttributeModifier.Operation.ADD_VALUE
         );

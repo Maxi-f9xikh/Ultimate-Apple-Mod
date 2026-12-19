@@ -3,7 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +30,7 @@ public class TotemAppleItem extends Item {
     /** 10 in-game days × 24000 ticks/day = 240 000 ticks ≈ 3.3 real hours. */
     public static final int PROTECTION_DURATION = 24_000 * 10;
 
-    public TotemAppleItem(ResourceLocation id) {
+    public TotemAppleItem(Identifier id) {
         super(new AppleProperties(id)
             .food(new AppleFood()
                 .nutrition(4)
@@ -42,7 +42,7 @@ public class TotemAppleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide && entity instanceof Player player) {
+        if (!level.isClientSide() && entity instanceof Player player) {
             // Eating another Totem Apple while already protected resets the timer.
             player.removeEffect(ModRegistries.TOTEM_PROTECTION.get());
             player.addEffect(new MobEffectInstance(

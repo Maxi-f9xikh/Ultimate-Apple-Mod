@@ -1,7 +1,7 @@
 package de.maxi.ultimate_apple_mod.block;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,7 +20,7 @@ public final class MixerRecipes {
     // ── Data types ─────────────────────────────────────────────────────────
 
     /** A single mob-effect stored in the shake's NBT. */
-    public record EffectData(ResourceLocation id, int duration, int amplifier) {}
+    public record EffectData(Identifier id, int duration, int amplifier) {}
 
     /** What one apple item contributes to a shake. */
     public record ShakeContribution(
@@ -76,27 +76,27 @@ public final class MixerRecipes {
 
     // ── Registry ───────────────────────────────────────────────────────────
 
-    private static final Map<ResourceLocation, ShakeContribution> REGISTRY = new HashMap<>();
+    private static final Map<Identifier, ShakeContribution> REGISTRY = new HashMap<>();
 
     static {
         // ── Vanilla effect shortcuts ───────────────────────────────────────
-        ResourceLocation regen       = mc("regeneration");
-        ResourceLocation healthBoost = mc("health_boost");
-        ResourceLocation resistance  = mc("resistance");
-        ResourceLocation strength    = mc("strength");
-        ResourceLocation speed       = mc("speed");
-        ResourceLocation haste       = mc("haste");
-        ResourceLocation fireRes     = mc("fire_resistance");
-        ResourceLocation nightVision = mc("night_vision");
-        ResourceLocation luck        = mc("luck");
-        ResourceLocation jump        = mc("jump_boost");
-        ResourceLocation waterBreath = mc("water_breathing");
-        ResourceLocation saturation  = mc("saturation");
-        ResourceLocation absorption  = mc("absorption");
-        ResourceLocation hunger      = mc("hunger");
-        ResourceLocation nausea      = mc("nausea");
-        ResourceLocation slowness    = mc("slowness");
-        ResourceLocation curseOfRotten = mod("curse_of_rotten");
+        Identifier regen       = mc("regeneration");
+        Identifier healthBoost = mc("health_boost");
+        Identifier resistance  = mc("resistance");
+        Identifier strength    = mc("strength");
+        Identifier speed       = mc("speed");
+        Identifier haste       = mc("haste");
+        Identifier fireRes     = mc("fire_resistance");
+        Identifier nightVision = mc("night_vision");
+        Identifier luck        = mc("luck");
+        Identifier jump        = mc("jump_boost");
+        Identifier waterBreath = mc("water_breathing");
+        Identifier saturation  = mc("saturation");
+        Identifier absorption  = mc("absorption");
+        Identifier hunger      = mc("hunger");
+        Identifier nausea      = mc("nausea");
+        Identifier slowness    = mc("slowness");
+        Identifier curseOfRotten = mod("curse_of_rotten");
 
         // ── Vanilla apples ─────────────────────────────────────────────────
 
@@ -136,7 +136,7 @@ public final class MixerRecipes {
             new EffectData(nightVision, 20 * 30, 0)    // Night Vision, 30s
         ), 0, false, false);
 
-        ResourceLocation glowing  = mc("glowing");
+        Identifier glowing  = mc("glowing");
         register("redstone_apple", List.of(
             new EffectData(speed,    20 * 20, 2),      // Speed III, 20s
             new EffectData(haste,    20 * 20, 2),      // Haste III, 20s
@@ -206,7 +206,7 @@ public final class MixerRecipes {
             new EffectData(haste, 20 * 10, 0)          // Haste I, 10s
         ), 0, false, false);
 
-        ResourceLocation weakness = mc("weakness");
+        Identifier weakness = mc("weakness");
         register("oxidized_copper_apple", List.of(
             new EffectData(slowness, 20 * 5, 0),       // Slowness I, 5s
             new EffectData(weakness, 20 * 5, 0)        // Weakness I, 5s
@@ -289,7 +289,7 @@ public final class MixerRecipes {
         // Void Apple shake: triggers the massive upward launch + Slow Falling,
         // exactly as eating the apple directly when falling.
         registerVoidLaunch("void_apple", List.of(
-            new EffectData(ResourceLocation.fromNamespaceAndPath("minecraft", "slow_falling"), 20 * 15, 0)
+            new EffectData(Identifier.fromNamespaceAndPath("minecraft", "slow_falling"), 20 * 15, 0)
         ));
 
         // Time Freeze Apple shake: 30 s base (= direct-eat) → after +20 % = 36 s.
@@ -316,7 +316,7 @@ public final class MixerRecipes {
         ), 0, false, false);
 
         // Prism Apple shake: full ocean-speed package.
-        ResourceLocation dolphinsGrace = mc("dolphins_grace");
+        Identifier dolphinsGrace = mc("dolphins_grace");
         register("prism_apple", List.of(
             new EffectData(waterBreath,  20 * 300, 0), // Water Breathing, 5 min
             new EffectData(dolphinsGrace, 20 * 300, 0), // Dolphin's Grace, 5 min
@@ -368,9 +368,9 @@ public final class MixerRecipes {
 
     // ── Incompatibility rules ──────────────────────────────────────────────
 
-    private static final ResourceLocation ID_APPLE_BOMB        = mod("apple_bomb");
-    private static final ResourceLocation ID_ENDER_PEARL_APPLE = mod("ender_pearl_apple");
-    private static final ResourceLocation ID_REWIND_APPLE      = mod("rewind_apple");
+    private static final Identifier ID_APPLE_BOMB        = mod("apple_bomb");
+    private static final Identifier ID_ENDER_PEARL_APPLE = mod("ender_pearl_apple");
+    private static final Identifier ID_REWIND_APPLE      = mod("rewind_apple");
 
     /**
      * Returns true when the two items form a forbidden combination and cannot be
@@ -384,16 +384,16 @@ public final class MixerRecipes {
      */
     public static boolean areIncompatible(ItemStack a, ItemStack b) {
         if (a.isEmpty() || b.isEmpty()) return false;
-        ResourceLocation idA = BuiltInRegistries.ITEM.getKey(a.getItem());
-        ResourceLocation idB = BuiltInRegistries.ITEM.getKey(b.getItem());
+        Identifier idA = BuiltInRegistries.ITEM.getKey(a.getItem());
+        Identifier idB = BuiltInRegistries.ITEM.getKey(b.getItem());
         if (idA == null || idB == null) return false;
         return pair(idA, idB, ID_APPLE_BOMB,        ID_ENDER_PEARL_APPLE)
             || pair(idA, idB, ID_ENDER_PEARL_APPLE, ID_REWIND_APPLE);
     }
 
     /** Returns true if {a,b} is the symmetric pair {x,y}. */
-    private static boolean pair(ResourceLocation a, ResourceLocation b,
-                                 ResourceLocation x, ResourceLocation y) {
+    private static boolean pair(Identifier a, Identifier b,
+                                 Identifier x, Identifier y) {
         return (a.equals(x) && b.equals(y)) || (a.equals(y) && b.equals(x));
     }
 
@@ -409,13 +409,13 @@ public final class MixerRecipes {
 
     public static Optional<ShakeContribution> getContribution(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
     }
 
     public static Optional<ShakeContribution> getContribution(Item item) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
     }
@@ -505,8 +505,8 @@ public final class MixerRecipes {
             .collect(java.util.stream.Collectors.toList());
     }
 
-    private static ResourceLocation mc(String path)  { return ResourceLocation.fromNamespaceAndPath("minecraft",         path); }
-    private static ResourceLocation mod(String path) { return ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", path); }
+    private static Identifier mc(String path)  { return Identifier.fromNamespaceAndPath("minecraft",         path); }
+    private static Identifier mod(String path) { return Identifier.fromNamespaceAndPath("ultimate_apple_mod", path); }
 
     private MixerRecipes() {}
 }

@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -47,9 +47,9 @@ public class BananaPeelBlock extends Block {
     /** Mobs lie dazed for a moment after the fall. */
     private static final int DAZED_TICKS = 40;
 
-    public BananaPeelBlock(ResourceLocation id) {
+    public BananaPeelBlock(Identifier id) {
         super(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id)).mapColor(MapColor.COLOR_YELLOW)
-            .noCollission().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
+            .noCollision().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
         registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
@@ -82,7 +82,8 @@ public class BananaPeelBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects,
+                             boolean insideNow) {
         if (level.isClientSide() || !ModOption.BANANA_PEEL.isOn()) return;
         if (!(entity instanceof LivingEntity victim) || victim.isSpectator() || victim.isPassenger()) return;
         if (victim.isSteppingCarefully() || victim instanceof Player player && player.getAbilities().flying) return;

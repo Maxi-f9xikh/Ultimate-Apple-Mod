@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.fabric.mixin;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * hitbox and camera in the new system) to return scaled dimensions when the
  * effect is active.
  */
-@Mixin(Player.class)
+@Mixin(Avatar.class)
 public class FabricPlayerSizeMixin {
 
     private static final float ROTTEN_SCALE = 0.35f;
@@ -31,7 +32,7 @@ public class FabricPlayerSizeMixin {
     private void uam_rottenDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         try {
             if (ModRegistries.CURSE_OF_ROTTEN != null
-                    && ((Player) (Object) this).hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
+                    && (Object) this instanceof Player player && player.hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
                 cir.setReturnValue(
                     EntityDimensions.scalable(0.25f, 0.6f)
                         .withEyeHeight(1.62f * ROTTEN_SCALE));

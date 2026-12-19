@@ -2,9 +2,9 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -97,7 +97,7 @@ public class CopperAppleItem extends Item {
         double pAny = 1.0 - Math.pow(1.0 - p, count);
 
         if (level.getRandom().nextDouble() < pAny) {
-            ResourceLocation nextId = ResourceLocation.fromNamespaceAndPath(
+            Identifier nextId = Identifier.fromNamespaceAndPath(
                 "ultimate_apple_mod", NEXT_STAGE_IDS[stage]);
             Item nextItem = BuiltInRegistries.ITEM.getValue(nextId);
             if (nextItem != null && nextItem != net.minecraft.world.item.Items.AIR) {
@@ -127,7 +127,7 @@ public class CopperAppleItem extends Item {
             components.accept(Component.translatable(
                 "tooltip.ultimate_apple_mod.copper_apple.time_to_oxidize")
                 .withStyle(ChatFormatting.GRAY));
-            if (Screen.hasShiftDown()) {
+            if (Minecraft.getInstance().hasShiftDown()) {
                 components.accept(Component.translatable(
                     "tooltip.ultimate_apple_mod.copper_apple.oxidizes_slowly")
                     .withStyle(ChatFormatting.GRAY));

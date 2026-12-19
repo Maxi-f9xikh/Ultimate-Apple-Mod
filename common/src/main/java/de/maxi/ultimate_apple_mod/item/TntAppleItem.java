@@ -3,7 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -58,8 +58,8 @@ public class TntAppleItem extends Item {
     }
 
     public static void grantAdvancement(ServerPlayer player, String name) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", name);
-        AdvancementHolder adv = player.getServer().getAdvancements().get(id);
+        Identifier id = Identifier.fromNamespaceAndPath("ultimate_apple_mod", name);
+        AdvancementHolder adv = player.level().getServer().getAdvancements().get(id);
         if (adv == null) return;
         AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
         for (String criterion : progress.getRemainingCriteria()) {

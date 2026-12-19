@@ -81,7 +81,7 @@ public class OrchardCallerItem extends Item {
             ServerLevel level, BlockPos pos, RandomSource rng) {
         Holder<Biome> biomeHolder = level.getBiome(pos);
         String biome = biomeHolder.unwrapKey()
-            .map(k -> k.location().getPath())
+            .map(k -> k.identifier().getPath())
             .orElse("");
 
         // cherry must be checked before grove — "cherry_grove" contains both substrings

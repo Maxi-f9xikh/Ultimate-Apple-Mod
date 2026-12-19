@@ -1,7 +1,7 @@
 package de.maxi.ultimate_apple_mod.effect;
 
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -43,14 +43,14 @@ public class TimeFreezeEffect extends MobEffect {
         // Player runs at 3× normal speed
         this.addAttributeModifier(
             Attributes.MOVEMENT_SPEED,
-            ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "time_freeze_speed"),
+            Identifier.fromNamespaceAndPath("ultimate_apple_mod", "time_freeze_speed"),
             2.0D,
             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
         // Player attacks 2.5× faster
         this.addAttributeModifier(
             Attributes.ATTACK_SPEED,
-            ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "time_freeze_attack_speed"),
+            Identifier.fromNamespaceAndPath("ultimate_apple_mod", "time_freeze_attack_speed"),
             1.5D,
             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );

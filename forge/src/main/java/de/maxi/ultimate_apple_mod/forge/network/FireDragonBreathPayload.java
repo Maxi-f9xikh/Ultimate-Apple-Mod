@@ -6,9 +6,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.projectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record FireDragonBreathPayload() implements CustomPacketPayload {
 
     public static final Type<FireDragonBreathPayload> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "fire_dragon_breath")
+        Identifier.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "fire_dragon_breath")
     );
 
     public static final StreamCodec<FriendlyByteBuf, FireDragonBreathPayload> STREAM_CODEC =

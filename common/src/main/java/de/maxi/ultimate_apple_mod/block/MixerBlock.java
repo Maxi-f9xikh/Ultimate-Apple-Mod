@@ -4,7 +4,7 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -44,7 +44,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
         box(4, 11, 4, 12, 22, 12)
     );
 
-    public MixerBlock(ResourceLocation id) {
+    public MixerBlock(Identifier id) {
         super(BlockBehaviour.Properties.of()
             .setId(ResourceKey.create(Registries.BLOCK, id))
             .mapColor(MapColor.METAL)
@@ -92,7 +92,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
             Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type,
             (BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
-            level.isClientSide ? MixerBlockEntityBase::clientTick : MixerBlockEntityBase::serverTick);
+            level.isClientSide() ? MixerBlockEntityBase::clientTick : MixerBlockEntityBase::serverTick);
     }
 
     // ── Interaction: open GUI ──────────────────────────────────────────────
@@ -100,7 +100,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                             Player player, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof MixerBlockEntityBase mixer) {
             player.openMenu(mixer);

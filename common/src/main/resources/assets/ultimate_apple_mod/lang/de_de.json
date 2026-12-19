@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) – Einstellungen",
   "config.ultimate_apple_mod.reset": "Alles zurücksetzen",
   "config.ultimate_apple_mod.server": "Du bist auf einem Server: Hier gelten dessen Einstellungen.",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "Nuklearapfel",
   "config.ultimate_apple_mod.nuclearApple.info": "Aus: Der Nuklearapfel lässt sich nicht werfen.",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "Nuklearapfel löscht Grundgestein",

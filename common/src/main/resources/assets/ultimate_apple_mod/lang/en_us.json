@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) – Settings",
   "config.ultimate_apple_mod.reset": "Reset all",
   "config.ultimate_apple_mod.server": "You are on a server: its settings apply here.",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "Nuclear Apple",
   "config.ultimate_apple_mod.nuclearApple.info": "Off: the Nuclear Apple cannot be thrown.",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "Nuclear Apple breaks bedrock",

@@ -11,10 +11,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
@@ -36,11 +38,11 @@ import java.util.stream.Stream;
 @Environment(EnvType.CLIENT)
 public class ShakeBookScreen extends Screen {
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.tryParse("ultimate_apple_mod:textures/gui/shake_book.png");
+    private static final Identifier TEXTURE =
+        Identifier.tryParse("ultimate_apple_mod:textures/gui/shake_book.png");
     /** The layers of the shake item model. */
-    private static final List<ResourceLocation> SHAKE_LAYERS = Stream.of("cup", "shake_foam", "shake_top", "shake_bottom")
-        .map(name -> ResourceLocation.tryParse("ultimate_apple_mod:textures/item/" + name + ".png")).toList();
+    private static final List<Identifier> SHAKE_LAYERS = Stream.of("cup", "shake_foam", "shake_top", "shake_bottom")
+        .map(name -> Identifier.tryParse("ultimate_apple_mod:textures/item/" + name + ".png")).toList();
     private static final String KEY = "book.ultimate_apple_mod.";
 
     private static final int WIDTH = 304, HEIGHT = 188;
@@ -239,23 +241,23 @@ public class ShakeBookScreen extends Screen {
 
     /** A click on either page opens the shakes of that ingredient. */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int cell = Math.max(cellAt(mouseX, mouseY, LEFT_PAGE), cellAt(mouseX, mouseY, RIGHT_PAGE));
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int cell = Math.max(cellAt(event.x(), event.y(), LEFT_PAGE), cellAt(event.x(), event.y(), RIGHT_PAGE));
         if (cell >= 0 && cell != selected) {
             selected = cell;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** Closes with the inventory key, like a chest. */
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (minecraft.options.keyInventory.matches(key, scanCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (minecraft.options.keyInventory.matches(event)) {
             onClose();
             return true;
         }
-        return super.keyPressed(key, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 }

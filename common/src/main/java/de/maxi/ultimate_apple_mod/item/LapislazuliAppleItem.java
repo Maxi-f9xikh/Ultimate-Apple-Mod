@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,7 +32,7 @@ public class LapislazuliAppleItem extends Item {
     /** Experience levels granted on each eat. */
     public static final int XP_LEVELS = 5;
 
-    public LapislazuliAppleItem(ResourceLocation id) {
+    public LapislazuliAppleItem(Identifier id) {
         super(new AppleProperties(id)
             .food(new AppleFood()
                 .nutrition(8)
@@ -47,7 +47,7 @@ public class LapislazuliAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
         // Grant experience levels — the true power of Lapis Lazuli
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             player.giveExperienceLevels(XP_LEVELS);
         }
         return result;

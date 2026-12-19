@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.client.ClientScreens;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 /** Shows every shake its reader has already had, see {@link ShakeBook}. */
 public class ShakeBookItem extends Item {
 
-    public ShakeBookItem(ResourceLocation id) {
+    public ShakeBookItem(Identifier id) {
         super(new AppleProperties(id).stacksTo(1));
     }
 

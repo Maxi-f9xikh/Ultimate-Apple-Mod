@@ -3,7 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -29,7 +29,7 @@ import java.util.function.Consumer;
  */
 public class VoidAppleItem extends Item {
 
-    public VoidAppleItem(ResourceLocation id) {
+    public VoidAppleItem(Identifier id) {
         super(new AppleProperties(id)
             .food(new AppleFood()
                 .nutrition(2)
@@ -52,7 +52,7 @@ public class VoidAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             Vec3 motion = player.getDeltaMovement();
             boolean falling = isFalling(player);
 

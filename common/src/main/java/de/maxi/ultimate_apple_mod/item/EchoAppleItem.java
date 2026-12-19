@@ -45,7 +45,7 @@ public class EchoAppleItem extends Item {
         if (!level.isClientSide() && EchoPositionCache.hasPosition(player.getUUID())) {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(player.getUUID());
             if (saved != null
-                    && !saved.dimension.equals(level.dimension().location().toString())) {
+                    && !saved.dimension.equals(level.dimension().identifier().toString())) {
                 player.displayClientMessage(
                     Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
                 return InteractionResult.FAIL;
@@ -61,7 +61,7 @@ public class EchoAppleItem extends Item {
         }
 
         UUID playerId = player.getUUID();
-        String currentDim = level.dimension().location().toString();
+        String currentDim = level.dimension().identifier().toString();
 
         if (EchoPositionCache.hasPosition(playerId)) {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(playerId);

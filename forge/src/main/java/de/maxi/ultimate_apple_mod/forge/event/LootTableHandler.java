@@ -4,9 +4,9 @@ import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
@@ -74,7 +74,7 @@ public class LootTableHandler {
 
     @SubscribeEvent
     public static void onLootTableLoad(LootTableLoadEvent event) {
-        ResourceLocation name = event.getName();
+        Identifier name = event.getName();
 
         // ════════════════════════════════════════════════════════════════════
         // ENTITY DROPS  (JER reads these automatically)
@@ -419,9 +419,9 @@ public class LootTableHandler {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /** Minecraft-namespace ResourceLocation for a loot-table path. */
-    private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath("minecraft", path);
+    /** Minecraft-namespace Identifier for a loot-table path. */
+    private static Identifier rl(String path) {
+        return Identifier.fromNamespaceAndPath("minecraft", path);
     }
 
     /** Shorthand: SetItemCountFunction with a uniform random count. */

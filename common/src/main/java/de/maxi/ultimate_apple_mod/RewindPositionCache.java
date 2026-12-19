@@ -31,7 +31,7 @@ public class RewindPositionCache {
     public static void recordAll(Iterable<? extends Player> players) {
         for (Player player : players) {
             UUID id = player.getUUID();
-            String dim = player.level().dimension().location().toString();
+            String dim = player.level().dimension().identifier().toString();
             ArrayDeque<Vec3> q = history.computeIfAbsent(id, k -> new ArrayDeque<>());
             // Dimension changed — the old coordinates are meaningless here
             if (!dim.equals(historyDimension.put(id, dim))) {
@@ -47,7 +47,7 @@ public class RewindPositionCache {
      * or the history was recorded in a different dimension.
      */
     public static Vec3 getPositionTenSecondsAgo(Player player) {
-        String dim = player.level().dimension().location().toString();
+        String dim = player.level().dimension().identifier().toString();
         if (!dim.equals(historyDimension.get(player.getUUID()))) return null;
         ArrayDeque<Vec3> q = history.get(player.getUUID());
         if (q == null || q.isEmpty()) return null;

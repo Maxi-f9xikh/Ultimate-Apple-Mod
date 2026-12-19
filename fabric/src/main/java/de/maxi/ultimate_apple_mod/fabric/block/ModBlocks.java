@@ -8,7 +8,7 @@ import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -24,7 +24,7 @@ public class ModBlocks {
     public static Item  BANANA_PEEL_ITEM;
 
     public static void register() {
-        ResourceLocation mixer = ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "mixer");
+        Identifier mixer = Identifier.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "mixer");
         MIXER = Registry.register(BuiltInRegistries.BLOCK, mixer,
             new MixerBlock(mixer) {
                 @Override
@@ -40,7 +40,7 @@ public class ModBlocks {
         MIXER_ITEM = Registry.register(BuiltInRegistries.ITEM, mixer,
             new BlockItem(MIXER, new AppleProperties(mixer).useBlockDescriptionPrefix()));
 
-        ResourceLocation peel = ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "banana_peel");
+        Identifier peel = Identifier.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "banana_peel");
         BANANA_PEEL = Registry.register(BuiltInRegistries.BLOCK, peel, new BananaPeelBlock(peel));
         BANANA_PEEL_ITEM = Registry.register(BuiltInRegistries.ITEM, peel,
             new BlockItem(BANANA_PEEL, new AppleProperties(peel).useBlockDescriptionPrefix()));

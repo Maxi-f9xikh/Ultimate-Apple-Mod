@@ -1,6 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 /**
@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
  */
 public class CupItem extends Item {
 
-    public CupItem(ResourceLocation id) {
+    public CupItem(Identifier id) {
         super(new AppleProperties(id).stacksTo(16));
     }
 }

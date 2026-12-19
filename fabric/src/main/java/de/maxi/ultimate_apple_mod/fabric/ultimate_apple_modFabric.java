@@ -21,7 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -411,7 +411,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         FabricNetworkHandler.registerServer();
     }
 
-    private static Item reg(String name, Function<ResourceLocation, Item> item) {
+    private static Item reg(String name, Function<Identifier, Item> item) {
         return Registry.register(BuiltInRegistries.ITEM, rl(name), item.apply(rl(name)));
     }
 
@@ -419,7 +419,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         return ResourceKey.create(Registries.ENTITY_TYPE, rl(name));
     }
 
-    private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, path);
+    private static Identifier rl(String path) {
+        return Identifier.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, path);
     }
 }

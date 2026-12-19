@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -190,7 +190,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         MixerRecipes.ShakeContribution c2 =
                 MixerRecipes.getContribution(second).get();
 
-        ResourceLocation quantumId = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "quantum_apple");
+        Identifier quantumId = Identifier.fromNamespaceAndPath("ultimate_apple_mod", "quantum_apple");
         List<MixerRecipes.ShakeContribution> pool = random == null
             ? List.of(emptyContribution()) : MixerRecipes.getRandomizableContributions();
         if (quantumId.equals(BuiltInRegistries.ITEM.getKey(first.getItem())))
@@ -198,11 +198,11 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         if (quantumId.equals(BuiltInRegistries.ITEM.getKey(second.getItem())))
             c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
 
-        ResourceLocation COAL_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "coal_apple");
-        ResourceLocation TNT_ID  = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "tnt_apple");
-        ResourceLocation BOMB_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "apple_bomb");
-        ResourceLocation id1 = BuiltInRegistries.ITEM.getKey(first.getItem());
-        ResourceLocation id2 = BuiltInRegistries.ITEM.getKey(second.getItem());
+        Identifier COAL_ID = Identifier.fromNamespaceAndPath("ultimate_apple_mod", "coal_apple");
+        Identifier TNT_ID  = Identifier.fromNamespaceAndPath("ultimate_apple_mod", "tnt_apple");
+        Identifier BOMB_ID = Identifier.fromNamespaceAndPath("ultimate_apple_mod", "apple_bomb");
+        Identifier id1 = BuiltInRegistries.ITEM.getKey(first.getItem());
+        Identifier id2 = BuiltInRegistries.ITEM.getKey(second.getItem());
 
         boolean coalTnt  = (COAL_ID.equals(id1) && TNT_ID.equals(id2)) || (TNT_ID.equals(id1) && COAL_ID.equals(id2));
         boolean coalBomb = (COAL_ID.equals(id1) && BOMB_ID.equals(id2)) || (BOMB_ID.equals(id1) && COAL_ID.equals(id2));
@@ -234,7 +234,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     private static CompoundTag buildShakeNbt(MixerRecipes.ShakeContribution c1,
                                              MixerRecipes.ShakeContribution c2) {
         boolean clearsEffects = c1.clearsEffects() || c2.clearsEffects();
-        Map<ResourceLocation, MixerRecipes.EffectData> merged = new LinkedHashMap<>();
+        Map<Identifier, MixerRecipes.EffectData> merged = new LinkedHashMap<>();
         if (clearsEffects) {
             if (c1.clearsEffects()) for (MixerRecipes.EffectData e : c1.effects()) mergeEffect(merged, e);
             if (c2.clearsEffects()) for (MixerRecipes.EffectData e : c2.effects()) mergeEffect(merged, e);
@@ -318,7 +318,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
                 c.enderTeleport(), c.isBomb(), c.isTntExplosion());
     }
 
-    private static void mergeEffect(Map<ResourceLocation, MixerRecipes.EffectData> map,
+    private static void mergeEffect(Map<Identifier, MixerRecipes.EffectData> map,
                                     MixerRecipes.EffectData e) {
         if (map.containsKey(e.id())) {
             MixerRecipes.EffectData ex = map.get(e.id());
@@ -373,7 +373,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         shownFirst   = shown(tag.getStringOr("First", ""));
         shownSecond  = shown(tag.getStringOr("Second", ""));
         mixTime      = tag.getIntOr("MixTime", 0);
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             if (wasMixing && mixTime == 0 && tag.getBooleanOr("Finished", false)) MixerSounds.finished(this);
             // Draw the jar again in the new colours
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
@@ -381,7 +381,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     }
 
     private static ItemStack shown(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        Identifier key = Identifier.tryParse(id);
         return key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(key));
     }
 

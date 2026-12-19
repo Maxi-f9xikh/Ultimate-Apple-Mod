@@ -14,7 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -54,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
 public class ShakeItem extends Item {
 
     /** @param cup what stays in the fuel slot after a coal shake has burnt in a furnace */
-    public ShakeItem(ResourceLocation id, Item cup) {
+    public ShakeItem(Identifier id, Item cup) {
         super(new AppleProperties(id)
             .drink(new AppleFood()
                 .nutrition(4)
@@ -141,7 +141,7 @@ public class ShakeItem extends Item {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
         // Apply the shake's custom effects on the server
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             applyShakeEffects(savedTag, player, level);
         }
 
@@ -167,7 +167,7 @@ public class ShakeItem extends Item {
         ListTag effectsList = tag.getListOrEmpty("effects");
         for (int i = 0; i < effectsList.size(); i++) {
             CompoundTag et = effectsList.getCompoundOrEmpty(i);
-            ResourceLocation id = ResourceLocation.tryParse(et.getStringOr("id", ""));
+            Identifier id = Identifier.tryParse(et.getStringOr("id", ""));
             if (id == null) continue;
             Holder<MobEffect> effectHolder = BuiltInRegistries.MOB_EFFECT.get(id).orElse(null);
             if (effectHolder != null) {
@@ -280,7 +280,7 @@ public class ShakeItem extends Item {
                 .withStyle(ChatFormatting.GOLD));
             for (int i = 0; i < effectsList.size(); i++) {
                 CompoundTag et = effectsList.getCompoundOrEmpty(i);
-                ResourceLocation id = ResourceLocation.tryParse(et.getStringOr("id", ""));
+                Identifier id = Identifier.tryParse(et.getStringOr("id", ""));
                 if (id == null) continue;
                 MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
                 if (effect == null) continue;

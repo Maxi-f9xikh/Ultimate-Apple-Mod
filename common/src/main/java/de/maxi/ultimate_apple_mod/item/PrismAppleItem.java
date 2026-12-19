@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public class PrismAppleItem extends Item {
 
-    public PrismAppleItem(ResourceLocation id) {
+    public PrismAppleItem(Identifier id) {
         super(new AppleProperties(id)
             .food(new AppleFood()
                 .nutrition(6)

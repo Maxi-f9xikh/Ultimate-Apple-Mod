@@ -4,9 +4,9 @@ import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
@@ -19,7 +19,7 @@ public class FabricLootTableHandler {
 
     public static void register() {
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-            ResourceLocation id = key.location();
+            Identifier id = key.identifier();
 
             // ── Entity drops ───────────────────────────────────────────────────
             if (id.equals(rl("entities/blaze")))
@@ -181,7 +181,7 @@ public class FabricLootTableHandler {
         });
     }
 
-    private static ResourceLocation rl(String path) { return ResourceLocation.fromNamespaceAndPath("minecraft", path); }
+    private static Identifier rl(String path) { return Identifier.fromNamespaceAndPath("minecraft", path); }
 
     private static SetItemCountFunction.Builder count(int min, int max) {
         return SetItemCountFunction.setCount(UniformGenerator.between(min, max));

@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) - 설정",
   "config.ultimate_apple_mod.reset": "모두 초기화",
   "config.ultimate_apple_mod.server": "서버에서 플레이 중입니다. 서버의 설정이 적용됩니다.",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "핵 사과",
   "config.ultimate_apple_mod.nuclearApple.info": "꺼짐: 핵 사과를 던질 수 없습니다.",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "핵 사과가 기반암 파괴",

@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class EnderPearlAppleItem extends Item {
-    public EnderPearlAppleItem(ResourceLocation id) {
+    public EnderPearlAppleItem(Identifier id) {
         super(new AppleProperties(id)
                 .food(new AppleFood()
                         .nutrition(6)
@@ -45,7 +45,7 @@ public class EnderPearlAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             Vec3 start = player.getEyePosition();
             Vec3 look = player.getLookAngle();
             Vec3 end = start.add(look.scale(256));

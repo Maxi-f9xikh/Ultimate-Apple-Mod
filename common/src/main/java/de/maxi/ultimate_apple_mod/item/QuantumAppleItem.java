@@ -8,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
@@ -52,7 +52,7 @@ public class QuantumAppleItem extends Item {
     private static volatile List<MixerRecipes.ShakeContribution> POSITIVE_POOL = null;
     private static volatile List<MixerRecipes.ShakeContribution> NEGATIVE_POOL = null;
 
-    public QuantumAppleItem(ResourceLocation id) {
+    public QuantumAppleItem(Identifier id) {
         super(new AppleProperties(id)
             .food(new AppleFood()
                 .nutrition(6)
@@ -101,7 +101,7 @@ public class QuantumAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             ensurePools();
             // 60 % positive, 40 % negative
             List<MixerRecipes.ShakeContribution> pool =
@@ -127,7 +127,7 @@ public class QuantumAppleItem extends Item {
         // ── Standard mob effects ──────────────────────────────────────────
         for (MixerRecipes.EffectData e : chosen.effects()) {
             MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(
-                ResourceLocation.tryParse(e.id().toString()));
+                Identifier.tryParse(e.id().toString()));
             if (effect != null) {
                 player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), e.duration(), e.amplifier()));
             }

@@ -9,7 +9,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
@@ -21,7 +21,7 @@ public final class MixerSounds {
     private static final SoundEvent FINISHED = sound("block.mixer.finished");
 
     private static SoundEvent sound(String name) {
-        return SoundEvent.createVariableRangeEvent(ResourceLocation.tryParse("ultimate_apple_mod:" + name));
+        return SoundEvent.createVariableRangeEvent(Identifier.tryParse("ultimate_apple_mod:" + name));
     }
 
     /** Hums until the Mixer stops. */
