@@ -11,11 +11,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Void Apple — emergency aerial rescue.
@@ -58,7 +60,7 @@ public class VoidAppleItem extends Item {
                 // Emergency rescue: ~55+ blocks upward, horizontal dampened
                 player.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
                 player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 10, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 10, 1));
             } else {
                 // Intentional ground launch
                 player.setDeltaMovement(motion.x, 2.5, motion.z);
@@ -73,11 +75,11 @@ public class VoidAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line1")
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line2")
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.void_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

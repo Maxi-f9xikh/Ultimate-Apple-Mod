@@ -50,7 +50,7 @@ public class FabricClientHandler {
             if (isFireDown && !prevFireBreathDown && client.screen == null) {
                 boolean aimingAtEntity = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult;
                 var mainHand = player.getMainHandItem();
-                boolean holdingMelee = mainHand.getItem() instanceof net.minecraft.world.item.SwordItem
+                boolean holdingMelee = mainHand.is(net.minecraft.tags.ItemTags.SWORDS)
                     || mainHand.getItem() instanceof net.minecraft.world.item.AxeItem;
                 if (!(aimingAtEntity && holdingMelee)) {
                     ClientPlayNetworking.send(new FabricFireDragonBreathPayload());

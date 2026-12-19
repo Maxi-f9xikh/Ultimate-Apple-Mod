@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class RewindAppleItem extends Item {
 
@@ -40,9 +42,9 @@ public class RewindAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line2"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line1"));
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line2"));
     }
 }

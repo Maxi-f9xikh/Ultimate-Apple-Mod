@@ -25,7 +25,7 @@ public class CurseOfRotten extends MobEffect {
      */
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-        if (level.isDay()
+        if (level.isBrightOutside()
                 && level.canSeeSky(entity.blockPosition())
                 && !entity.isInWater()
                 && entity.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {

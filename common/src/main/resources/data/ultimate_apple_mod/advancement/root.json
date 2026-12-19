@@ -4,7 +4,7 @@
     "title": { "translate": "advancements.ultimate_apple_mod.root.title" },
     "description": { "translate": "advancements.ultimate_apple_mod.root.description" },
     "frame": "task",
-    "background": "minecraft:textures/block/moss_block.png",
+    "background": "minecraft:block/moss_block",
     "show_toast": false,
     "announce_to_chat": false,
     "hidden": false

@@ -34,7 +34,7 @@ public class FurnaceFuelMixin {
         if (cir.getReturnValue()) return; // already accepted — leave it alone
         if (!(stack.getItem() instanceof ShakeItem)) return;
         CompoundTag tag = NbtCompat.getTag(stack);
-        if (tag != null && tag.getBoolean("isCoalFuel")) {
+        if (tag != null && tag.getBooleanOr("isCoalFuel", false)) {
             cir.setReturnValue(true);
         }
     }

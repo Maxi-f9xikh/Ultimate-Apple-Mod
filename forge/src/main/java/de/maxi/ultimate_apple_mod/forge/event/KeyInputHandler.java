@@ -5,18 +5,18 @@ import de.maxi.ultimate_apple_mod.forge.ModClient;
 import de.maxi.ultimate_apple_mod.forge.network.FireDragonBreathPayload;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.client.Minecraft;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
-@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, value = Dist.CLIENT)
 public class KeyInputHandler {
 
     /** Tracks the previous tick's key-down state for left-click edge detection. */
@@ -58,11 +58,11 @@ public class KeyInputHandler {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
             var mainHand = mc.player.getMainHandItem();
-            boolean holdingMeleeWeapon = mainHand.getItem() instanceof SwordItem
+            boolean holdingMeleeWeapon = mainHand.is(ItemTags.SWORDS)
                 || mainHand.getItem() instanceof AxeItem;
 
             if (!(aimingAtEntity && holdingMeleeWeapon)) {
-                PacketDistributor.sendToServer(new FireDragonBreathPayload());
+                ClientPacketDistributor.sendToServer(new FireDragonBreathPayload());
             }
         }
         prevFireBreathDown = isFireDown;

@@ -55,9 +55,9 @@ public class FabricModClient implements ClientModInitializer {
             MixerScreen::new);
 
         // ── Block render layers (transparency) ────────────────────────────────
-        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(
             de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER,
-            net.minecraft.client.renderer.RenderType.cutoutMipped());
+            net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT_MIPPED);
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
         ItemTintSources.ID_MAPPER.put(ShakeTint.ID, ShakeTint.CODEC);

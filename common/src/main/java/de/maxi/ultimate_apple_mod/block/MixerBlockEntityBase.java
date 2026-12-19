@@ -15,7 +15,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -34,6 +33,8 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
@@ -365,15 +366,15 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         return tag;
     }
 
-    private void readLook(CompoundTag tag) {
+    private void readLook(ValueInput tag) {
         boolean wasMixing = mixTime > 0;
-        liquidTop    = tag.getInt(ShakeColors.TOP);
-        liquidBottom = tag.getInt(ShakeColors.BOTTOM);
-        shownFirst   = shown(tag.getString("First"));
-        shownSecond  = shown(tag.getString("Second"));
-        mixTime      = tag.getInt("MixTime");
+        liquidTop    = tag.getIntOr(ShakeColors.TOP, 0);
+        liquidBottom = tag.getIntOr(ShakeColors.BOTTOM, 0);
+        shownFirst   = shown(tag.getStringOr("First", ""));
+        shownSecond  = shown(tag.getStringOr("Second", ""));
+        mixTime      = tag.getIntOr("MixTime", 0);
         if (level != null && level.isClientSide) {
-            if (wasMixing && mixTime == 0 && tag.getBoolean("Finished")) MixerSounds.finished(this);
+            if (wasMixing && mixTime == 0 && tag.getBooleanOr("Finished", false)) MixerSounds.finished(this);
             // Draw the jar again in the new colours
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
         }
@@ -451,19 +452,18 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         };
     }
 
-    @Override public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+    @Override public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        ContainerHelper.saveAllItems(tag, items);
         tag.putInt("Progress", progress);
-        if (pendingShakeTag != null) tag.put("PendingShake", pendingShakeTag.copy());
+        tag.storeNullable("PendingShake", CompoundTag.CODEC, pendingShakeTag);
     }
-    @Override public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        ContainerHelper.loadAllItems(tag, items, registries);
-        progress = tag.getInt("Progress");
-        pendingShakeTag = tag.contains("PendingShake", Tag.TAG_COMPOUND)
-                ? tag.getCompound("PendingShake").copy() : null;
-        if (tag.contains(ShakeColors.TOP)) {
+    @Override public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        ContainerHelper.loadAllItems(tag, items);
+        progress = tag.getIntOr("Progress", 0);
+        pendingShakeTag = tag.read("PendingShake", CompoundTag.CODEC).orElse(null);
+        if (tag.getInt(ShakeColors.TOP).isPresent()) {
             readLook(tag);
         } else {
             CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));

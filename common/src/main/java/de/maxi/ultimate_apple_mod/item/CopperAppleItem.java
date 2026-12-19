@@ -5,16 +5,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.registries.BuiltInRegistries;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Copper Apple — oxidises over time in the player's inventory.
@@ -74,9 +79,9 @@ public class CopperAppleItem extends Item {
     // ── Oxidation tick ──────────────────────────────────────────────────────
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        // Only server-side, only unwaxed, only stages that can still advance
-        if (level.isClientSide || waxed || stage >= 3 || !ModOption.COPPER_OXIDATION.isOn()) return;
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        // Only unwaxed, only stages that can still advance
+        if (waxed || stage >= 3 || !ModOption.COPPER_OXIDATION.isOn()) return;
         if (!(entity instanceof Player player)) return;
         // Sample once per second to keep overhead low
         if (level.getGameTime() % 20 != 0) return;
@@ -112,29 +117,29 @@ public class CopperAppleItem extends Item {
     // ── Tooltip ─────────────────────────────────────────────────────────────
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                List<Component> components, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
         if (waxed) {
-            components.add(Component.translatable(
+            components.accept(Component.translatable(
                 "tooltip.ultimate_apple_mod.copper_apple.waxed")
                 .withStyle(ChatFormatting.YELLOW));
         } else if (stage < 3) {
-            components.add(Component.translatable(
+            components.accept(Component.translatable(
                 "tooltip.ultimate_apple_mod.copper_apple.time_to_oxidize")
                 .withStyle(ChatFormatting.GRAY));
             if (Screen.hasShiftDown()) {
-                components.add(Component.translatable(
+                components.accept(Component.translatable(
                     "tooltip.ultimate_apple_mod.copper_apple.oxidizes_slowly")
                     .withStyle(ChatFormatting.GRAY));
-                components.add(Component.translatable(
+                components.accept(Component.translatable(
                     "tooltip.ultimate_apple_mod.copper_apple.rain_doubles")
                     .withStyle(ChatFormatting.GRAY));
-                components.add(Component.translatable(
+                components.accept(Component.translatable(
                     "tooltip.ultimate_apple_mod.copper_apple.wax_to_stop")
                     .withStyle(ChatFormatting.DARK_GRAY));
             }
         } else {
-            components.add(Component.translatable(
+            components.accept(Component.translatable(
                 "tooltip.ultimate_apple_mod.copper_apple.fully_oxidized")
                 .withStyle(ChatFormatting.DARK_GREEN));
         }

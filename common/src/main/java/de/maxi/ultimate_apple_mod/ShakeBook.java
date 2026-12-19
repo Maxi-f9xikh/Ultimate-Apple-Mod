@@ -63,7 +63,7 @@ public final class ShakeBook {
 
     /** "Diamond Apple + Banana" for the tooltip of a shake; empty for shakes from older versions. */
     public static Optional<MutableComponent> names(CompoundTag shake) {
-        String[] ids = shake.getString(INGREDIENTS).split("\\+");
+        String[] ids = shake.getStringOr(INGREDIENTS, "").split("\\+");
         if (ids.length != 2) return Optional.empty();
         MutableComponent names = Component.empty();
         for (int i = 0; i < 2; i++) {
@@ -106,7 +106,7 @@ public final class ShakeBook {
     /** Called for every shake in a player's inventory; new ones are written down. */
     public static void discover(ServerPlayer player, @Nullable CompoundTag shake) {
         if (shake == null || !shake.contains(INGREDIENTS)) return;
-        String pair = shake.getString(INGREDIENTS);
+        String pair = shake.getStringOr(INGREDIENTS, "");
         if (!numbers().containsKey(pair) || !PlayerAppleData.get().addShake(player.getUUID(), pair)) return;
 
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -143,7 +143,7 @@ public final class ShakeBook {
         long[] known = known(player).toLongArray();
         CompoundTag tag = NbtCompat.getTag(book);
         if (tag == null) tag = new CompoundTag();
-        if (Arrays.equals(tag.getLongArray(BOOK_TAG), known)) return;
+        if (Arrays.equals(tag.getLongArray(BOOK_TAG).orElse(new long[0]), known)) return;
         tag.putLongArray(BOOK_TAG, known);
         NbtCompat.setTag(book, tag);
     }
@@ -151,7 +151,7 @@ public final class ShakeBook {
     /** The shakes written in a book. */
     public static BitSet read(ItemStack book) {
         CompoundTag tag = NbtCompat.getTag(book);
-        return tag == null ? new BitSet() : BitSet.valueOf(tag.getLongArray(BOOK_TAG));
+        return tag == null ? new BitSet() : BitSet.valueOf(tag.getLongArray(BOOK_TAG).orElse(new long[0]));
     }
 
     public static boolean contains(BitSet known, Item a, Item b) {

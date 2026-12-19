@@ -3,7 +3,6 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -148,7 +149,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     // ── Persistence — resume an in-progress wipe after save/load ─────────────
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("uamDetonated", hasDetonated);
         tag.putInt("uamWipeY", wipeY);
@@ -158,12 +159,12 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        hasDetonated = tag.getBoolean("uamDetonated");
-        wipeY        = tag.getInt("uamWipeY");
-        wipeMinY     = tag.getInt("uamWipeMinY");
-        originX      = tag.getInt("uamOriginX");
-        originZ      = tag.getInt("uamOriginZ");
+        hasDetonated = tag.getBooleanOr("uamDetonated", false);
+        wipeY        = tag.getIntOr("uamWipeY", 0);
+        wipeMinY     = tag.getIntOr("uamWipeMinY", 0);
+        originX      = tag.getIntOr("uamOriginX", 0);
+        originZ      = tag.getIntOr("uamOriginZ", 0);
     }
 }

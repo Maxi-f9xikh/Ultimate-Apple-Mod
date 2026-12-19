@@ -44,7 +44,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     private static final int SEP_LINE     = 0xFF888888;
     private static final int ARROW_BG     = 0xFF8B8B8B;
     private static final int ARROW_LINE   = 0xFF373737;
-    private static final int TEXT_COLOR   = 0x404040;
+    private static final int TEXT_COLOR   = 0xFF404040;
 
     // ── Mixer slot positions (relative to GUI top-left) ────────────────────
     private static final int CUP_X  = 26,  CUP_Y  = 35;
@@ -161,7 +161,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         // Cup label (left of cup slot, well below title)
         g.drawString(font,
             Component.translatable("gui.ultimate_apple_mod.mixer.cup"),
-            5, CUP_Y + 18, 0x606060, false);
+            5, CUP_Y + 18, 0xFF606060, false);
     }
 
     // ── Liquid in the progress bar ─────────────────────────────────────────

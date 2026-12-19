@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -107,19 +106,5 @@ public abstract class MixerBlock extends BaseEntityBlock {
             player.openMenu(mixer);
         }
         return InteractionResult.CONSUME;
-    }
-
-    // ── Drop inventory on block break ──────────────────────────────────────
-
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos,
-                         BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof MixerBlockEntityBase mixer) {
-                Containers.dropContents(level, pos, mixer);
-            }
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
     }
 }

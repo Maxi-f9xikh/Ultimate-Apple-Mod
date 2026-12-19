@@ -13,10 +13,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class EchoAppleItem extends Item {
 
@@ -27,10 +29,10 @@ public class EchoAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-            List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line1"));
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line2"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        tooltipComponents.accept(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line1"));
+        tooltipComponents.accept(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line2"));
     }
 
     /**

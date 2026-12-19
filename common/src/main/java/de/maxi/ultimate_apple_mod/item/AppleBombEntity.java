@@ -56,8 +56,8 @@ public class AppleBombEntity extends ThrowableItemProjectile {
         serverLevel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.0))
             .forEach(entity -> {
                 entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
-                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
-                entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 60, 0));
+                entity.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0));
+                entity.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 60, 0));
             });
 
         serverLevel.sendParticles(ParticleTypes.CRIT,

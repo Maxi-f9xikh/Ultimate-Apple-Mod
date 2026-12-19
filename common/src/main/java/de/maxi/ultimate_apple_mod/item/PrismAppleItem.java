@@ -8,10 +8,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Prism Apple — forged from the depths of the ocean monument.
@@ -32,14 +34,14 @@ public class PrismAppleItem extends Item {
                 .alwaysEdible()
                 .effect(new MobEffectInstance(MobEffects.WATER_BREATHING, 20 * 300, 0), 1.0f) // 5 min
                 .effect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE,  20 * 300, 0), 1.0f) // 5 min
-                .effect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,  20 * 300, 1), 1.0f)) // Speed II, 5 min
+                .effect(new MobEffectInstance(MobEffects.SPEED,  20 * 300, 1), 1.0f)) // Speed II, 5 min
             .stacksTo(64));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.prism_apple.line1")
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.prism_apple.line1")
             .withStyle(ChatFormatting.AQUA));
     }
 }

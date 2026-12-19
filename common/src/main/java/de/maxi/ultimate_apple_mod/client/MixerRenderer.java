@@ -76,13 +76,12 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
     @Override
     public void render(MixerBlockEntityBase mixer, float partialTick, PoseStack pose, MultiBufferSource buffers,
-                       int light, int overlay) {
+                       int light, int overlay, Vec3 camera) {
         Level level = mixer.getLevel();
         BlockState state = mixer.getBlockState();
         if (level == null || !(state.getBlock() instanceof MixerBlock)) return;
 
         boolean mixing = state.getValue(MixerBlock.MIXING);
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         boolean details = ModOption.MIXER_ANIMATION.isOn()
             && mixer.getBlockPos().closerToCenterThan(camera, DETAIL_DISTANCE);
         MixerMotion motion = mixer.motion(mixing ? partialTick : 0);
@@ -95,9 +94,9 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         }
         if (mixing || mixer.hasAfterglow()) {
             BlockState shown = state.setValue(MixerBlock.MIXING, false);
-            blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(shown), shown, mixer.getBlockPos(),
-                pose, buffers.getBuffer(RenderType.cutoutMipped()), false, RandomSource.create(),
-                shown.getSeed(mixer.getBlockPos()), OverlayTexture.NO_OVERLAY);
+            blocks.getModelRenderer().tesselateBlock(level,
+                blocks.getBlockModel(shown).collectParts(RandomSource.create(shown.getSeed(mixer.getBlockPos()))), shown,
+                mixer.getBlockPos(), pose, buffers.getBuffer(RenderType.cutoutMipped()), false, OverlayTexture.NO_OVERLAY);
         }
         if (mixing && details && motion.total() > 0) {
             pose.scale(1 / 16f, 1 / 16f, 1 / 16f);

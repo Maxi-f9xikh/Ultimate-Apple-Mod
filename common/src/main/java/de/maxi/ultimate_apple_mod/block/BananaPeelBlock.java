@@ -14,6 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -81,7 +82,7 @@ public class BananaPeelBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects) {
         if (level.isClientSide() || !ModOption.BANANA_PEEL.isOn()) return;
         if (!(entity instanceof LivingEntity victim) || victim.isSpectator() || victim.isPassenger()) return;
         if (victim.isSteppingCarefully() || victim instanceof Player player && player.getAbilities().flying) return;
@@ -90,7 +91,7 @@ public class BananaPeelBlock extends Block {
 
         // Movement since the last tick: the stored speed of a player is always 0 on the server.
         // Since 1.21.2 this runs after the old position of a player was reset, so ask for the movement the client sent.
-        Vec3 moved = victim.isControlledByClient() ? victim.getKnownMovement() : victim.position().subtract(victim.oldPosition());
+        Vec3 moved = victim.isClientAuthoritative() ? victim.getKnownMovement() : victim.position().subtract(victim.oldPosition());
         double x = moved.x;
         double z = moved.z;
         double speed = Math.sqrt(x * x + z * z);
@@ -103,7 +104,7 @@ public class BananaPeelBlock extends Block {
         if (victim instanceof ServerPlayer player) {
             TntAppleItem.grantAdvancement(player, "slip_yourself");
         } else {
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZED_TICKS, 6, false, false));
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZED_TICKS, 6, false, false));
             if (level.getNearestPlayer(victim, 16) instanceof ServerPlayer player) {
                 TntAppleItem.grantAdvancement(player, "slip_mob");
             }

@@ -30,7 +30,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * The decay tag is synced to the client via normal inventory sync,
  * so ClientEventHandler can show a live countdown in the item tooltip.
  */
-@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID)
 public class DecayEventHandler {
 
     // Constants delegated to the common DecayHelper
@@ -78,7 +78,7 @@ public class DecayEventHandler {
                 continue;
             }
 
-            long elapsed = now - tag.getLong(DECAY_TAG);
+            long elapsed = now - tag.getLongOr(DECAY_TAG, 0L);
             if (elapsed < threshold) continue;
 
             // Time's up — replace with the next decay stage

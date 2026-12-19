@@ -10,10 +10,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Nuclear Apple — thrown projectile that wipes every block in the hit chunk,
@@ -28,12 +30,10 @@ public class NuclearAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack,
-            Item.TooltipContext context,
-            List<Component> tooltip,
-            TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line1"));
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line2"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line1"));
+        tooltip.accept(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line2"));
     }
 
     @Override
