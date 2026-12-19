@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.neoforge.event;
 
-import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.neoforge.ultimate_apple_modNeoForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.core.particles.ParticleTypes;
@@ -93,7 +92,7 @@ public class PlayerEffectEventHandler {
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,       20 * 15, 3));
         player.level().broadcastEntityEvent(player, (byte) 35);
         player.displayClientMessage(
-            new TranslatableComponent("message.ultimate_apple_mod.totem_apple_triggered"), true);
+            Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
     }
 
     @SubscribeEvent
@@ -125,7 +124,7 @@ public class PlayerEffectEventHandler {
 
         recipient.heal(2.0f);
         recipient.displayClientMessage(
-            new TranslatableComponent("message.ultimate_apple_mod.lifesteal_heal"), true);
+            Component.translatable("message.ultimate_apple_mod.lifesteal_heal"), true);
         serverLevel.playSound(null,
             recipient.getX(), recipient.getY(), recipient.getZ(),
             SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.4f);

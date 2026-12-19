@@ -1,7 +1,5 @@
 package de.maxi.ultimate_apple_mod.neoforge;
 
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
@@ -434,9 +432,9 @@ public final class ultimate_apple_modNeoForge {
                     @javax.annotation.Nullable net.minecraft.world.level.Level level,
                     java.util.List<net.minecraft.network.chat.Component> components,
                     net.minecraft.world.item.TooltipFlag flag) {
-                components.add(new net.minecraft.network.chat.TranslatableComponent(
+                components.add(net.minecraft.network.chat.Component.translatable(
                     "tooltip.ultimate_apple_mod.nether_star_apple.line1"));
-                components.add(new net.minecraft.network.chat.TranslatableComponent(
+                components.add(net.minecraft.network.chat.Component.translatable(
                     "tooltip.ultimate_apple_mod.nether_star_apple.line2"));
             }
         });
@@ -498,7 +496,7 @@ public final class ultimate_apple_modNeoForge {
 
     public static final RegistryObject<CreativeModeTab> ULTIMATE_TAB = TABS.register("ultimate_tab", () ->
         CreativeModeTab.builder()
-            .title(new TextComponent("Ultimate Apples (UAM)"))
+            .title(Component.literal("Ultimate Apples (UAM)"))
             .icon(() -> new ItemStack(DIAMOND_APPLE.get()))
             .displayItems((parameters, output) -> {
                 output.accept(LAPISLAZULI_APPLE.get());

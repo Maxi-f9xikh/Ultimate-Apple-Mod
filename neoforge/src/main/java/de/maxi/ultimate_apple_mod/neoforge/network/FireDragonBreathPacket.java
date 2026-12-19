@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.neoforge.network;
 
-import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -42,7 +41,7 @@ public class FireDragonBreathPacket {
             int remaining = charges - 1;
             DragonChargesCache.setCharges(player.getUUID(), remaining);
             player.displayClientMessage(
-                new TranslatableComponent("message.ultimate_apple_mod.dragon_breath_remaining", remaining),
+                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", remaining),
                 true);
         });
         ctx.get().setPacketHandled(true);
