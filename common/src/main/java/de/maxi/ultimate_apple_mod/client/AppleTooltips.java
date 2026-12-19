@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
@@ -38,11 +40,11 @@ public final class AppleTooltips {
 
         if (!Screen.hasShiftDown()) {
             while (lines.size() > 1) lines.remove(1);
-            lines.add(Component.translatable(KEY + "hold_shift",
-                Component.literal("Shift").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
+            lines.add(new TranslatableComponent(KEY + "hold_shift",
+                new TextComponent("Shift").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
         } else if (id.getPath().equals("mixer")) {
             for (int i = 1; i <= 5; i++) {
-                lines.add(Component.translatable(KEY + "mixer.line" + i)
+                lines.add(new TranslatableComponent(KEY + "mixer.line" + i)
                     .withStyle(i <= 3 ? ChatFormatting.GRAY : ChatFormatting.DARK_GREEN));
             }
         } else {
@@ -55,7 +57,7 @@ public final class AppleTooltips {
     private static void addDescription(String item, List<Component> lines) {
         int count = item.equals("banana") ? 1 : item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
         for (int i = 1; i <= count; i++) {
-            lines.add(Component.translatable(KEY + item + ".line" + i)
+            lines.add(new TranslatableComponent(KEY + item + ".line" + i)
                 .withStyle(i == 1 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         }
     }
@@ -63,7 +65,7 @@ public final class AppleTooltips {
     private static void addFoodEffects(ItemStack stack, List<Component> lines) {
         FoodProperties food = stack.getItem().getFoodProperties();
         if (food == null || food.getEffects().isEmpty()) return;
-        lines.add(Component.translatable(KEY + "shake.effects").withStyle(ChatFormatting.GOLD));
+        lines.add(new TranslatableComponent(KEY + "shake.effects").withStyle(ChatFormatting.GOLD));
         for (var possible : food.getEffects()) {
             var effect = possible.getFirst();
             lines.add(EffectText.line(effect.getEffect(), effect.getAmplifier(), effect.getDuration()));
@@ -79,14 +81,14 @@ public final class AppleTooltips {
 
         long remaining = threshold - (mc.level.getGameTime() - tag.getLong(DecayHelper.DECAY_TAG));
         if (remaining <= 0) {
-            lines.add(Component.translatable(KEY + "decay.soon").withStyle(ChatFormatting.RED));
+            lines.add(new TranslatableComponent(KEY + "decay.soon").withStyle(ChatFormatting.RED));
             return;
         }
         long minute = 20L * 60;
         ChatFormatting color = remaining > 15 * minute ? ChatFormatting.GREEN
             : remaining > 5 * minute ? ChatFormatting.YELLOW
             : remaining > minute ? ChatFormatting.GOLD : ChatFormatting.RED;
-        lines.add(Component.translatable(KEY + "decay.time", EffectText.time(remaining)).withStyle(color));
+        lines.add(new TranslatableComponent(KEY + "decay.time", EffectText.time(remaining)).withStyle(color));
     }
 
     private AppleTooltips() {}

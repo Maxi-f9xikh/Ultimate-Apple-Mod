@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
@@ -34,7 +35,7 @@ public class WitherAppleItem extends Item {
             }
             if (!nearbyMobs.isEmpty()) {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.wither_curse_applied"), true);
             }
             // Always grant 1 minute of lifesteal
             player.addEffect(new MobEffectInstance(ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
@@ -45,7 +46,7 @@ public class WitherAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line2"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.wither_apple.line1"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.wither_apple.line2"));
     }
 }

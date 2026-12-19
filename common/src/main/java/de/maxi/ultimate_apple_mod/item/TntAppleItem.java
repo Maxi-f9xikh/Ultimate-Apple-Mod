@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.chat.Component;
@@ -26,7 +27,7 @@ public class TntAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
             List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.tnt_apple.line1"));
+        tooltipComponents.add(new TranslatableComponent("tooltip.ultimate_apple_mod.tnt_apple.line1"));
     }
 
     @Override

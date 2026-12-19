@@ -61,7 +61,7 @@ import net.minecraftforge.fml.common.Mod;
  *  Shipwreck Supply    Prism Apple, Banana, Baked Apple       (50 %)
  *  Stronghold Corridor Emerald Apple, Ender Pearl Apple       (40 %)
  *  Stronghold Library  Dragon Apple, Longevity Apple          (30 %)
- *  Ancient City        Echo Apple, Void Apple, Time Freeze Ap.(30 %)
+ *  Stronghold Crossing  Echo Apple, Void Apple, Time Freeze Ap.(30 %)
  *  Ruined Portal       Blaze Apple, Netherite Apple (rare)    (25 %)
  *  Nether Fortress     Blaze Apple, Wither Apple              (50 %)
  *  Bastion Treasure    Netherite Apple, Dragon Apple,
@@ -346,11 +346,11 @@ public class LootTableHandler {
                 .add(EmptyLootItem.emptyItem().setWeight(7))
                 .build());
 
-        // ── Deep Dark: ancient city ──────────────────────────────────────────
+        // ── Stronghold crossing (1.18.2: no Ancient City yet) ──────────────────────────────────────────
 
-        } else if (name.equals(rl("chests/ancient_city"))) {
+        } else if (name.equals(rl("chests/stronghold_crossing"))) {
             event.getTable().addPool(LootPool.lootPool()
-                .name("uam_ancient_city")
+                .name("uam_stronghold_crossing")
                 .setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                 .add(LootItem.lootTableItem(ultimate_apple_modForge.ECHO_APPLE.get())
                     .setWeight(3).apply(count(1, 2)))

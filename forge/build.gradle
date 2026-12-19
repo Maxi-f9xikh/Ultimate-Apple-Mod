@@ -38,10 +38,10 @@ dependencies {
     implementation project(":common")
 
     // JEI (Just Enough Items) — compile-only: mod works without it, integrates when present
-    compileOnly "mezz.jei:jei-1.19.2-common-api:11.8.1.1036"
-    compileOnly "mezz.jei:jei-1.19.2-forge-api:11.8.1.1036"
+    compileOnly "mezz.jei:jei-1.18.2-common-api:10.2.1.1011"
+    compileOnly "mezz.jei:jei-1.18.2-forge-api:10.2.1.1011"
     // Uncomment to test JEI features in the dev environment:
-    // runtimeOnly "mezz.jei:jei-1.19.2-forge:11.8.1.1036"
+    // runtimeOnly "mezz.jei:jei-1.18.2-forge:10.2.1.1011"
 }
 
 processResources {

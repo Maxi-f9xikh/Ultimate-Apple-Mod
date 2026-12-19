@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -10,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -52,7 +53,7 @@ public class OrchardCallerItem extends Item {
 
         if (!hasSolidGround) {
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.nothing_can_grow"), true);
+                new TranslatableComponent("message.ultimate_apple_mod.nothing_can_grow"), true);
             return stack;
         }
 
@@ -75,7 +76,7 @@ public class OrchardCallerItem extends Item {
      * </ul>
      */
     private static Holder<? extends ConfiguredFeature<?, ?>> treeTypeForBiome(
-            ServerLevel level, BlockPos pos, RandomSource rng) {
+            ServerLevel level, BlockPos pos, Random rng) {
         Holder<Biome> biomeHolder = level.getBiome(pos);
         String biome = biomeHolder.unwrapKey()
             .map(k -> k.location().getPath())
@@ -109,14 +110,14 @@ public class OrchardCallerItem extends Item {
     }
 
     public static int plantTrees(ServerLevel serverLevel, BlockPos center,
-                                  RandomSource rng, int maxTrees) {
+                                  Random rng, int maxTrees) {
         int treesPlanted = 0;
         int attempts     = 0;
         int maxAttempts  = maxTrees * 15;
         while (treesPlanted < maxTrees && attempts < maxAttempts) {
             attempts++;
-            int dx = rng.nextIntBetweenInclusive(-6, 6);
-            int dz = rng.nextIntBetweenInclusive(-6, 6);
+            int dx = rng.nextInt(-6, 7);
+            int dz = rng.nextInt(-6, 7);
             if (dx == 0 && dz == 0) continue;
 
             BlockPos base = center.offset(dx, 0, dz);
@@ -179,9 +180,9 @@ public class OrchardCallerItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.orchard_apple.line1")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.orchard_apple.line1")
             .withStyle(ChatFormatting.GREEN));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.orchard_apple.line2")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.orchard_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

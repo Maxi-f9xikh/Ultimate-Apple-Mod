@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.config;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,7 +33,7 @@ public class ModConfigScreen extends Screen {
     private ModOption described;
 
     public ModConfigScreen(@Nullable Screen parent) {
-        super(Component.translatable("config.ultimate_apple_mod.title"));
+        super(new TranslatableComponent("config.ultimate_apple_mod.title"));
         this.parent = parent;
     }
 
@@ -64,9 +66,9 @@ public class ModConfigScreen extends Screen {
 
         int bottom = top + (options.length + 1) / 2 * ROW_HEIGHT + 12;
         addRenderableWidget(new Button(left, bottom, buttonWidth, 20,
-            Component.translatable("config.ultimate_apple_mod.reset"), button -> {
+            new TranslatableComponent("config.ultimate_apple_mod.reset"), button -> {
                 for (ModOption option : ModOption.values()) option.reset();
-                rebuildWidgets();
+                init(minecraft, width, height);
             }));
         addRenderableWidget(new Button(left + buttonWidth + 10, bottom, buttonWidth, 20,
             CommonComponents.GUI_DONE, button -> onClose()));
@@ -78,7 +80,7 @@ public class ModConfigScreen extends Screen {
     }
 
     private static Component label(ModOption option) {
-        return Component.empty().append(option.title()).append(": ").append(option.valueText());
+        return new TextComponent("").append(option.title()).append(": ").append(option.valueText());
     }
 
     @Override
@@ -89,7 +91,7 @@ public class ModConfigScreen extends Screen {
         drawCenteredString(pose, font, title, width / 2, topOfButtons() - 28, 0xFFFFFF);
         // On someone else's server these settings have no effect
         if (minecraft != null && minecraft.level != null && !minecraft.hasSingleplayerServer()) {
-            drawCenteredString(pose, font, Component.translatable("config.ultimate_apple_mod.server")
+            drawCenteredString(pose, font, new TranslatableComponent("config.ultimate_apple_mod.server")
                 .withStyle(ChatFormatting.YELLOW), width / 2, topOfButtons() - 15, 0xFFFFFF);
         }
         if (describedButton != null) drawDescription(pose, mouseX, mouseY);

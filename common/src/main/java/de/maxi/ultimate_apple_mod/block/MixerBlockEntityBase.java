@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.client.MixerSounds;
@@ -19,7 +20,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -89,7 +90,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.ultimate_apple_mod.mixer");
+        return new TranslatableComponent("container.ultimate_apple_mod.mixer");
     }
 
     @Override
@@ -181,7 +182,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
      * The tag of the shake made of two mixable items. Without {@code random} the
      * effect a Quantum Apple would add stays out (preview in the Shake Book).
      */
-    public static CompoundTag mix(ItemStack first, ItemStack second, @Nullable RandomSource random) {
+    public static CompoundTag mix(ItemStack first, ItemStack second, @Nullable Random random) {
         MixerRecipes.ShakeContribution c1 =
                 MixerRecipes.getContribution(first).get();
         MixerRecipes.ShakeContribution c2 =

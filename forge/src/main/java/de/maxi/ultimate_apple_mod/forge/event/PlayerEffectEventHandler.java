@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
@@ -19,7 +20,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -109,7 +110,7 @@ public class PlayerEffectEventHandler {
      */
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         MinecraftServer server = player.getServer();
         if (server != null) {
             FrozenMobCache.releaseAll(server, player.getUUID());
@@ -124,8 +125,8 @@ public class PlayerEffectEventHandler {
      * command tag identifies such mobs when their chunk loads again.
      */
     @SubscribeEvent
-    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) return;
+    public static void onEntityJoinWorld(EntityJoinWorldEvent event) {
+        if (event.getWorld().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
         if (!mob.getTags().contains(FrozenMobCache.PERSIST_TAG)) return;
         // Still actively frozen by an online player? releaseAll will handle it.
@@ -145,7 +146,7 @@ public class PlayerEffectEventHandler {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerTotemDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntityLiving() instanceof ServerPlayer player)) return;
         if (!(player.level instanceof ServerLevel)) return;
 
         try {
@@ -169,7 +170,7 @@ public class PlayerEffectEventHandler {
         player.level.broadcastEntityEvent(player, (byte) 35);
 
         player.displayClientMessage(
-            Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
+            new TranslatableComponent("message.ultimate_apple_mod.totem_apple_triggered"), true);
     }
 
     /**
@@ -183,11 +184,11 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         // Server-side only
-        if (!(event.getEntity().level instanceof ServerLevel serverLevel)) return;
+        if (!(event.getEntityLiving().level instanceof ServerLevel serverLevel)) return;
         // Skip other players — lifesteal works on any mob or animal, just not players
-        if (event.getEntity() instanceof Player) return;
+        if (event.getEntityLiving() instanceof Player) return;
 
-        LivingEntity dying = event.getEntity();
+        LivingEntity dying = event.getEntityLiving();
 
         // 1. Prefer the direct killer if they carry Lifesteal
         ServerPlayer recipient = null;
@@ -220,7 +221,7 @@ public class PlayerEffectEventHandler {
 
         // Action bar feedback
         recipient.displayClientMessage(
-            Component.translatable("message.ultimate_apple_mod.lifesteal_heal"), true);
+            new TranslatableComponent("message.ultimate_apple_mod.lifesteal_heal"), true);
 
         // Deep soul-drain sound
         serverLevel.playSound(null,

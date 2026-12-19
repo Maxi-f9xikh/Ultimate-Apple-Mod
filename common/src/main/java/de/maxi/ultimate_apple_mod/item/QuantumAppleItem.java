@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ModTab;
@@ -138,7 +139,7 @@ public class QuantumAppleItem extends Item {
         if (chosen.dragonCharges() > 0) {
             DragonChargesCache.addCharges(player.getUUID(), chosen.dragonCharges());
             player.displayClientMessage(
-                Component.translatable(
+                new TranslatableComponent(
                     "message.ultimate_apple_mod.dragon_charges_added",
                     chosen.dragonCharges()),
                 true);
@@ -160,7 +161,7 @@ public class QuantumAppleItem extends Item {
             }
             if (!mobs.isEmpty()) {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"),
+                    new TranslatableComponent("message.ultimate_apple_mod.wither_curse_applied"),
                     true);
             }
         }
@@ -188,10 +189,10 @@ public class QuantumAppleItem extends Item {
                 player.setDeltaMovement(player.getDeltaMovement().x, 0,
                     player.getDeltaMovement().z);
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind"), true);
             } else {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind_no_history"), true);
             }
         }
 
@@ -213,13 +214,13 @@ public class QuantumAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                  List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line2")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line2")
             .withStyle(ChatFormatting.GRAY));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line3")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line3")
             .withStyle(ChatFormatting.GRAY));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line4")
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line4")
             .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

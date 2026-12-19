@@ -33,7 +33,7 @@ public final class MixerSounds {
         if (!ModOption.MIXER_SOUND.isOn()) return;
         BlockPos pos = mixer.getBlockPos();
         Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(FINISHED, SoundSource.BLOCKS,
-            1.0f, 1.2f, SoundInstance.createUnseededRandom(), pos));
+            1.0f, 1.2f, pos));
     }
 
     private static final class Hum extends AbstractTickableSoundInstance {
@@ -41,7 +41,7 @@ public final class MixerSounds {
         private final MixerBlockEntityBase mixer;
 
         Hum(MixerBlockEntityBase mixer) {
-            super(MIXING, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
+            super(MIXING, SoundSource.BLOCKS);
             this.mixer = mixer;
             this.x = mixer.getBlockPos().getX() + 0.5;
             this.y = mixer.getBlockPos().getY() + 0.5;

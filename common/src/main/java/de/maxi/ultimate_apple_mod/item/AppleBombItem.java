@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,7 +23,7 @@ public class AppleBombItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
             List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.apple_bomb.line1"));
+        tooltipComponents.add(new TranslatableComponent("tooltip.ultimate_apple_mod.apple_bomb.line1"));
     }
 
     @Override

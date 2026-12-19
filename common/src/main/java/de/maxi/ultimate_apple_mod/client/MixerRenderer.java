@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -62,7 +62,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
     public MixerRenderer(BlockEntityRendererProvider.Context context) {
         this.blocks = context.getBlockRenderDispatcher();
-        this.items  = context.getItemRenderer();
+        this.items  = Minecraft.getInstance().getItemRenderer();
     }
 
     private static ResourceLocation texture(String name) {
@@ -97,7 +97,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         if (mixing || mixer.hasAfterglow()) {
             BlockState shown = state.setValue(MixerBlock.MIXING, false);
             blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(shown), shown, mixer.getBlockPos(),
-                pose, buffers.getBuffer(RenderType.cutoutMipped()), false, RandomSource.create(),
+                pose, buffers.getBuffer(RenderType.cutoutMipped()), false, new Random(),
                 shown.getSeed(mixer.getBlockPos()), OverlayTexture.NO_OVERLAY);
         }
         if (mixing && details && motion.total() > 0) {

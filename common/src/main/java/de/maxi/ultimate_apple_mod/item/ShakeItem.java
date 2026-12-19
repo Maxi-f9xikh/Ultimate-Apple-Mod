@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
@@ -187,7 +189,7 @@ public class ShakeItem extends Item {
         if (dragonCharges > 0) {
             DragonChargesCache.addCharges(player.getUUID(), dragonCharges);
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.dragon_charges_added", dragonCharges),
+                new TranslatableComponent("message.ultimate_apple_mod.dragon_charges_added", dragonCharges),
                 true);
         }
 
@@ -207,7 +209,7 @@ public class ShakeItem extends Item {
             }
             if (!mobs.isEmpty()) {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"),
+                    new TranslatableComponent("message.ultimate_apple_mod.wither_curse_applied"),
                     true);
             }
         }
@@ -236,10 +238,10 @@ public class ShakeItem extends Item {
                 player.setDeltaMovement(player.getDeltaMovement().x, 0,
                     player.getDeltaMovement().z);
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind"), true);
             } else {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind_no_history"), true);
             }
         }
 
@@ -273,7 +275,7 @@ public class ShakeItem extends Item {
                                 List<Component> components, TooltipFlag flag) {
         CompoundTag tag = stack.getTag();
         if (tag == null || tag.isEmpty()) {
-            components.add(Component.translatable("tooltip.ultimate_apple_mod.shake.no_effects")
+            components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.shake.no_effects")
                 .withStyle(ChatFormatting.GRAY));
             return;
         }
@@ -282,7 +284,7 @@ public class ShakeItem extends Item {
 
         ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
         if (!effectsList.isEmpty()) {
-            components.add(Component.translatable("tooltip.ultimate_apple_mod.shake.effects")
+            components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.shake.effects")
                 .withStyle(ChatFormatting.GOLD));
             for (int i = 0; i < effectsList.size(); i++) {
                 CompoundTag et = effectsList.getCompound(i);
@@ -322,7 +324,7 @@ public class ShakeItem extends Item {
     }
 
     private static Component line(ChatFormatting color, String icon, String key, Object... args) {
-        return Component.literal(icon).withStyle(color)
-            .append(Component.translatable("tooltip.ultimate_apple_mod.shake." + key, args));
+        return new TextComponent(icon).withStyle(color)
+            .append(new TranslatableComponent("tooltip.ultimate_apple_mod.shake." + key, args));
     }
 }

@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.fabric.network;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.network.FireDragonBreathPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -29,7 +30,7 @@ public class FabricNetworkHandler {
                     int remaining = charges - 1;
                     DragonChargesCache.setCharges(player.getUUID(), remaining);
                     player.displayClientMessage(
-                        Component.translatable(
+                        new TranslatableComponent(
                             "message.ultimate_apple_mod.dragon_breath_remaining", remaining), true);
                 });
             });

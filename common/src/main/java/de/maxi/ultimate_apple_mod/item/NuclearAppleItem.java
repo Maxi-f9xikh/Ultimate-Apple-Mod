@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -32,8 +33,8 @@ public class NuclearAppleItem extends Item {
             @Nullable Level level,
             List<Component> tooltip,
             TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line1"));
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.nuclear_apple.line2"));
+        tooltip.add(new TranslatableComponent("tooltip.ultimate_apple_mod.nuclear_apple.line1"));
+        tooltip.add(new TranslatableComponent("tooltip.ultimate_apple_mod.nuclear_apple.line2"));
     }
 
     @Override
@@ -43,7 +44,7 @@ public class NuclearAppleItem extends Item {
         // Only the server knows the setting that counts
         if (!level.isClientSide() && !ModOption.NUCLEAR_APPLE.isOn()) {
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.nuclear_apple_disabled"), true);
+                new TranslatableComponent("message.ultimate_apple_mod.nuclear_apple_disabled"), true);
             return InteractionResultHolder.fail(stack);
         }
 

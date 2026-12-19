@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.EchoPositionCache;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -29,8 +30,8 @@ public class EchoAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
             List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line1"));
-        tooltipComponents.add(Component.translatable("tooltip.ultimate_apple_mod.echo_apple.line2"));
+        tooltipComponents.add(new TranslatableComponent("tooltip.ultimate_apple_mod.echo_apple.line1"));
+        tooltipComponents.add(new TranslatableComponent("tooltip.ultimate_apple_mod.echo_apple.line2"));
     }
 
     /**
@@ -45,7 +46,7 @@ public class EchoAppleItem extends Item {
             if (saved != null
                     && !saved.dimension.equals(level.dimension().location().toString())) {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.echo_wrong_dim"), true);
                 return InteractionResultHolder.fail(player.getItemInHand(hand));
             }
         }
@@ -65,7 +66,7 @@ public class EchoAppleItem extends Item {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(playerId);
             if (!saved.dimension.equals(currentDim)) {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.echo_wrong_dim"), true);
                 return stack;
             }
         }
@@ -78,8 +79,8 @@ public class EchoAppleItem extends Item {
                 player.getX(), player.getY(), player.getZ(), currentDim);
 
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.echo_set"), true);
-            serverLevel.sendParticles(ParticleTypes.SCULK_SOUL,
+                new TranslatableComponent("message.ultimate_apple_mod.echo_set"), true);
+            serverLevel.sendParticles(ParticleTypes.SOUL,
                 player.getX(), player.getY() + 1.0, player.getZ(),
                 8, 0.3, 0.3, 0.3, 0.05);
         } else {
@@ -102,7 +103,7 @@ public class EchoAppleItem extends Item {
 
             EchoPositionCache.clearPosition(playerId);
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.echo_return"), true);
+                new TranslatableComponent("message.ultimate_apple_mod.echo_return"), true);
         }
 
         return result;

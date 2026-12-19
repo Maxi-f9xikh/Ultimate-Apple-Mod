@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModTab;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -77,7 +78,6 @@ public class EnderPearlAppleItem extends Item {
 
                     // Sound und Effekte
                     level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
-                    level.gameEvent(GameEvent.TELEPORT, player.position(), GameEvent.Context.of(player));
 
                     // Kurzer Cooldown
                     player.getCooldowns().addCooldown(this, 20);
@@ -152,7 +152,7 @@ public class EnderPearlAppleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line1"));
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line2"));
+        tooltip.add(new TranslatableComponent("tooltip.ultimate_apple_mod.ender_pearl_apple.line1"));
+        tooltip.add(new TranslatableComponent("tooltip.ultimate_apple_mod.ender_pearl_apple.line2"));
     }
 }

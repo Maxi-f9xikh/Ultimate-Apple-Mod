@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
@@ -64,7 +66,7 @@ public final class ShakeBook {
     public static Optional<MutableComponent> names(CompoundTag shake) {
         String[] ids = shake.getString(INGREDIENTS).split("\\+");
         if (ids.length != 2) return Optional.empty();
-        MutableComponent names = Component.empty();
+        MutableComponent names = new TextComponent("");
         for (int i = 0; i < 2; i++) {
             ResourceLocation id = ResourceLocation.tryParse(ids[i]);
             if (id == null) return Optional.empty();
@@ -113,7 +115,7 @@ public final class ShakeBook {
             if (stack.getItem() instanceof ShakeBookItem) update(stack, player.getUUID());
         }
         int count = known(player.getUUID()).cardinality();
-        player.displayClientMessage(Component.translatable("message.ultimate_apple_mod.new_shake", count, total())
+        player.displayClientMessage(new TranslatableComponent("message.ultimate_apple_mod.new_shake", count, total())
             .withStyle(ChatFormatting.GOLD), true);
         if (count >= 25)  TntAppleItem.grantAdvancement(player, "shakes_25");
         if (count >= 100) TntAppleItem.grantAdvancement(player, "shakes_100");

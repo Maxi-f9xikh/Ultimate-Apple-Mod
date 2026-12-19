@@ -16,7 +16,7 @@ public class TntAppleEventHandler {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         // We only care about Ghasts being killed
-        if (!(event.getEntity() instanceof Ghast)) return;
+        if (!(event.getEntityLiving() instanceof Ghast)) return;
 
         // The explosion from TntAppleEntity is created via level.explode(this, ...)
         // so the damage source's direct entity is the TntAppleEntity

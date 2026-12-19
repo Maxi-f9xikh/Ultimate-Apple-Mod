@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
@@ -69,13 +70,13 @@ public final class ultimate_apple_modForge {
         DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
-        DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ultimate_apple_mod.MOD_ID);
+        DeferredRegister.create(ForgeRegistries.ENTITIES, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<MenuType<?>> MENUS =
-        DeferredRegister.create(ForgeRegistries.MENU_TYPES, ultimate_apple_mod.MOD_ID);
+        DeferredRegister.create(ForgeRegistries.CONTAINERS, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-        DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ultimate_apple_mod.MOD_ID);
+        DeferredRegister.create(ForgeRegistries.BLOCK_ENTITIES, ultimate_apple_mod.MOD_ID);
 
     // ── Effects ──────────────────────────────────────────────────────────────
 
@@ -446,9 +447,9 @@ public final class ultimate_apple_modForge {
                     @javax.annotation.Nullable net.minecraft.world.level.Level level,
                     java.util.List<net.minecraft.network.chat.Component> components,
                     net.minecraft.world.item.TooltipFlag flag) {
-                components.add(net.minecraft.network.chat.Component.translatable(
+                components.add(new net.minecraft.network.chat.TranslatableComponent(
                     "tooltip.ultimate_apple_mod.nether_star_apple.line1"));
-                components.add(net.minecraft.network.chat.Component.translatable(
+                components.add(new net.minecraft.network.chat.TranslatableComponent(
                     "tooltip.ultimate_apple_mod.nether_star_apple.line2"));
             }
         });

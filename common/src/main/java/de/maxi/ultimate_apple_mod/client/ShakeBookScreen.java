@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -109,16 +111,16 @@ public class ShakeBookScreen extends Screen {
             drawIngredient(pose, i);
             drawShake(pose, i, chosen);
         }
-        count(pose, Component.translatable(KEY + "total", known.cardinality(), ShakeBook.total()),
+        count(pose, new TranslatableComponent(KEY + "total", known.cardinality(), ShakeBook.total()),
             known.cardinality(), ShakeBook.total(), LEFT_PAGE);
-        count(pose, Component.translatable(KEY + "mixed", mixed[selected], possible[selected]),
+        count(pose, new TranslatableComponent(KEY + "mixed", mixed[selected], possible[selected]),
             mixed[selected], possible[selected], RIGHT_PAGE);
 
         int cell = cellAt(mouseX, mouseY, LEFT_PAGE);
         if (cell >= 0) {
             highlight(pose, cell, LEFT_PAGE);
             renderComponentTooltip(pose, List.of(name(ingredients.get(cell)),
-                Component.translatable(KEY + "mixed", mixed[cell], possible[cell]).withStyle(ChatFormatting.GRAY)),
+                new TranslatableComponent(KEY + "mixed", mixed[cell], possible[cell]).withStyle(ChatFormatting.GRAY)),
                 mouseX, mouseY);
         }
         cell = cellAt(mouseX, mouseY, RIGHT_PAGE);
@@ -237,14 +239,14 @@ public class ShakeBookScreen extends Screen {
         if (ShakeBook.contains(known, a, b)) {
             List<Component> lines = new ArrayList<>(getTooltipFromItem(shake(a, b)));
             if (a == ModRegistries.QUANTUM_APPLE.get() || b == ModRegistries.QUANTUM_APPLE.get()) {
-                lines.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
+                lines.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line1")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
             return lines;
         }
         return List.of(
-            Component.empty().append(name(a)).append(" + ").append(name(b)),
-            Component.translatable(KEY + (ShakeBook.canMix(a, b) ? "not_yet" : "impossible"))
+            new TextComponent("").append(name(a)).append(" + ").append(name(b)),
+            new TranslatableComponent(KEY + (ShakeBook.canMix(a, b) ? "not_yet" : "impossible"))
                 .withStyle(ShakeBook.canMix(a, b) ? ChatFormatting.GRAY : ChatFormatting.RED));
     }
 

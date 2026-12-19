@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
@@ -161,7 +162,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
 
         // Cup label (left of cup slot, well below title)
         font.draw(pose,
-            Component.translatable("gui.ultimate_apple_mod.mixer.cup"),
+            new TranslatableComponent("gui.ultimate_apple_mod.mixer.cup"),
             5, CUP_Y + 18, 0x606060);
     }
 

@@ -1,9 +1,10 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -31,7 +32,7 @@ public class FabricPlayerEffectHandler {
     public static void register() {
 
         // ── Totem Apple: cancel death ─────────────────────────────────────────
-        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, damageSource, damageAmount) -> {
+        FabricLivingEvents.ALLOW_DEATH.register((entity, damageSource) -> {
             if (!(entity instanceof ServerPlayer player)) return true;
             try {
                 if (!player.hasEffect(ModRegistries.TOTEM_PROTECTION.get())) return true;
@@ -45,12 +46,12 @@ public class FabricPlayerEffectHandler {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 15, 3));
             player.level.broadcastEntityEvent(player, (byte) 35);
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
+                new TranslatableComponent("message.ultimate_apple_mod.totem_apple_triggered"), true);
             return false; // cancel death
         });
 
         // ── Lifesteal: heal on nearby mob death ───────────────────────────────
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+        FabricLivingEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (!(entity.level instanceof ServerLevel serverLevel)) return;
             if (entity instanceof Player) return;
 
@@ -75,7 +76,7 @@ public class FabricPlayerEffectHandler {
 
             recipient.heal(2.0f);
             recipient.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.lifesteal_heal"), true);
+                new TranslatableComponent("message.ultimate_apple_mod.lifesteal_heal"), true);
             serverLevel.playSound(null,
                 recipient.getX(), recipient.getY(), recipient.getZ(),
                 SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.4f);

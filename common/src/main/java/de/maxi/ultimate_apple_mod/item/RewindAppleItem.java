@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
@@ -30,10 +31,10 @@ public class RewindAppleItem extends Item {
                 player.fallDistance = 0;
                 player.setDeltaMovement(player.getDeltaMovement().x, 0, player.getDeltaMovement().z);
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind"), true);
             } else {
                 player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"), true);
+                    new TranslatableComponent("message.ultimate_apple_mod.rewind_no_history"), true);
             }
         }
         return super.finishUsingItem(stack, level, entity);
@@ -42,7 +43,7 @@ public class RewindAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.rewind_apple.line2"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.rewind_apple.line1"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.rewind_apple.line2"));
     }
 }

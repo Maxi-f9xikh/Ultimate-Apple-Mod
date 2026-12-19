@@ -15,10 +15,10 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.ConfigGuiHandler;
+import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -55,22 +55,16 @@ public class ModClient {
         "key.categories.ultimate_apple_mod"
     );
 
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(FIRE_DRAGON_BREATH_KEY);
-        event.register(OPEN_SETTINGS_KEY);
-    }
-
     /** Colours of the two layers in a shake. */
     @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(ShakeColors::itemTint, ultimate_apple_modForge.SHAKE_ITEM.get());
+    public static void onRegisterItemColors(ColorHandlerEvent.Item event) {
+        event.getItemColors().register(ShakeColors::itemTint, ultimate_apple_modForge.SHAKE_ITEM.get());
     }
 
     /** Colours of the liquid in the Mixer's jar. */
     @SubscribeEvent
-    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
+    public static void onRegisterBlockColors(ColorHandlerEvent.Block event) {
+        event.getBlockColors().register((state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
             ModBlocks.MIXER.get());
     }
 
@@ -96,9 +90,11 @@ public class ModClient {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // "Config" button in the mod list
-        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-            () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new ModConfigScreen(parent)));
+        ModLoadingContext.get().registerExtensionPoint(ConfigGuiHandler.ConfigGuiFactory.class,
+            () -> new ConfigGuiHandler.ConfigGuiFactory((mc, parent) -> new ModConfigScreen(parent)));
         event.enqueueWork(() -> {
+            ClientRegistry.registerKeyBinding(FIRE_DRAGON_BREATH_KEY);
+            ClientRegistry.registerKeyBinding(OPEN_SETTINGS_KEY);
             MenuScreens.register(ultimate_apple_modForge.MIXER_MENU_TYPE.get(), MixerScreen::new);
             // Mixer uses custom transparent glass textures → needs cutout render type
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIXER.get(), RenderType.cutoutMipped());

@@ -144,7 +144,7 @@ public class FabricLootTableHandler {
                     .add(LootItem.lootTableItem(ModRegistries.LONGEVITY_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(12))
                     .build());
-            else if (id.equals(rl("chests/ancient_city")))
+            else if (id.equals(rl("chests/stronghold_crossing")))
                 tableBuilder.pool(LootPool.lootPool().setRolls(LootRolls.of(ModOption.CHEST_LOOT))
                     .add(LootItem.lootTableItem(ModRegistries.ECHO_APPLE.get()).setWeight(3).apply(count(1, 1)))
                     .add(LootItem.lootTableItem(ModRegistries.VOID_APPLE.get()).setWeight(2).apply(count(1, 1)))

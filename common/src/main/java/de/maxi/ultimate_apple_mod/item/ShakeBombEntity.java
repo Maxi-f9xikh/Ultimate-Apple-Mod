@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
@@ -163,7 +164,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     player.setDeltaMovement(player.getDeltaMovement().x, 0,
                         player.getDeltaMovement().z);
                     player.displayClientMessage(
-                        net.minecraft.network.chat.Component.translatable(
+                        new net.minecraft.network.chat.TranslatableComponent(
                             "message.ultimate_apple_mod.rewind"), true);
                 }
             }

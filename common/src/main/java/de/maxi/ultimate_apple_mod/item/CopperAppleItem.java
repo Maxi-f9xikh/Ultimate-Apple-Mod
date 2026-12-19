@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
@@ -104,7 +105,7 @@ public class CopperAppleItem extends Item {
                     player.drop(nextStack, false);
                 }
                 player.displayClientMessage(
-                    Component.translatable(OXIDATION_MESSAGES[stage]), true);
+                    new TranslatableComponent(OXIDATION_MESSAGES[stage]), true);
             }
         }
     }
@@ -115,26 +116,26 @@ public class CopperAppleItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> components, TooltipFlag flag) {
         if (waxed) {
-            components.add(Component.translatable(
+            components.add(new TranslatableComponent(
                 "tooltip.ultimate_apple_mod.copper_apple.waxed")
                 .withStyle(ChatFormatting.YELLOW));
         } else if (stage < 3) {
-            components.add(Component.translatable(
+            components.add(new TranslatableComponent(
                 "tooltip.ultimate_apple_mod.copper_apple.time_to_oxidize")
                 .withStyle(ChatFormatting.GRAY));
             if (Screen.hasShiftDown()) {
-                components.add(Component.translatable(
+                components.add(new TranslatableComponent(
                     "tooltip.ultimate_apple_mod.copper_apple.oxidizes_slowly")
                     .withStyle(ChatFormatting.GRAY));
-                components.add(Component.translatable(
+                components.add(new TranslatableComponent(
                     "tooltip.ultimate_apple_mod.copper_apple.rain_doubles")
                     .withStyle(ChatFormatting.GRAY));
-                components.add(Component.translatable(
+                components.add(new TranslatableComponent(
                     "tooltip.ultimate_apple_mod.copper_apple.wax_to_stop")
                     .withStyle(ChatFormatting.DARK_GRAY));
             }
         } else {
-            components.add(Component.translatable(
+            components.add(new TranslatableComponent(
                 "tooltip.ultimate_apple_mod.copper_apple.fully_oxidized")
                 .withStyle(ChatFormatting.DARK_GREEN));
         }

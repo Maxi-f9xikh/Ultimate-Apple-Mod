@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.neoforge.event;
 
+import net.minecraft.network.chat.TextComponent;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ public class ClientEventHandler {
                     long decayStart = tag.getLong(DecayEventHandler.DECAY_TAG);
                     long remaining  = threshold - (mc.level.getGameTime() - decayStart);
                     if (remaining <= 0) {
-                        tips.add(Component.literal("§cRots any moment now!"));
+                        tips.add(new TextComponent("§cRots any moment now!"));
                     } else {
                         long totalSecs = remaining / 20;
                         String color;
@@ -47,7 +48,7 @@ public class ClientEventHandler {
                         else if (remaining > 20L * 60 *  5) color = "§e";
                         else if (remaining > 20L * 60 *  1) color = "§6";
                         else                                 color = "§c";
-                        tips.add(Component.literal(
+                        tips.add(new TextComponent(
                             String.format("%sRots in: %d:%02d", color, totalSecs / 60, totalSecs % 60)));
                     }
                 }
@@ -63,26 +64,26 @@ public class ClientEventHandler {
 
         if (!Screen.hasShiftDown()) {
             while (tips.size() > 1) tips.remove(1);
-            tips.add(Component.literal("§7Hold §eShift §7for more info")
+            tips.add(new TextComponent("§7Hold §eShift §7for more info")
                 .withStyle(ChatFormatting.DARK_GRAY));
         } else {
             if (path.equals("mixer")) {
-                tips.add(Component.literal("Combine two apple items to brew a Shake.")
+                tips.add(new TextComponent("Combine two apple items to brew a Shake.")
                     .withStyle(ChatFormatting.GRAY));
-                tips.add(Component.literal("Effects from both ingredients are merged.")
+                tips.add(new TextComponent("Effects from both ingredients are merged.")
                     .withStyle(ChatFormatting.GRAY));
-                tips.add(Component.literal("Requires a Cup in the bottom slot.")
+                tips.add(new TextComponent("Requires a Cup in the bottom slot.")
                     .withStyle(ChatFormatting.DARK_GRAY));
-                tips.add(Component.literal("⊕ All effect durations receive a +20% bonus.")
+                tips.add(new TextComponent("⊕ All effect durations receive a +20% bonus.")
                     .withStyle(ChatFormatting.DARK_GREEN));
-                tips.add(Component.literal("⊕ Add a Longevity Apple to double all durations.")
+                tips.add(new TextComponent("⊕ Add a Longevity Apple to double all durations.")
                     .withStyle(ChatFormatting.DARK_GREEN));
                 return;
             }
 
             FoodProperties food = item.getFoodProperties(stack, null);
             if (food != null && !food.getEffects().isEmpty()) {
-                tips.add(Component.literal("Effects:").withStyle(ChatFormatting.GOLD));
+                tips.add(new TextComponent("Effects:").withStyle(ChatFormatting.GOLD));
                 for (var pair : food.getEffects()) {
                     tips.add(formatEffect(pair.getFirst()));
                 }
@@ -93,13 +94,13 @@ public class ClientEventHandler {
     private static Component formatEffect(MobEffectInstance eff) {
         int amp = eff.getAmplifier();
         int dur = eff.getDuration();
-        MutableComponent line = Component.literal("  ")
+        MutableComponent line = new TextComponent("  ")
             .append(eff.getEffect().getDisplayName().copy().withStyle(ChatFormatting.GRAY));
         if (amp > 0) {
-            line.append(Component.literal(" " + toRoman(amp + 1))
+            line.append(new TextComponent(" " + toRoman(amp + 1))
                 .withStyle(ChatFormatting.GRAY));
         }
-        line.append(Component.literal(" (" + formatDuration(dur) + ")")
+        line.append(new TextComponent(" (" + formatDuration(dur) + ")")
             .withStyle(ChatFormatting.DARK_GRAY));
         return line;
     }

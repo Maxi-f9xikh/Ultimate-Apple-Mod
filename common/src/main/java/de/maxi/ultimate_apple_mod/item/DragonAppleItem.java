@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +34,7 @@ public class DragonAppleItem extends Item {
             DragonChargesCache.addCharges(player.getUUID(), 1);
             int charges = DragonChargesCache.getCharges(player.getUUID());
             player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", charges), true);
+                new TranslatableComponent("message.ultimate_apple_mod.dragon_breath_remaining", charges), true);
         }
         return result;
     }
@@ -41,7 +42,7 @@ public class DragonAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.dragon_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.dragon_apple.line2"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.dragon_apple.line1"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.dragon_apple.line2"));
     }
 }

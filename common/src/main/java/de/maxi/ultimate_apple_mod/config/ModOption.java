@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.config;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Explosion;
@@ -92,16 +94,16 @@ public enum ModOption {
     }
 
     public Component title() {
-        return Component.translatable("config.ultimate_apple_mod." + key);
+        return new TranslatableComponent("config.ultimate_apple_mod." + key);
     }
 
     public Component description() {
-        return Component.translatable("config.ultimate_apple_mod." + key + ".info");
+        return new TranslatableComponent("config.ultimate_apple_mod." + key + ".info");
     }
 
     /** The current value as shown on the button. */
     public Component valueText() {
         if (isSwitch) return isOn() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        return Component.literal(this == MIXER_SECONDS ? value + " s" : value + " %");
+        return new TextComponent(this == MIXER_SECONDS ? value + " s" : value + " %");
     }
 }

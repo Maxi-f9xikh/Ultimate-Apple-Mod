@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.util;
 
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -9,10 +10,10 @@ import net.minecraft.world.effect.MobEffect;
 public final class EffectText {
 
     public static Component line(MobEffect effect, int amplifier, int ticks) {
-        MutableComponent line = Component.literal("  ").withStyle(ChatFormatting.GRAY)
+        MutableComponent line = new TextComponent("  ").withStyle(ChatFormatting.GRAY)
             .append(effect.getDisplayName());
         if (amplifier > 0) line.append(" " + roman(amplifier + 1));
-        return line.append(Component.literal(" (" + time(ticks) + ")").withStyle(ChatFormatting.DARK_GRAY));
+        return line.append(new TextComponent(" (" + time(ticks) + ")").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** Minutes and seconds like on vanilla potions, e.g. "1:30". */

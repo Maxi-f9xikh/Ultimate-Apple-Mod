@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -57,7 +58,7 @@ public class CoalAppleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.coal_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.coal_apple.line2"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.coal_apple.line1"));
+        components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.coal_apple.line2"));
     }
 }
