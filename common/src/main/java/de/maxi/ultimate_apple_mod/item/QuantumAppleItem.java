@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import java.util.Collections;
 import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
@@ -72,8 +73,8 @@ public class QuantumAppleItem extends Item {
         for (MixerRecipes.ShakeContribution c : MixerRecipes.getRandomizableContributions()) {
             if (isNegative(c)) neg.add(c); else pos.add(c);
         }
-        POSITIVE_POOL = List.copyOf(pos);
-        NEGATIVE_POOL = List.copyOf(neg);
+        POSITIVE_POOL = Collections.unmodifiableList(new ArrayList<>(pos));
+        NEGATIVE_POOL = Collections.unmodifiableList(new ArrayList<>(neg));
     }
 
     /**
@@ -103,7 +104,8 @@ public class QuantumAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide && entity instanceof ServerPlayer) {
+            ServerPlayer player = (ServerPlayer) entity;
             ensurePools();
             // 60 % positive, 40 % negative
             List<MixerRecipes.ShakeContribution> pool =
@@ -198,7 +200,8 @@ public class QuantumAppleItem extends Item {
 
         // ── Orchard spawn — plant up to 4 trees ──────────────────────────
         if (chosen.orchardSpawn()) {
-            if (level instanceof ServerLevel sl) {
+            if (level instanceof ServerLevel) {
+                ServerLevel sl = (ServerLevel) level;
                 OrchardCallerItem.plantTrees(sl, player.blockPosition(), sl.getRandom(), 4);
             }
         }

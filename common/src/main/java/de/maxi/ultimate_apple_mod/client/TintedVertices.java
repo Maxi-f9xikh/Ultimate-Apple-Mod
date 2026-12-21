@@ -6,7 +6,13 @@ import net.fabricmc.api.Environment;
 
 /** Passes everything on, with every colour multiplied by this one. */
 @Environment(EnvType.CLIENT)
-record TintedVertices(VertexConsumer target, float red, float green, float blue, float alpha) implements VertexConsumer {
+final class TintedVertices implements VertexConsumer {
+    private final VertexConsumer target;
+    private final float red, green, blue, alpha;
+
+    TintedVertices(VertexConsumer target, float red, float green, float blue, float alpha) {
+        this.target = target; this.red = red; this.green = green; this.blue = blue; this.alpha = alpha;
+    }
 
     @Override
     public VertexConsumer color(int r, int g, int b, int a) {
@@ -20,6 +26,4 @@ record TintedVertices(VertexConsumer target, float red, float green, float blue,
     @Override public VertexConsumer uv2(int u, int v)                     { target.uv2(u, v); return this; }
     @Override public VertexConsumer normal(float x, float y, float z)     { target.normal(x, y, z); return this; }
     @Override public void endVertex()                                     { target.endVertex(); }
-    @Override public void defaultColor(int r, int g, int b, int a)        { target.defaultColor(r, g, b, a); }
-    @Override public void unsetDefaultColor()                             { target.unsetDefaultColor(); }
 }

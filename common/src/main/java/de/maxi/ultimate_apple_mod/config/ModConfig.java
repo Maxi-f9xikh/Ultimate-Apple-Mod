@@ -6,7 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
-import dev.architectury.platform.Platform;
+import me.shedaniel.architectury.platform.Platform;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +30,7 @@ public final class ModConfig {
         Path file = file();
         if (Files.exists(file)) {
             try {
-                JsonObject json = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), JsonObject.class);
+                JsonObject json = GSON.fromJson(new String(Files.readAllBytes(file), StandardCharsets.UTF_8), JsonObject.class);
                 for (ModOption option : ModOption.values()) {
                     option.reset();
                     if (json != null) read(option, json.get(option.key));
@@ -59,7 +59,7 @@ public final class ModConfig {
         }
         try {
             Files.createDirectories(file().getParent());
-            Files.writeString(file(), GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+            Files.write(file(), (GSON.toJson(json) + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             System.err.println("[" + ultimate_apple_mod.MOD_ID + "] Cannot save " + file() + ": " + e);
         }

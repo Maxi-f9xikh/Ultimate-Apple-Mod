@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod;
 
+import java.util.Collections;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
@@ -50,7 +51,7 @@ public final class ShakeBook {
             for (Item item : Registry.ITEM) {
                 if (MixerRecipes.getContribution(item).isPresent()) found.add(item);
             }
-            ingredients = List.copyOf(found);
+            ingredients = Collections.unmodifiableList(new ArrayList<>(found));
         }
         return ingredients;
     }
@@ -110,8 +111,8 @@ public final class ShakeBook {
         String pair = shake.getString(INGREDIENTS);
         if (!numbers().containsKey(pair) || !PlayerAppleData.get().addShake(player.getUUID(), pair)) return;
 
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        for (int slot = 0; slot < player.inventory.getContainerSize(); slot++) {
+            ItemStack stack = player.inventory.getItem(slot);
             if (stack.getItem() instanceof ShakeBookItem) update(stack, player.getUUID());
         }
         int count = known(player.getUUID()).cardinality();
@@ -134,7 +135,7 @@ public final class ShakeBook {
     public static void onJoin(ServerPlayer player) {
         if (!ModOption.START_BOOK.isOn() || !PlayerAppleData.get().markBookGiven(player.getUUID())) return;
         ItemStack book = new ItemStack(ModRegistries.SHAKE_BOOK.get());
-        if (!player.getInventory().add(book)) player.drop(book, false);
+        if (!player.inventory.add(book)) player.drop(book, false);
     }
 
     // ── Book ───────────────────────────────────────────────────────────────

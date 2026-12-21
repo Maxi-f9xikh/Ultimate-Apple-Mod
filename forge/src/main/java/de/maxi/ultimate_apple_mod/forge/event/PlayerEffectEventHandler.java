@@ -77,7 +77,8 @@ public class PlayerEffectEventHandler {
     public static void onServerPlayerTickEnd(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Player player = event.player;
-        if (!(player.level instanceof ServerLevel serverLevel)) return;
+        if (!(player.level instanceof ServerLevel)) return;
+        ServerLevel serverLevel = (ServerLevel) player.level;
 
         // ── Rotten Apple: fix swimming pose ──────────────────────────────────
         try {
@@ -110,7 +111,8 @@ public class PlayerEffectEventHandler {
      */
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
+        if (!(event.getPlayer() instanceof ServerPlayer)) return;
+        ServerPlayer player = (ServerPlayer) event.getPlayer();
         MinecraftServer server = player.getServer();
         if (server != null) {
             FrozenMobCache.releaseAll(server, player.getUUID());
@@ -127,7 +129,8 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent
     public static void onEntityJoinWorld(EntityJoinWorldEvent event) {
         if (event.getWorld().isClientSide()) return;
-        if (!(event.getEntity() instanceof Mob mob)) return;
+        if (!(event.getEntity() instanceof Mob)) return;
+        Mob mob = (Mob) event.getEntity();
         if (!mob.getTags().contains(FrozenMobCache.PERSIST_TAG)) return;
         // Still actively frozen by an online player? releaseAll will handle it.
         if (FrozenMobCache.isFrozen(mob.getUUID())) return;
@@ -146,7 +149,8 @@ public class PlayerEffectEventHandler {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerTotemDeath(LivingDeathEvent event) {
-        if (!(event.getEntityLiving() instanceof ServerPlayer player)) return;
+        if (!(event.getEntityLiving() instanceof ServerPlayer)) return;
+        ServerPlayer player = (ServerPlayer) event.getEntityLiving();
         if (!(player.level instanceof ServerLevel)) return;
 
         try {
@@ -184,7 +188,8 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         // Server-side only
-        if (!(event.getEntityLiving().level instanceof ServerLevel serverLevel)) return;
+        if (!(event.getEntityLiving().level instanceof ServerLevel)) return;
+        ServerLevel serverLevel = (ServerLevel) event.getEntityLiving().level;
         // Skip other players — lifesteal works on any mob or animal, just not players
         if (event.getEntityLiving() instanceof Player) return;
 
@@ -193,9 +198,9 @@ public class PlayerEffectEventHandler {
         // 1. Prefer the direct killer if they carry Lifesteal
         ServerPlayer recipient = null;
         Entity attacker = event.getSource().getEntity();
-        if (attacker instanceof ServerPlayer sp
-                && sp.hasEffect(ultimate_apple_modForge.LIFESTEAL_EFFECT.get())) {
-            recipient = sp;
+        if (attacker instanceof ServerPlayer
+                && ((ServerPlayer) attacker).hasEffect(ultimate_apple_modForge.LIFESTEAL_EFFECT.get())) {
+            recipient = (ServerPlayer) attacker;
         }
 
         // 2. Fallback: any nearby player with Lifesteal.

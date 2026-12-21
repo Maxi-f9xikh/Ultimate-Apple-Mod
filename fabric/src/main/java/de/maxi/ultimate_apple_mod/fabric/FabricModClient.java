@@ -10,12 +10,12 @@ import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -43,17 +43,21 @@ public class FabricModClient implements ClientModInitializer {
             "key.categories.ultimate_apple_mod"));
 
         // ── Entity renderers ──────────────────────────────────────────────────
-        EntityRendererRegistry.register(ModRegistries.APPLE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.SHAKE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.TNT_APPLE_ENTITY.get(),     ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.NUCLEAR_APPLE_ENTITY.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.APPLE_BOMB_ENTITY.get(),
+            (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.SHAKE_BOMB_ENTITY.get(),
+            (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.TNT_APPLE_ENTITY.get(),
+            (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.NUCLEAR_APPLE_ENTITY.get(),
+            (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
 
-        BlockEntityRendererRegistry.register((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(), MixerRenderer::new);
+        BlockEntityRendererRegistry.INSTANCE.register((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(), MixerRenderer::new);
         ClientSpriteRegistryCallback.event(InventoryMenu.BLOCK_ATLAS)
             .register((atlas, registry) -> registry.register(MixerRenderer.FOAM));
 
         // ── Screen registration ───────────────────────────────────────────────
-        MenuScreens.register(
+        net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry.register(
             (MenuType<MixerMenu>) ModRegistries.MIXER_MENU_TYPE.get(),
             MixerScreen::new);
 

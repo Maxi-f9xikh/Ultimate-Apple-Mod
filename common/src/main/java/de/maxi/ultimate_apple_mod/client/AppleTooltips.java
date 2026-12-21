@@ -5,6 +5,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -66,8 +67,8 @@ public final class AppleTooltips {
         FoodProperties food = stack.getItem().getFoodProperties();
         if (food == null || food.getEffects().isEmpty()) return;
         lines.add(new TranslatableComponent(KEY + "shake.effects").withStyle(ChatFormatting.GOLD));
-        for (var possible : food.getEffects()) {
-            var effect = possible.getFirst();
+        for (com.mojang.datafixers.util.Pair<MobEffectInstance, Float> possible : food.getEffects()) {
+            MobEffectInstance effect = possible.getFirst();
             lines.add(EffectText.line(effect.getEffect(), effect.getAmplifier(), effect.getDuration()));
         }
     }

@@ -2,9 +2,9 @@ package de.maxi.ultimate_apple_mod.forge.network;
 
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.fml.network.NetworkDirection;
+import net.minecraftforge.fml.network.NetworkRegistry;
+import net.minecraftforge.fml.network.simple.SimpleChannel;
 
 import java.util.Optional;
 

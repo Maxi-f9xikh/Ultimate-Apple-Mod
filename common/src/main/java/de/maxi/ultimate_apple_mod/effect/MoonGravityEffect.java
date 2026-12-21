@@ -60,7 +60,8 @@ public class MoonGravityEffect extends MobEffect {
         );
 
         // Sync every tick so the client's own gravity simulation stays in lockstep.
-        if (entity instanceof ServerPlayer sp) {
+        if (entity instanceof ServerPlayer) {
+            ServerPlayer sp = (ServerPlayer) entity;
             sp.connection.send(new ClientboundSetEntityMotionPacket(
                 sp.getId(), entity.getDeltaMovement()));
         }

@@ -23,7 +23,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -47,8 +46,9 @@ public class EnderPearlAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
-            Vec3 start = player.getEyePosition();
+        if (!level.isClientSide && entity instanceof ServerPlayer) {
+            ServerPlayer player = (ServerPlayer) entity;
+            Vec3 start = player.getEyePosition(1.0F);
             Vec3 look = player.getLookAngle();
             Vec3 end = start.add(look.scale(256));
 
@@ -71,7 +71,7 @@ public class EnderPearlAppleItem extends Item {
                     );
 
                     // Der Sturz vor dem Teleport zählt nicht mehr (wie bei der Vanilla-Enderperle)
-                    player.resetFallDistance();
+                    player.fallDistance = 0;
 
                     // Enderperlen-Schaden (2.5 Herzen)
                     player.hurt(DamageSource.FALL, 5.0F);
@@ -83,8 +83,9 @@ public class EnderPearlAppleItem extends Item {
                     player.getCooldowns().addCooldown(this, 20);
 
                     // 5 % Chance eine Endermite am Zielort zu spawnen (wie bei vanilla Enderperle)
-                    if (level instanceof ServerLevel serverLevel
+                    if (level instanceof ServerLevel
                             && level.getRandom().nextFloat() < 0.05f) {
+                        ServerLevel serverLevel = (ServerLevel) level;
                         Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
                         endermite.moveTo(
                             teleportPos.getX() + 0.5,

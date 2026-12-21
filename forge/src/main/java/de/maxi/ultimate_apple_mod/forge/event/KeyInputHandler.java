@@ -57,7 +57,7 @@ public class KeyInputHandler {
         if (isFireDown && !prevFireBreathDown && mc.screen == null) {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
-            var mainHand = mc.player.getMainHandItem();
+            net.minecraft.world.item.ItemStack mainHand = mc.player.getMainHandItem();
             boolean holdingMeleeWeapon = mainHand.getItem() instanceof SwordItem
                 || mainHand.getItem() instanceof AxeItem;
 

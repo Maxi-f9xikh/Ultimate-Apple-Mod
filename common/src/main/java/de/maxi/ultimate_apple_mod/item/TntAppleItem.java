@@ -40,15 +40,16 @@ public class TntAppleItem extends Item {
 
         if (!level.isClientSide()) {
             TntAppleEntity tnt = new TntAppleEntity(player, level);
-            tnt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.5f, 1.0f);
+            tnt.shootFromRotation(player, player.xRot, player.yRot, 0.0f, 1.5f, 1.0f);
             level.addFreshEntity(tnt);
 
-            if (!player.getAbilities().instabuild) {
+            if (!player.abilities.instabuild) {
                 stack.shrink(1);
             }
 
             // Grant "threw a TNT apple" advancement
-            if (player instanceof ServerPlayer serverPlayer) {
+            if (player instanceof ServerPlayer) {
+                ServerPlayer serverPlayer = (ServerPlayer) player;
                 grantAdvancement(serverPlayer, "tnt_apple_throw");
             }
         }

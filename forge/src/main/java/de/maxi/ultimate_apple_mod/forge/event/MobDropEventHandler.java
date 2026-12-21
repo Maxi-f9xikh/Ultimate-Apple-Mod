@@ -34,13 +34,13 @@ public class MobDropEventHandler {
 
     /** Spawns an ItemEntity for {@code stack} at the dying entity's position. */
     private static void addDrop(LivingDropsEvent event, ItemStack stack) {
-        var e = event.getEntityLiving();
+        net.minecraft.world.entity.LivingEntity e = event.getEntityLiving();
         event.getDrops().add(new ItemEntity(e.level, e.getX(), e.getY(), e.getZ(), stack));
     }
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
-        var entity = event.getEntityLiving();
+        net.minecraft.world.entity.LivingEntity entity = event.getEntityLiving();
 
         // ── Wither: 50 % chance to also drop Wither Apple + Nether Star Apple ──
         // Vanilla always drops 1 Nether Star. We add a 50 % bonus pack on top.

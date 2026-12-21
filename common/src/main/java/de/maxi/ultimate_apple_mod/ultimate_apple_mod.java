@@ -1,8 +1,8 @@
 package de.maxi.ultimate_apple_mod;
 
 import de.maxi.ultimate_apple_mod.config.ModConfig;
-import dev.architectury.event.events.common.LifecycleEvent;
-import dev.architectury.event.events.common.PlayerEvent;
+import me.shedaniel.architectury.event.events.LifecycleEvent;
+import me.shedaniel.architectury.event.events.PlayerEvent;
 
 public final class ultimate_apple_mod {
     public static final String MOD_ID = "ultimate_apple_mod";

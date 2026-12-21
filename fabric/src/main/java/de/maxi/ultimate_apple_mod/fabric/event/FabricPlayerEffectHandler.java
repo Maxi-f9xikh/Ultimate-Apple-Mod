@@ -33,7 +33,8 @@ public class FabricPlayerEffectHandler {
 
         // ── Totem Apple: cancel death ─────────────────────────────────────────
         FabricLivingEvents.ALLOW_DEATH.register((entity, damageSource) -> {
-            if (!(entity instanceof ServerPlayer player)) return true;
+            if (!(entity instanceof ServerPlayer)) return true;
+            ServerPlayer player = (ServerPlayer) entity;
             try {
                 if (!player.hasEffect(ModRegistries.TOTEM_PROTECTION.get())) return true;
             } catch (NullPointerException ignored) { return true; }
@@ -52,15 +53,16 @@ public class FabricPlayerEffectHandler {
 
         // ── Lifesteal: heal on nearby mob death ───────────────────────────────
         FabricLivingEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (!(entity.level instanceof ServerLevel serverLevel)) return;
+            if (!(entity.level instanceof ServerLevel)) return;
+            ServerLevel serverLevel = (ServerLevel) entity.level;
             if (entity instanceof Player) return;
 
             LivingEntity dying = entity;
             ServerPlayer recipient = null;
             Entity attacker = damageSource.getEntity();
-            if (attacker instanceof ServerPlayer sp
-                    && sp.hasEffect(ModRegistries.LIFESTEAL.get())) {
-                recipient = sp;
+            if (attacker instanceof ServerPlayer
+                    && ((ServerPlayer) attacker).hasEffect(ModRegistries.LIFESTEAL.get())) {
+                recipient = (ServerPlayer) attacker;
             }
             if (recipient == null) {
                 double best = Double.MAX_VALUE;
@@ -146,7 +148,8 @@ public class FabricPlayerEffectHandler {
         // it would stand still forever.  The persisted command tag identifies
         // such mobs when their chunk loads again.
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (!(entity instanceof Mob mob)) return;
+            if (!(entity instanceof Mob)) return;
+            Mob mob = (Mob) entity;
             if (!mob.getTags().contains(FrozenMobCache.PERSIST_TAG)) return;
             // Still actively frozen by an online player? releaseAll will handle it.
             if (FrozenMobCache.isFrozen(mob.getUUID())) return;

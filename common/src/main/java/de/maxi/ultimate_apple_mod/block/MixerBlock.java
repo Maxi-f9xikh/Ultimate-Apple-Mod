@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,17 +81,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
-    public abstract BlockEntity newBlockEntity(BlockPos pos, BlockState state);
-
-    @Nullable
-    @Override
-    @SuppressWarnings("unchecked")
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type,
-            (BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
-            level.isClientSide ? MixerBlockEntityBase::clientTick : MixerBlockEntityBase::serverTick);
-    }
+    public abstract BlockEntity newBlockEntity(BlockGetter level);
 
     // ── Interaction: open GUI ──────────────────────────────────────────────
 
@@ -100,7 +90,8 @@ public abstract class MixerBlock extends BaseEntityBlock {
                                  Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof MixerBlockEntityBase mixer) {
+        if (be instanceof MixerBlockEntityBase) {
+            MixerBlockEntityBase mixer = (MixerBlockEntityBase) be;
             player.openMenu(mixer);
         }
         return InteractionResult.CONSUME;
@@ -113,7 +104,8 @@ public abstract class MixerBlock extends BaseEntityBlock {
                          BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof MixerBlockEntityBase mixer) {
+            if (be instanceof MixerBlockEntityBase) {
+                MixerBlockEntityBase mixer = (MixerBlockEntityBase) be;
                 Containers.dropContents(level, pos, mixer);
             }
         }

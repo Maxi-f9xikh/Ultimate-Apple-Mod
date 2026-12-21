@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * pixels wide and the shake {@value #ROWS} pixels high, a pixel is half a unit.
  */
 @Environment(EnvType.CLIENT)
-public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> {
+public class MixerRenderer extends BlockEntityRenderer<MixerBlockEntityBase> {
 
     private static final int SIZE = 14, ROWS = 16;
     private static final float LEFT = 4.5f, RIGHT = 11.5f, FLOOR = 11f, PIXEL = 0.5f;
@@ -60,19 +60,16 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
     private final BlockRenderDispatcher blocks;
     private final ItemRenderer items;
 
-    public MixerRenderer(BlockEntityRendererProvider.Context context) {
-        this.blocks = context.getBlockRenderDispatcher();
+    private static final float TWO_PI = (float) (Math.PI * 2);
+
+    public MixerRenderer(BlockEntityRenderDispatcher dispatcher) {
+        super(dispatcher);
+        this.blocks = Minecraft.getInstance().getBlockRenderer();
         this.items  = Minecraft.getInstance().getItemRenderer();
     }
 
     private static ResourceLocation texture(String name) {
         return ResourceLocation.tryParse("ultimate_apple_mod:block/" + name);
-    }
-
-    /** The running Mixer has no block model, so it has to be drawn at any distance. */
-    @Override
-    public int getViewDistance() {
-        return 256;
     }
 
     @Override
@@ -85,7 +82,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         boolean mixing = state.getValue(MixerBlock.MIXING);
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         boolean details = ModOption.MIXER_ANIMATION.isOn()
-            && mixer.getBlockPos().closerToCenterThan(camera, DETAIL_DISTANCE);
+            && camera.distanceToSqr(mixer.getBlockPos().getX() + 0.5, mixer.getBlockPos().getY() + 0.5,
+                mixer.getBlockPos().getZ() + 0.5) < DETAIL_DISTANCE * DETAIL_DISTANCE;
         MixerMotion motion = mixer.motion(mixing ? partialTick : 0);
 
         pose.pushPose();
@@ -144,7 +142,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         pose.mulPose(Vector3f.ZP.rotationDegrees(18 + turn * 0.4f));
         pose.scale(size, size, size);
         items.renderStatic(null, stack, ItemTransforms.TransformType.FIXED, false, pose, buffers, level, light,
-            OverlayTexture.NO_OVERLAY, 0);
+            OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 
@@ -184,7 +182,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             this.onlyFoam = onlyFoam;
             this.turns = motion.turns();
             // The foam turns along and ends up where it stays on the finished shake
-            float left = (new MixerMotion(motion.total(), motion.total()).turns() - turns) * Mth.TWO_PI;
+            float left = (new MixerMotion(motion.total(), motion.total()).turns() - turns) * TWO_PI;
             this.foamSin = Mth.sin(left);
             this.foamCos = Mth.cos(left);
             this.settled = (motion.part() - 0.82f) / 0.16f;
@@ -197,7 +195,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
                     float distance = Mth.sqrt(dx * dx + dz * dz) / 9.2f;
                     float angle = (float) (Mth.atan2(dz, dx) / Math.PI); // -1 to 1
                     // A wave running around the jar, and a dip in the middle
-                    float wave = 2.2f * distance * Mth.sin(Mth.TWO_PI * (angle - 2 * turns)) - 3 * (1 - distance);
+                    float wave = 2.2f * distance * Mth.sin(TWO_PI * (angle - 2 * turns)) - 3 * (1 - distance);
                     angles[x][z] = angle;
                     distances[x][z] = distance;
                     heights[x][z] = height < 0.5f ? 0 : Mth.clamp(Math.round(height + swing * wave), 1, ROWS + 1);
@@ -260,29 +258,24 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         }
 
         private int sideLook(Direction side, int column, int row) {
-            int x = switch (side) {
-                case NORTH -> SIZE - 1 - column;
-                case SOUTH -> column;
-                case WEST  -> 0;
-                default    -> SIZE - 1;
-            };
-            int z = switch (side) {
-                case NORTH -> 0;
-                case SOUTH -> SIZE - 1;
-                case WEST  -> column;
-                default    -> SIZE - 1 - column;
-            };
+            int x, z;
+            switch (side) {
+                case NORTH: x = SIZE - 1 - column; z = 0; break;
+                case SOUTH: x = column; z = SIZE - 1; break;
+                case WEST:  x = 0; z = column; break;
+                default:    x = SIZE - 1; z = SIZE - 1 - column; break;
+            }
             return row < heights[x][z] ? look(x, z, row) : NONE;
         }
 
         private static Vec3 onSide(Direction side, float column, float y) {
             float across = column * PIXEL;
-            return switch (side) {
-                case NORTH -> new Vec3(RIGHT - across, y, LEFT);
-                case SOUTH -> new Vec3(LEFT + across, y, RIGHT);
-                case WEST  -> new Vec3(LEFT, y, LEFT + across);
-                default    -> new Vec3(RIGHT, y, RIGHT - across);
-            };
+            switch (side) {
+                case NORTH: return new Vec3(RIGHT - across, y, LEFT);
+                case SOUTH: return new Vec3(LEFT + across, y, RIGHT);
+                case WEST:  return new Vec3(LEFT, y, LEFT + across);
+                default:    return new Vec3(RIGHT, y, RIGHT - across);
+            }
         }
 
         private void drawSide(Direction side, int from, int to, int row, int look) {
@@ -346,7 +339,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         }
 
         private void vertex(Direction side, TextureAtlasSprite sprite, int color, Vec3 at, float u, float v) {
-            consumer.vertex(pose.pose(), (float) at.x, (float) at.y, (float) at.z).color(color)
+            consumer.vertex(pose.pose(), (float) at.x, (float) at.y, (float) at.z)
+                .color(color >> 16 & 255, color >> 8 & 255, color & 255, 255)
                 .uv(Mth.lerp(u, sprite.getU0(), sprite.getU1()), Mth.lerp(v, sprite.getV0(), sprite.getV1()))
                 .uv2(light).normal(pose.normal(), side.getStepX(), side.getStepY(), side.getStepZ()).endVertex();
         }

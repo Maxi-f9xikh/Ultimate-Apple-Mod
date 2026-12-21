@@ -50,7 +50,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.common.extensions.IForgeContainerType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -58,7 +58,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.fml.RegistryObject;
 
 @Mod(ultimate_apple_mod.MOD_ID)
 public final class ultimate_apple_modForge {
@@ -67,7 +67,7 @@ public final class ultimate_apple_modForge {
         DeferredRegister.create(ForgeRegistries.ITEMS, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<MobEffect> EFFECTS =
-        DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, ultimate_apple_mod.MOD_ID);
+        DeferredRegister.create(ForgeRegistries.POTIONS, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
         DeferredRegister.create(ForgeRegistries.ENTITIES, ultimate_apple_mod.MOD_ID);
@@ -76,7 +76,7 @@ public final class ultimate_apple_modForge {
         DeferredRegister.create(ForgeRegistries.CONTAINERS, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-        DeferredRegister.create(ForgeRegistries.BLOCK_ENTITIES, ultimate_apple_mod.MOD_ID);
+        DeferredRegister.create(ForgeRegistries.TILE_ENTITIES, ultimate_apple_mod.MOD_ID);
 
     // ── Effects ──────────────────────────────────────────────────────────────
 
@@ -98,7 +98,7 @@ public final class ultimate_apple_modForge {
     // ── Menu Types ────────────────────────────────────────────────────────────
 
     public static final RegistryObject<MenuType<MixerMenu>> MIXER_MENU_TYPE =
-        MENUS.register("mixer", () -> IForgeMenuType.create(MixerMenu::new));
+        MENUS.register("mixer", () -> IForgeContainerType.create(MixerMenu::new));
 
     // ── Block Entity Types ────────────────────────────────────────────────────
 

@@ -3,12 +3,11 @@ package de.maxi.ultimate_apple_mod.item;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.data.worldgen.features.TreeFeatures;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.worldgen.Features;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import java.util.Random;
@@ -34,9 +33,11 @@ public class OrchardCallerItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        if (!(level instanceof ServerLevel serverLevel) || !(livingEntity instanceof Player player)) {
+        if (!(level instanceof ServerLevel) || !(livingEntity instanceof Player)) {
             return super.finishUsingItem(stack, level, livingEntity);
         }
+        ServerLevel serverLevel = (ServerLevel) level;
+        Player player = (Player) livingEntity;
 
         BlockPos playerPos = player.blockPosition();
 
@@ -75,38 +76,31 @@ public class OrchardCallerItem extends Item {
      *   <li>everything else          → Oak (100 %)</li>
      * </ul>
      */
-    private static Holder<? extends ConfiguredFeature<?, ?>> treeTypeForBiome(
+    private static ConfiguredFeature<?, ?> treeTypeForBiome(
             ServerLevel level, BlockPos pos, Random rng) {
-        Holder<Biome> biomeHolder = level.getBiome(pos);
-        String biome = biomeHolder.unwrapKey()
-            .map(k -> k.location().getPath())
-            .orElse("");
+        Biome biomeObject = level.getBiome(pos);
+        ResourceLocation biomeKey = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(biomeObject);
+        String biome = biomeKey == null ? "" : biomeKey.getPath();
 
         // There are no cherry trees before 1.20. A cherry grove of another mod gets oaks;
         // it must be checked before grove — "cherry_grove" contains both substrings
-        if (biome.contains("cherry"))      return TreeFeatures.OAK;
+        if (biome.contains("cherry"))      return Features.OAK;
         // birch must be checked before generic "forest" below
-        if (biome.contains("birch"))       return TreeFeatures.BIRCH;
+        if (biome.contains("birch"))       return Features.BIRCH;
         // jungle: big trees are iconic, but small jungle trees also spawn naturally
         if (biome.contains("jungle"))
-            return rng.nextFloat() < 0.6f ? TreeFeatures.MEGA_JUNGLE_TREE : TreeFeatures.JUNGLE_TREE;
+            return rng.nextFloat() < 0.6f ? Features.MEGA_JUNGLE_TREE : Features.JUNGLE_TREE;
         // all taiga variants, plus grove and snowy_slopes, have natural spruce trees
         if (biome.contains("taiga") || biome.contains("grove")
-                || biome.contains("snowy_slopes")) return TreeFeatures.SPRUCE;
-        if (biome.contains("savanna"))     return TreeFeatures.ACACIA;
+                || biome.contains("snowy_slopes")) return Features.SPRUCE;
+        if (biome.contains("savanna"))     return Features.ACACIA;
         // dark_forest (Zauberwald): dominated by dark oak but regular oak also spawns
         if (biome.contains("dark_forest"))
-            return rng.nextFloat() < 0.7f ? TreeFeatures.DARK_OAK : TreeFeatures.OAK;
+            return rng.nextFloat() < 0.7f ? Features.DARK_OAK : Features.OAK;
         // generic forest / flower_forest: mostly oak with occasional birch
         if (biome.contains("forest"))
-            return rng.nextFloat() < 0.7f ? TreeFeatures.OAK : TreeFeatures.BIRCH;
-        return TreeFeatures.OAK;
-    }
-
-    /** Before 1.19.3 the game keeps the features themselves, not their keys. */
-    @SuppressWarnings("unchecked")
-    private static ResourceKey<ConfiguredFeature<?, ?>> key(Holder<? extends ConfiguredFeature<?, ?>> feature) {
-        return (ResourceKey<ConfiguredFeature<?, ?>>) feature.unwrapKey().orElseThrow();
+            return rng.nextFloat() < 0.7f ? Features.OAK : Features.BIRCH;
+        return Features.OAK;
     }
 
     public static int plantTrees(ServerLevel serverLevel, BlockPos center,
@@ -116,8 +110,8 @@ public class OrchardCallerItem extends Item {
         int maxAttempts  = maxTrees * 15;
         while (treesPlanted < maxTrees && attempts < maxAttempts) {
             attempts++;
-            int dx = rng.nextInt(-6, 7);
-            int dz = rng.nextInt(-6, 7);
+            int dx = rng.nextInt(13) - 6;
+            int dz = rng.nextInt(13) - 6;
             if (dx == 0 && dz == 0) continue;
 
             BlockPos base = center.offset(dx, 0, dz);
@@ -139,27 +133,18 @@ public class OrchardCallerItem extends Item {
 
                 // TreeFeature requires dirt or grass directly below the trunk
                 BlockState ground = serverLevel.getBlockState(groundPos);
-                if (!ground.is(BlockTags.DIRT)) {
+                if (!(ground.is(Blocks.DIRT) || ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL)
+                        || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.MYCELIUM))) {
                     serverLevel.setBlock(groundPos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
                 }
 
                 // Pick the tree type fresh for each tree so mixed biomes (jungle,
                 // dark_forest, forest) produce visible variety in a single eating.
-                ResourceKey<ConfiguredFeature<?, ?>> treeType =
-                    key(treeTypeForBiome(serverLevel, treePos, rng));
-                var featureOpt = serverLevel.registryAccess()
-                    .registry(Registry.CONFIGURED_FEATURE_REGISTRY)
-                    .flatMap(reg -> reg.getHolder(treeType));
-                // Fall back to oak if the biome-specific feature isn't registered
-                if (featureOpt.isEmpty()) {
-                    featureOpt = serverLevel.registryAccess()
-                        .registry(Registry.CONFIGURED_FEATURE_REGISTRY)
-                        .flatMap(reg -> reg.getHolder(key(TreeFeatures.OAK)));
-                }
-                if (featureOpt.isEmpty()) continue;
+                ConfiguredFeature<?, ?> feature = treeTypeForBiome(serverLevel, treePos, rng);
+                if (feature == null) feature = Features.OAK;
 
                 // Place the tree directly via ConfiguredFeature — no sapling, guaranteed growth
-                boolean grew = featureOpt.get().value().place(
+                boolean grew = feature.place(
                     serverLevel,
                     serverLevel.getChunkSource().getGenerator(),
                     rng,

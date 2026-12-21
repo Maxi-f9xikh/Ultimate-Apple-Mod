@@ -5,7 +5,7 @@ import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.fml.RegistryObject;
 
 public class ModBlocks {
 
@@ -29,8 +29,8 @@ public class ModBlocks {
     public static final RegistryObject<Block> MIXER =
         BLOCKS.register("mixer", () -> new MixerBlock() {
             @Override
-            public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-                return new MixerBlockEntity(pos, state);
+            public BlockEntity newBlockEntity(BlockGetter level) {
+                return new MixerBlockEntity();
             }
         });
 

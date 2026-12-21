@@ -85,7 +85,8 @@ public class TimeFreezeEffect extends MobEffect {
                 target.setDeltaMovement(Vec3.ZERO);
             }
 
-            if (target instanceof Mob mob) {
+            if (target instanceof Mob) {
+                Mob mob = (Mob) target;
                 // Disable AI once — this stops all movement, pathfinding, attacks, etc.
                 // Skip mobs that are already frozen so we don't redo the map writes
                 // for every mob in range on every single tick.

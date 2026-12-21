@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.RandomValueBounds;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -426,7 +426,7 @@ public class LootTableHandler {
 
     /** Shorthand: SetItemCountFunction with a uniform random count. */
     private static SetItemCountFunction.Builder count(int min, int max) {
-        return SetItemCountFunction.setCount(UniformGenerator.between(min, max));
+        return SetItemCountFunction.setCount(RandomValueBounds.between(min, max));
     }
 
     /**

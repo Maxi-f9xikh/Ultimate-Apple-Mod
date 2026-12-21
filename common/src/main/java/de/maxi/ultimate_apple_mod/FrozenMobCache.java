@@ -80,7 +80,8 @@ public class FrozenMobCache {
         frozenMobs.removeAll(mobs);
         for (UUID mobId : mobs) {
             for (ServerLevel level : server.getAllLevels()) {
-                if (level.getEntity(mobId) instanceof Mob mob) {
+                if (level.getEntity(mobId) instanceof Mob) {
+                    Mob mob = (Mob) level.getEntity(mobId);
                     mob.setNoAi(false);
                     mob.removeTag(PERSIST_TAG);
                     break;

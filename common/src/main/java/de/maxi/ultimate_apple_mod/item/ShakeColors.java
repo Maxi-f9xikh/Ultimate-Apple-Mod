@@ -108,11 +108,7 @@ public final class ShakeColors {
         CompoundTag tag = shake.getTag();
         int top = top(tag);
         int bottom = bottom(tag);
-        int color = switch (layer) {
-            case 1  -> foam(top, bottom);
-            case 2  -> top;
-            default -> bottom;
-        };
+        int color = layer == 1 ? foam(top, bottom) : layer == 2 ? top : bottom;
         return 0xFF000000 | color;
     }
 

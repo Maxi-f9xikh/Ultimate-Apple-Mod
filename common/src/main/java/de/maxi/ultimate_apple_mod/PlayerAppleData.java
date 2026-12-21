@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod;
 
+import java.util.Collections;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -33,13 +34,17 @@ public class PlayerAppleData extends SavedData {
     private final Map<UUID, Set<String>> shakes = new ConcurrentHashMap<>();
     private final Set<UUID> bookGiven = ConcurrentHashMap.newKeySet();
 
+    public PlayerAppleData() {
+        super(FILE);
+    }
+
     static PlayerAppleData get() {
         return current;
     }
 
     /** Every pair of ingredients this player already had as a shake, see {@link ShakeBook#pair}. */
     Set<String> shakesOf(UUID player) {
-        return shakes.getOrDefault(player, Set.of());
+        return shakes.getOrDefault(player, Collections.emptySet());
     }
 
     /** False if the player already knew this shake. */
@@ -58,23 +63,24 @@ public class PlayerAppleData extends SavedData {
 
     public static void onServerStarted(MinecraftServer server) {
         current = server.overworld().getDataStorage().computeIfAbsent(
-            PlayerAppleData::load, PlayerAppleData::new, FILE);
+            PlayerAppleData::new, FILE);
     }
 
     public static void onServerStopped(MinecraftServer server) {
         current = new PlayerAppleData();
     }
 
-    private static PlayerAppleData load(CompoundTag tag) {
-        PlayerAppleData data = new PlayerAppleData();
-        ListTag players = tag.getList("players", Tag.TAG_COMPOUND);
+    @Override
+    public void load(CompoundTag tag) {
+        PlayerAppleData data = this;
+        ListTag players = tag.getList("players", 10);
         for (int i = 0; i < players.size(); i++) {
             CompoundTag player = players.getCompound(i);
             UUID id = player.getUUID("id");
             int charges = player.getInt("dragonCharges");
             if (charges > 0) data.dragonCharges.put(id, charges);
             if (player.getBoolean("bookGiven")) data.bookGiven.add(id);
-            for (Tag shake : player.getList("shakes", Tag.TAG_STRING)) data.addShake(id, shake.getAsString());
+            for (Tag shake : player.getList("shakes", 8)) data.addShake(id, shake.getAsString());
             if (player.contains("echoDimension")) {
                 data.echoPoints.put(id, new EchoPositionCache.SavedPosition(
                     player.getDouble("echoX"), player.getDouble("echoY"), player.getDouble("echoZ"),
@@ -82,7 +88,6 @@ public class PlayerAppleData extends SavedData {
             }
         }
         data.setDirty(false);
-        return data;
     }
 
     @Override

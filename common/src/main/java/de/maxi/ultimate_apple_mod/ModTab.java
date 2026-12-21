@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod;
 
+import java.util.Arrays;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +20,7 @@ public final class ModTab {
     /** Everything in the tab, in this order. */
     public static List<ItemStack> items() {
         List<ItemStack> items = new ArrayList<>();
-        for (Supplier<Item> item : List.of(
+        for (Supplier<Item> item : Arrays.asList(
             ModRegistries.LAPISLAZULI_APPLE, ModRegistries.COAL_APPLE, ModRegistries.COPPER_APPLE,
             ModRegistries.EXPOSED_COPPER_APPLE, ModRegistries.WEATHERED_COPPER_APPLE,
             ModRegistries.OXIDIZED_COPPER_APPLE, ModRegistries.WAXED_COPPER_APPLE,

@@ -18,7 +18,7 @@ public class FabricDecayHandler {
                 if (now % 20 != 0) continue; // once per second
 
                 for (Player player : level.players()) {
-                    Inventory inv = player.getInventory();
+                    Inventory inv = player.inventory;
                     for (int i = 0; i < inv.getContainerSize(); i++) {
                         ItemStack stack = inv.getItem(i);
                         if (stack.isEmpty()) continue;

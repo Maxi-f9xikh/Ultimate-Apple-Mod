@@ -55,9 +55,10 @@ public class EchoAppleItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        if (level.isClientSide() || !(livingEntity instanceof Player player)) {
+        if (level.isClientSide() || !(livingEntity instanceof Player)) {
             return super.finishUsingItem(stack, level, livingEntity);
         }
+        Player player = (Player) livingEntity;
 
         UUID playerId = player.getUUID();
         String currentDim = level.dimension().location().toString();
@@ -94,7 +95,7 @@ public class EchoAppleItem extends Item {
                 20, 0.5, 1.0, 0.5, 0.1);
 
             player.teleportTo(x, y, z);
-            player.resetFallDistance();
+            player.fallDistance = 0;
             level.playSound(null, x, y, z,
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
 

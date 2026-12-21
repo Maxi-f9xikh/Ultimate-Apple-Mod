@@ -103,15 +103,16 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
         int chunkZ = (int) Math.floor(getZ()) >> 4;
         originX  = chunkX << 4;                    // chunk-local x = 0
         originZ  = chunkZ << 4;                    // chunk-local z = 0
-        wipeMinY = world.getMinBuildHeight();      // -64 in overworld
-        wipeY    = world.getMaxBuildHeight() - 1;  //  319 in overworld
+        wipeMinY = 0;                              // world bottom (1.16 has no negative heights)
+        wipeY    = world.getMaxBuildHeight() - 1;  //  255 in overworld
 
         // Loud explosion sound at impact for feedback (no block damage — we clear manually)
         world.playSound(null, getX(), getY(), getZ(),
                 SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 5.0f, 0.6f);
 
         // Grant advancement to the thrower
-        if (getOwner() instanceof ServerPlayer thrower) {
+        if (getOwner() instanceof ServerPlayer) {
+            ServerPlayer thrower = (ServerPlayer) getOwner();
             TntAppleItem.grantAdvancement(thrower, "nuclear_apple");
         }
     }
@@ -127,7 +128,7 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
                 for (int z = originZ; z < originZ + 16; z++) {
                     pos.set(x, y, z);
                     BlockState state = world.getBlockState(pos);
-                    if (!state.isAir() && (breakBedrock || !isUnbreakable(state))) {
+                    if (!state.isAir() && (breakBedrock || !isUnbreakable(world, pos, state))) {
                         world.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAG_MASS_REMOVE);
                     }
                 }
@@ -135,13 +136,13 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
         }
         wipeY = target - 1;
         if (wipeY < wipeMinY) {
-            discard();
+            remove();
         }
     }
 
     /** Bedrock, barriers, End portals … — a Nether portal goes with its frame. */
-    private static boolean isUnbreakable(BlockState state) {
-        return state.getBlock().defaultDestroyTime() < 0 && !state.is(Blocks.NETHER_PORTAL);
+    private static boolean isUnbreakable(Level world, BlockPos pos, BlockState state) {
+        return state.getDestroySpeed(world, pos) < 0 && !state.is(Blocks.NETHER_PORTAL);
     }
 
     // ── Persistence — resume an in-progress wipe after save/load ─────────────

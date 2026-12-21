@@ -112,12 +112,12 @@ public class ShakeItem extends Item {
 
             if (!level.isClientSide()) {
                 ShakeBombEntity bomb = new ShakeBombEntity(player, level, stack.copy());
-                bomb.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.5f, 1.0f);
+                bomb.shootFromRotation(player, player.xRot, player.yRot, 0.0f, 1.5f, 1.0f);
                 level.addFreshEntity(bomb);
             }
 
             // Consuming the shake always leaves a cup in hand (like drinking does)
-            if (player.getAbilities().instabuild) {
+            if (player.abilities.instabuild) {
                 return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
             }
             return InteractionResultHolder.sidedSuccess(
@@ -133,7 +133,8 @@ public class ShakeItem extends Item {
     /** Writes the shake down for the Shake Book, no matter how the player got it. */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean held) {
-        if (entity instanceof ServerPlayer player && (level.getGameTime() + slot) % 10 == 0) {
+        if (entity instanceof ServerPlayer && (level.getGameTime() + slot) % 10 == 0) {
+            ServerPlayer player = (ServerPlayer) entity;
             ShakeBook.discover(player, stack.getTag());
         }
     }
@@ -149,13 +150,14 @@ public class ShakeItem extends Item {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
         // Apply the shake's custom effects on the server
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide && entity instanceof ServerPlayer) {
+            ServerPlayer player = (ServerPlayer) entity;
             applyShakeEffects(savedTag, player, level);
         }
 
         // Creative players don't consume the shake — keep it instead of
         // swapping in a cup (which would silently destroy the shake)
-        if (entity instanceof Player p && p.getAbilities().instabuild) {
+        if (entity instanceof Player && ((Player) entity).abilities.instabuild) {
             return result;
         }
 
@@ -172,7 +174,7 @@ public class ShakeItem extends Item {
         }
 
         // Regular mob effects
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getList("effects", 10);
         for (int i = 0; i < effectsList.size(); i++) {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
@@ -234,7 +236,7 @@ public class ShakeItem extends Item {
             if (oldPos != null) {
                 player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
                 // Forget the fall that happened before the rewind
-                player.resetFallDistance();
+                player.fallDistance = 0;
                 player.setDeltaMovement(player.getDeltaMovement().x, 0,
                     player.getDeltaMovement().z);
                 player.displayClientMessage(
@@ -247,7 +249,8 @@ public class ShakeItem extends Item {
 
         // Orchard spawn: plant trees at the player's current location
         if (tag.getBoolean("orchardSpawn")) {
-            if (level instanceof ServerLevel serverLevel) {
+            if (level instanceof ServerLevel) {
+                ServerLevel serverLevel = (ServerLevel) level;
                 OrchardCallerItem.plantTrees(
                     serverLevel, player.blockPosition(), serverLevel.getRandom(), 6);
             }
@@ -258,8 +261,9 @@ public class ShakeItem extends Item {
         if (tag.getBoolean("enderTeleport")) {
             int range = tag.contains("enderTeleportRange") ? tag.getInt("enderTeleportRange") : 256;
             ShakeBombEntity.performEnderTeleport(player, range);
-            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
+            if (level instanceof net.minecraft.server.level.ServerLevel
                     && level.getRandom().nextFloat() < 0.003f) {
+                net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) level;
                 Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
                 endermite.moveTo(player.getX(), player.getY(), player.getZ(),
                     level.getRandom().nextFloat() * 360.0f, 0.0f);
@@ -282,7 +286,7 @@ public class ShakeItem extends Item {
 
         ShakeBook.names(tag).ifPresent(names -> components.add(names.withStyle(ChatFormatting.GRAY)));
 
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getList("effects", 10);
         if (!effectsList.isEmpty()) {
             components.add(new TranslatableComponent("tooltip.ultimate_apple_mod.shake.effects")
                 .withStyle(ChatFormatting.GOLD));

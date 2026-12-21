@@ -7,7 +7,7 @@
   ],
   "key": {
     "E": { "item": "minecraft:ender_eye" },
-    "A": { "item": "minecraft:amethyst_shard" },
+    "A": { "item": "minecraft:quartz" },
     "P": { "item": "minecraft:apple" }
   },
   "result": {

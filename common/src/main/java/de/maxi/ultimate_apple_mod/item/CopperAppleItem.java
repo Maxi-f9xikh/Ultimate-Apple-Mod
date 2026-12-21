@@ -78,7 +78,8 @@ public class CopperAppleItem extends Item {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         // Only server-side, only unwaxed, only stages that can still advance
         if (level.isClientSide || waxed || stage >= 3 || !ModOption.COPPER_OXIDATION.isOn()) return;
-        if (!(entity instanceof Player player)) return;
+        if (!(entity instanceof Player)) return;
+        Player player = (Player) entity;
         // Sample once per second to keep overhead low
         if (level.getGameTime() % 20 != 0) return;
 
@@ -101,7 +102,7 @@ public class CopperAppleItem extends Item {
                 stack.shrink(1);
                 // …then hand the player a single next-stage apple.
                 ItemStack nextStack = new ItemStack(nextItem, 1);
-                if (!player.getInventory().add(nextStack)) {
+                if (!player.inventory.add(nextStack)) {
                     player.drop(nextStack, false);
                 }
                 player.displayClientMessage(

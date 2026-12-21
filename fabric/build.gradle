@@ -29,7 +29,7 @@ dependencies {
 
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 
-    modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+    modImplementation "me.shedaniel:architectury-fabric:$rootProject.architectury_api_version"
 
     // Mod Menu — compile-only: adds the settings button when the player has Mod Menu installed
     modCompileOnly("com.terraformersmc:modmenu:4.1.2") { transitive = false }

@@ -7,7 +7,18 @@ package de.maxi.ultimate_apple_mod.block;
  * @param time  ticks since the start
  * @param total ticks the whole shake takes, 0 while the Mixer stands still
  */
-public record MixerMotion(float time, float total) {
+public final class MixerMotion {
+
+    private final float time;
+    private final float total;
+
+    public MixerMotion(float time, float total) {
+        this.time = time;
+        this.total = total;
+    }
+
+    public float time() { return time; }
+    public float total() { return total; }
 
     private static final float TICKS_PER_TURN = 16;
 

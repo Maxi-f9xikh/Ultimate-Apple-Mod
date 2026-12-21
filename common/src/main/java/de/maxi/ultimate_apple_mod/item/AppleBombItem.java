@@ -36,10 +36,10 @@ public class AppleBombItem extends Item {
 
         if (!level.isClientSide()) {
             AppleBombEntity bomb = new AppleBombEntity(player, level);
-            bomb.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.5f, 1.0f);
+            bomb.shootFromRotation(player, player.xRot, player.yRot, 0.0f, 1.5f, 1.0f);
             level.addFreshEntity(bomb);
 
-            if (!player.getAbilities().instabuild) {
+            if (!player.abilities.instabuild) {
                 stack.shrink(1);
             }
         }

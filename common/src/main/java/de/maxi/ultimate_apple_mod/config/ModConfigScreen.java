@@ -15,7 +15,6 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 /** Settings screen: one button per {@link ModOption}, a click switches to the next value. */
 @Environment(EnvType.CLIENT)
@@ -46,7 +45,7 @@ public class ModConfigScreen extends Screen {
         ModOption[] options = ModOption.values();
         for (int i = 0; i < options.length; i++) {
             ModOption option = options[i];
-            addRenderableWidget(new Button(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * ROW_HEIGHT,
+            addButton(new Button(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * ROW_HEIGHT,
                 buttonWidth, 20, label(option), button -> {
                     option.next();
                     button.setMessage(label(option));
@@ -56,21 +55,16 @@ public class ModConfigScreen extends Screen {
                         describedButton = button;
                         described = option;
                     }
-
-                    @Override
-                    public void narrateTooltip(Consumer<Component> narrator) {
-                        narrator.accept(option.description());
-                    }
                 }));
         }
 
         int bottom = top + (options.length + 1) / 2 * ROW_HEIGHT + 12;
-        addRenderableWidget(new Button(left, bottom, buttonWidth, 20,
+        addButton(new Button(left, bottom, buttonWidth, 20,
             new TranslatableComponent("config.ultimate_apple_mod.reset"), button -> {
                 for (ModOption option : ModOption.values()) option.reset();
                 init(minecraft, width, height);
             }));
-        addRenderableWidget(new Button(left + buttonWidth + 10, bottom, buttonWidth, 20,
+        addButton(new Button(left + buttonWidth + 10, bottom, buttonWidth, 20,
             CommonComponents.GUI_DONE, button -> onClose()));
     }
 

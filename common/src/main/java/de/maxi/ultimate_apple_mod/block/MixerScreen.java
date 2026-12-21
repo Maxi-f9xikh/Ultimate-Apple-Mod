@@ -158,7 +158,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         font.draw(pose, title, titleX, 6, TEXT_COLOR);
 
         // "Inventory" label
-        font.draw(pose, playerInventoryTitle, 8, inventoryLabelY, TEXT_COLOR);
+        font.draw(pose, inventory.getDisplayName(), 8, inventoryLabelY, TEXT_COLOR);
 
         // Cup label (left of cup slot, well below title)
         font.draw(pose,

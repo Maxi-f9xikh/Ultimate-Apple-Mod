@@ -15,9 +15,10 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigGuiHandler;
-import net.minecraftforge.client.ClientRegistry;
-import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.fml.ExtensionPoint;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -70,28 +71,28 @@ public class ModClient {
 
     @SubscribeEvent
     public static void onStitchTextures(TextureStitchEvent.Pre event) {
-        if (event.getAtlas().location().equals(InventoryMenu.BLOCK_ATLAS)) event.addSprite(MixerRenderer.FOAM);
+        if (event.getMap().location().equals(InventoryMenu.BLOCK_ATLAS)) event.addSprite(MixerRenderer.FOAM);
     }
 
-    @SubscribeEvent
-    public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ultimate_apple_modForge.APPLE_BOMB_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.SHAKE_BOMB_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.TNT_APPLE_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerBlockEntityRenderer((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
+    private static void registerRenderers() {
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.APPLE_BOMB_ENTITY.get(),
+            manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.SHAKE_BOMB_ENTITY.get(),
+            manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.TNT_APPLE_ENTITY.get(),
+            manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY.get(),
+            manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
+        ClientRegistry.bindTileEntityRenderer((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
             MixerRenderer::new);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // "Config" button in the mod list
-        ModLoadingContext.get().registerExtensionPoint(ConfigGuiHandler.ConfigGuiFactory.class,
-            () -> new ConfigGuiHandler.ConfigGuiFactory((mc, parent) -> new ModConfigScreen(parent)));
+        ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.CONFIGGUIFACTORY,
+            () -> (mc, parent) -> new ModConfigScreen(parent));
+        registerRenderers();
         event.enqueueWork(() -> {
             ClientRegistry.registerKeyBinding(FIRE_DRAGON_BREATH_KEY);
             ClientRegistry.registerKeyBinding(OPEN_SETTINGS_KEY);

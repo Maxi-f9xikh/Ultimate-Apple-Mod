@@ -30,7 +30,8 @@ public class DragonAppleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide() && entity instanceof Player player) {
+        if (!level.isClientSide() && entity instanceof Player) {
+            Player player = (Player) entity;
             DragonChargesCache.addCharges(player.getUUID(), 1);
             int charges = DragonChargesCache.getCharges(player.getUUID());
             player.displayClientMessage(

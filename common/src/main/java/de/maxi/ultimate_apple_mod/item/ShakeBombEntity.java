@@ -80,7 +80,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         super.onHitEntity(result);
         if (level.isClientSide()) return;
         Entity hit = result.getEntity();
-        if (hit instanceof LivingEntity living) {
+        if (hit instanceof LivingEntity) {
+            LivingEntity living = (LivingEntity) hit;
             applyToTarget(living, getShakeTag());
         }
         applyOnImpact(getShakeTag(), result.getLocation());
@@ -118,7 +119,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         }
 
         // ── Regular mob effects ──────────────────────────────────────────────
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getList("effects", 10);
         for (int i = 0; i < effectsList.size(); i++) {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
@@ -145,14 +146,16 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                 target.setDeltaMovement(motion.x, 2.5, motion.z);
             }
             target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
-            if (target instanceof ServerPlayer sp) {
+            if (target instanceof ServerPlayer) {
+                ServerPlayer sp = (ServerPlayer) target;
                 sp.connection.send(new ClientboundSetEntityMotionPacket(
                     sp.getId(), target.getDeltaMovement()));
             }
         }
 
         // ── Player-only effects ──────────────────────────────────────────────
-        if (target instanceof ServerPlayer player) {
+        if (target instanceof ServerPlayer) {
+            ServerPlayer player = (ServerPlayer) target;
 
             // Rewind: teleport back 10 seconds
             if (tag.getBoolean("rewindEffect")) {
@@ -160,7 +163,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                 if (oldPos != null) {
                     player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
                     // Forget the fall that happened before the rewind
-                    player.resetFallDistance();
+                    player.fallDistance = 0;
                     player.setDeltaMovement(player.getDeltaMovement().x, 0,
                         player.getDeltaMovement().z);
                     player.displayClientMessage(
@@ -182,7 +185,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
      * the orchard at the impact location and the rewards for the thrower.
      */
     private void applyOnImpact(@Nullable CompoundTag tag, Vec3 impact) {
-        if (tag == null || !(level instanceof ServerLevel serverLevel)) return;
+        if (tag == null || !(level instanceof ServerLevel)) return;
+        ServerLevel serverLevel = (ServerLevel) level;
 
         // ── Orchard spawn — plant trees at impact location ───────────────────
         if (tag.getBoolean("orchardSpawn")) {
@@ -192,7 +196,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
 
         // ── Thrower-only rewards ─────────────────────────────────────────────
         Entity owner = getOwner();
-        if (owner instanceof ServerPlayer thrower) {
+        if (owner instanceof ServerPlayer) {
+            ServerPlayer thrower = (ServerPlayer) owner;
             int dragonCharges = tag.getInt("dragonCharges");
             if (dragonCharges > 0) {
                 DragonChargesCache.addCharges(thrower.getUUID(), dragonCharges);
@@ -215,7 +220,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
 
     public static void performEnderTeleport(ServerPlayer player, int range) {
         Level level = player.level;
-        Vec3 start = player.getEyePosition();
+        Vec3 start = player.getEyePosition(1.0F);
         Vec3 look  = player.getLookAngle();
         Vec3 end   = start.add(look.scale(range));
 
@@ -231,7 +236,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     teleportPos.getX() + 0.5,
                     teleportPos.getY(),
                     teleportPos.getZ() + 0.5);
-                player.resetFallDistance();
+                player.fallDistance = 0;
                 player.hurt(DamageSource.FALL, 5.0f);
                 level.playSound(null, player.blockPosition(),
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -260,7 +265,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     // ── Impact VFX / Detonation ──────────────────────────────────────────────
 
     private void explode() {
-        if (!(level instanceof ServerLevel sl)) return;
+        if (!(level instanceof ServerLevel)) return;
+        ServerLevel sl = (ServerLevel) level;
 
         CompoundTag tag = getShakeTag();
         boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
@@ -280,7 +286,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             level.playSound(null, getX(), getY(), getZ(),
                 SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
-        discard();
+        remove();
     }
 
     // ── NBT helpers ──────────────────────────────────────────────────────────

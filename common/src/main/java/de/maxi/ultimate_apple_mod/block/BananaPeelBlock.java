@@ -79,8 +79,10 @@ public class BananaPeelBlock extends Block {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (level.isClientSide() || !ModOption.BANANA_PEEL.isOn()) return;
-        if (!(entity instanceof LivingEntity victim) || victim.isSpectator() || victim.isPassenger()) return;
-        if (victim.isSteppingCarefully() || victim instanceof Player player && player.getAbilities().flying) return;
+        if (!(entity instanceof LivingEntity)) return;
+        LivingEntity victim = (LivingEntity) entity;
+        if (victim.isSpectator() || victim.isPassenger()) return;
+        if (victim.isSteppingCarefully() || victim instanceof Player && ((Player) victim).abilities.flying) return;
         // The game also calls this when only the empty part of the block is touched
         if (!victim.getBoundingBox().intersects(SHAPE.bounds().move(pos))) return;
 
@@ -94,11 +96,13 @@ public class BananaPeelBlock extends Block {
         level.playSound(null, pos, SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, 1.0f, 1.5f);
         victim.setDeltaMovement(x / speed * SLIDE, HOP, z / speed * SLIDE);
         victim.hurtMarked = true; // also sends the new speed to a player
-        if (victim instanceof ServerPlayer player) {
+        if (victim instanceof ServerPlayer) {
+            ServerPlayer player = (ServerPlayer) victim;
             TntAppleItem.grantAdvancement(player, "slip_yourself");
         } else {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZED_TICKS, 6, false, false));
-            if (level.getNearestPlayer(victim, 16) instanceof ServerPlayer player) {
+            if (level.getNearestPlayer(victim, 16) instanceof ServerPlayer) {
+                ServerPlayer player = (ServerPlayer) level.getNearestPlayer(victim, 16);
                 TntAppleItem.grantAdvancement(player, "slip_mob");
             }
         }

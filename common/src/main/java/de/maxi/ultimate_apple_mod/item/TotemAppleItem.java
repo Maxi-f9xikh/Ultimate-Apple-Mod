@@ -43,7 +43,8 @@ public class TotemAppleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide && entity instanceof Player player) {
+        if (!level.isClientSide && entity instanceof Player) {
+            Player player = (Player) entity;
             // Eating another Totem Apple while already protected resets the timer.
             player.removeEffect(ModRegistries.TOTEM_PROTECTION.get());
             player.addEffect(new MobEffectInstance(

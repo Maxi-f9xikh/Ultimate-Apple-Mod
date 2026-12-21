@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import java.util.Arrays;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import com.mojang.blaze3d.platform.Lighting;
@@ -92,9 +93,8 @@ public class ShakeBookScreen extends Screen {
     @Override
     public void renderBackground(PoseStack pose) {
         super.renderBackground(pose);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        RenderSystem.setShaderTexture(0, TEXTURE);
+        RenderSystem.color4f(1, 1, 1, 1);
+        minecraft.getTextureManager().bind(TEXTURE);
         blit(pose, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
     }
 
@@ -119,7 +119,7 @@ public class ShakeBookScreen extends Screen {
         int cell = cellAt(mouseX, mouseY, LEFT_PAGE);
         if (cell >= 0) {
             highlight(pose, cell, LEFT_PAGE);
-            renderComponentTooltip(pose, List.of(name(ingredients.get(cell)),
+            renderComponentTooltip(pose, Arrays.asList(name(ingredients.get(cell)),
                 new TranslatableComponent(KEY + "mixed", mixed[cell], possible[cell]).withStyle(ChatFormatting.GRAY)),
                 mouseX, mouseY);
         }
@@ -150,14 +150,11 @@ public class ShakeBookScreen extends Screen {
             font.draw(pose, "✕", x + 4, y + 3, 0xB03A2E);
         }
         // Second ingredient, half as big and in front of the shake
-        PoseStack view = RenderSystem.getModelViewStack();
-        view.pushPose();
-        view.translate(x + 9, y + 9, 200);
-        view.scale(0.5f, 0.5f, 0.5f);
-        RenderSystem.applyModelViewMatrix();
+        RenderSystem.pushMatrix();
+        RenderSystem.translatef(x + 9, y + 9, 200);
+        RenderSystem.scalef(0.5f, 0.5f, 0.5f);
         itemRenderer.renderGuiItem(new ItemStack(other), 0, 0);
-        view.popPose();
-        RenderSystem.applyModelViewMatrix();
+        RenderSystem.popMatrix();
     }
 
     /** Only the dark shape of the item. The game resets the shader colour, so the vertices get the colour. */
@@ -167,9 +164,9 @@ public class ShakeBookScreen extends Screen {
         pose.scale(16, -16, 16);
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         Lighting.setupForFlatItems();
-        itemRenderer.renderStatic(stack, ItemTransforms.TransformType.GUI, LightTexture.FULL_BRIGHT,
+        itemRenderer.renderStatic(stack, ItemTransforms.TransformType.GUI, 15728880,
             OverlayTexture.NO_OVERLAY, pose,
-            type -> new TintedVertices(buffers.getBuffer(type), 0.30f, 0.17f, 0.10f, 0.5f), 0);
+            type -> new TintedVertices(buffers.getBuffer(type), 0.30f, 0.17f, 0.10f, 0.5f));
         buffers.endBatch();
         RenderSystem.enableDepthTest();
         Lighting.setupFor3DItems();
@@ -197,7 +194,7 @@ public class ShakeBookScreen extends Screen {
         String line = text.getString();
         int room = PAGE_WIDTH - font.width(end);
         if (font.width(line) > room) {
-            line = font.plainSubstrByWidth(line, room - font.width("...")).stripTrailing() + "...";
+            line = font.plainSubstrByWidth(line, room - font.width("...")).replaceAll("\\s+$", "") + "...";
         }
         line += end;
         font.draw(pose, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK);
@@ -244,7 +241,7 @@ public class ShakeBookScreen extends Screen {
             }
             return lines;
         }
-        return List.of(
+        return Arrays.asList(
             new TextComponent("").append(name(a)).append(" + ").append(name(b)),
             new TranslatableComponent(KEY + (ShakeBook.canMix(a, b) ? "not_yet" : "impossible"))
                 .withStyle(ShakeBook.canMix(a, b) ? ChatFormatting.GRAY : ChatFormatting.RED));

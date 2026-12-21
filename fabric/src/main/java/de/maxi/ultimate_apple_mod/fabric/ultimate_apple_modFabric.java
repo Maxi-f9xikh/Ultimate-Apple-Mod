@@ -264,11 +264,11 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 BlockEntityType.Builder.of(
                     de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity::new,
                     ModBlocks.MIXER).build(null));
-        MenuType<MixerMenu> mixerMenu = Registry.register(Registry.MENU,
+        MenuType<MixerMenu> mixerMenu = net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry.registerSimple(
             rl("mixer"),
-            new MenuType<>((id, inv) -> new MixerMenu(id, inv,
+            (id, inv) -> new MixerMenu(id, inv,
                 new net.minecraft.world.SimpleContainer(4),
-                new net.minecraft.world.inventory.SimpleContainerData(2))));
+                new net.minecraft.world.inventory.SimpleContainerData(2)));
 
         // ── 5. Fill ModRegistries ─────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = () -> diamondApple;

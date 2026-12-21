@@ -54,11 +54,11 @@ public class NuclearAppleItem extends Item {
 
         if (!level.isClientSide()) {
             NuclearAppleEntity projectile = new NuclearAppleEntity(player, level);
-            projectile.shootFromRotation(player, player.getXRot(), player.getYRot(),
+            projectile.shootFromRotation(player, player.xRot, player.yRot,
                     0.0f, 1.5f, 1.0f);
             level.addFreshEntity(projectile);
 
-            if (!player.getAbilities().instabuild) {
+            if (!player.abilities.instabuild) {
                 stack.shrink(1);
             }
         }

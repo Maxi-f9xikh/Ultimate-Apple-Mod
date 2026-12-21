@@ -4,7 +4,7 @@ import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -25,8 +25,8 @@ public class ModBlocks {
             new ResourceLocation(ultimate_apple_mod.MOD_ID, "mixer"),
             new MixerBlock() {
                 @Override
-                public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-                    return new de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity(pos, state);
+                public BlockEntity newBlockEntity(BlockGetter level) {
+                    return new de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity();
                 }
             });
         MIXER_ITEM = Registry.register(Registry.ITEM,

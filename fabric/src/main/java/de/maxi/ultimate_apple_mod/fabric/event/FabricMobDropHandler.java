@@ -23,7 +23,7 @@ public class FabricMobDropHandler {
                 // 30 % chance: turn that totem into a Totem Apple.
                 if (entity.getRandom().nextDouble() < LootRolls.mobDropChance(0.3)) {
                     entity.level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.0),
-                            drop -> drop.tickCount == 0 && drop.getItem().is(Items.TOTEM_OF_UNDYING))
+                            drop -> drop.tickCount == 0 && drop.getItem().getItem() == Items.TOTEM_OF_UNDYING)
                         .stream().findFirst()
                         .ifPresent(drop -> drop.setItem(new ItemStack(ModRegistries.TOTEM_APPLE.get())));
                 }

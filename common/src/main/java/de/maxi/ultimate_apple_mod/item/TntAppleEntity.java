@@ -41,6 +41,6 @@ public class TntAppleEntity extends ThrowableItemProjectile {
         if (level.isClientSide()) return;
         // Power 4.0 = vanilla TNT explosion strength, breaks blocks and damages entities
         level.explode(this, getX(), getY(), getZ(), 4.0f, ModOption.tntInteraction());
-        discard();
+        remove();
     }
 }

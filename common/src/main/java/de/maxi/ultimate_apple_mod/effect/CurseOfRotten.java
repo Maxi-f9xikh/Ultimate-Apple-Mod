@@ -66,7 +66,8 @@ public class CurseOfRotten extends MobEffect {
         // The size is refreshed by the per-tick handlers of each loader. Doing it here as well
         // left the player small when the curse was added and cleared within the same tick.
         // Witch particles on application
-        if (!entity.level.isClientSide() && entity.level instanceof ServerLevel serverLevel) {
+        if (!entity.level.isClientSide() && entity.level instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) entity.level;
             serverLevel.sendParticles(ParticleTypes.WITCH,
                 entity.getX(), entity.getY() + 1.0, entity.getZ(),
                 6, 0.3, 0.5, 0.3, 0.1);

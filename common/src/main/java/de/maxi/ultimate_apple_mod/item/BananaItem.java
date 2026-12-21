@@ -17,11 +17,13 @@ public class BananaItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack rest = super.finishUsingItem(stack, level, entity);
-        if (!(entity instanceof Player player) || player.getAbilities().instabuild) return rest;
+        if (!(entity instanceof Player)) return rest;
+        Player player = (Player) entity;
+        if (player.abilities.instabuild) return rest;
 
         ItemStack peel = new ItemStack(ModRegistries.BANANA_PEEL_ITEM.get());
         if (rest.isEmpty()) return peel;
-        if (!level.isClientSide() && !player.getInventory().add(peel)) player.drop(peel, false);
+        if (!level.isClientSide() && !player.inventory.add(peel)) player.drop(peel, false);
         return rest;
     }
 }

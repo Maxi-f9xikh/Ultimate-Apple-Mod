@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import java.util.Collections;
+import java.util.Arrays;
 import net.minecraft.network.chat.TranslatableComponent;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
@@ -32,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickableBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
@@ -39,7 +42,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class MixerBlockEntityBase extends BlockEntity implements WorldlyContainer, MenuProvider {
+public abstract class MixerBlockEntityBase extends BlockEntity implements WorldlyContainer, MenuProvider, TickableBlockEntity {
 
     public static final int SLOT_CUP    = 0;
     public static final int SLOT_ING1   = 1;
@@ -79,8 +82,22 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         @Override public int getCount()         { return 2; }
     };
 
-    protected MixerBlockEntityBase(BlockPos pos, BlockState state) {
-        super(ModRegistries.MIXER_BLOCK_ENTITY.get(), pos, state);
+    protected MixerBlockEntityBase() {
+        super(ModRegistries.MIXER_BLOCK_ENTITY.get());
+    }
+
+    /** The running Mixer has no block model, so it has to be drawn at any distance (256 blocks). */
+    @Override
+    public double getViewDistance() {
+        return 256.0 * 256.0;
+    }
+
+    @Override
+    public void tick() {
+        Level level = getLevel();
+        if (level == null) return;
+        if (level.isClientSide) clientTick(level, getBlockPos(), getBlockState(), this);
+        else serverTick(level, getBlockPos(), getBlockState(), this);
     }
 
     /** Ticks one shake takes (setting "mixerSeconds", default 5 s). */
@@ -190,7 +207,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
         ResourceLocation quantumId = new ResourceLocation("ultimate_apple_mod", "quantum_apple");
         List<MixerRecipes.ShakeContribution> pool = random == null
-            ? List.of(emptyContribution()) : MixerRecipes.getRandomizableContributions();
+            ? Arrays.asList(emptyContribution()) : MixerRecipes.getRandomizableContributions();
         if (quantumId.equals(Registry.ITEM.getKey(first.getItem())))
             c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
         if (quantumId.equals(Registry.ITEM.getKey(second.getItem())))
@@ -301,7 +318,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     private static MixerRecipes.ShakeContribution emptyContribution() {
         return new MixerRecipes.ShakeContribution(
-                List.of(), 0, false, false, false, 1.0,
+                Collections.emptyList(), 0, false, false, false, 1.0,
                 false, false, false, false, false, false);
     }
 
@@ -389,8 +406,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
      */
     public static int liquidTint(@Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
         if (tintIndex != 1 && tintIndex != 2) return -1;
-        MixerBlockEntityBase mixer = level != null && pos != null
-                && level.getBlockEntity(pos) instanceof MixerBlockEntityBase be ? be : null;
+        BlockEntity found = level != null && pos != null ? level.getBlockEntity(pos) : null;
+        MixerBlockEntityBase mixer = found instanceof MixerBlockEntityBase ? (MixerBlockEntityBase) found : null;
         int color = tintIndex == 1
                 ? (mixer != null ? mixer.liquidTop    : ShakeColors.DEFAULT_TOP)
                 : (mixer != null ? mixer.liquidBottom : ShakeColors.DEFAULT_BOTTOM);
@@ -433,34 +450,35 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     @Override public void clearContent() { items.clear(); stateDirty = true; setChanged(); }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
-        return switch (slot) {
-            case SLOT_CUP    -> stack.getItem() instanceof CupItem && items.get(SLOT_CUP).isEmpty()
-                             && items.get(SLOT_OUTPUT).isEmpty() && pendingShakeTag == null;
-            case SLOT_ING1   -> {
-                if (MixerRecipes.getContribution(stack).isEmpty()) yield false;
-                ItemStack ing2 = items.get(SLOT_ING2);
-                yield ing2.isEmpty() || (ing2.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing2));
-            }
-            case SLOT_ING2   -> {
-                if (MixerRecipes.getContribution(stack).isEmpty()) yield false;
-                ItemStack ing1 = items.get(SLOT_ING1);
-                yield ing1.isEmpty() || (ing1.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing1));
-            }
-            default -> false;
-        };
+        if (slot == SLOT_CUP) {
+            return stack.getItem() instanceof CupItem && items.get(SLOT_CUP).isEmpty()
+                && items.get(SLOT_OUTPUT).isEmpty() && pendingShakeTag == null;
+        }
+        if (slot == SLOT_ING1) {
+            if (!MixerRecipes.getContribution(stack).isPresent()) return false;
+            ItemStack ing2 = items.get(SLOT_ING2);
+            return ing2.isEmpty() || (ing2.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing2));
+        }
+        if (slot == SLOT_ING2) {
+            if (!MixerRecipes.getContribution(stack).isPresent()) return false;
+            ItemStack ing1 = items.get(SLOT_ING1);
+            return ing1.isEmpty() || (ing1.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing1));
+        }
+        return false;
     }
 
-    @Override public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override public CompoundTag save(CompoundTag tag) {
+        super.save(tag);
         ContainerHelper.saveAllItems(tag, items);
         tag.putInt("Progress", progress);
         if (pendingShakeTag != null) tag.put("PendingShake", pendingShakeTag.copy());
+        return tag;
     }
-    @Override public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override public void load(BlockState state, CompoundTag tag) {
+        super.load(state, tag);
         ContainerHelper.loadAllItems(tag, items);
         progress = tag.getInt("Progress");
-        pendingShakeTag = tag.contains("PendingShake", Tag.TAG_COMPOUND)
+        pendingShakeTag = tag.contains("PendingShake", 10)
                 ? tag.getCompound("PendingShake").copy() : null;
         if (tag.contains(ShakeColors.TOP)) {
             readLook(tag);
@@ -474,12 +492,12 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     // ── Client sync: what can be seen in the jar ───────────────────────────
 
     @Override public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
+        CompoundTag tag = new CompoundTag();
         tag.merge(look());
         tag.putInt("Progress", progress);
         return tag;
     }
-    @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(getBlockPos(), 0, getUpdateTag());
     }
 }

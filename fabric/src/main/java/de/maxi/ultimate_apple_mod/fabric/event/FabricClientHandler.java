@@ -63,7 +63,7 @@ public class FabricClientHandler {
             if (isFireDown && !prevFireBreathDown && client.screen == null) {
                 // Rising edge: key was just pressed this tick
                 boolean aimingAtEntity = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult;
-                var mainHand = player.getMainHandItem();
+                net.minecraft.world.item.ItemStack mainHand = player.getMainHandItem();
                 boolean holdingMelee = mainHand.getItem() instanceof net.minecraft.world.item.SwordItem
                     || mainHand.getItem() instanceof net.minecraft.world.item.AxeItem;
                 if (!(aimingAtEntity && holdingMelee)) {

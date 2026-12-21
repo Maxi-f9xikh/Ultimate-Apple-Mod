@@ -26,7 +26,8 @@ public class WitherAppleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide() && entity instanceof Player player) {
+        if (!level.isClientSide() && entity instanceof Player) {
+            Player player = (Player) entity;
             AABB area = player.getBoundingBox().inflate(10.0);
             List<LivingEntity> nearbyMobs = level.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e != player && e instanceof Enemy);

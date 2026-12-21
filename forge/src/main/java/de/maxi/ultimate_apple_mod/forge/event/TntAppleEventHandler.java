@@ -21,11 +21,13 @@ public class TntAppleEventHandler {
         // The explosion from TntAppleEntity is created via level.explode(this, ...)
         // so the damage source's direct entity is the TntAppleEntity
         Entity directEntity = event.getSource().getDirectEntity();
-        if (!(directEntity instanceof TntAppleEntity tntApple)) return;
+        if (!(directEntity instanceof TntAppleEntity)) return;
+        TntAppleEntity tntApple = (TntAppleEntity) directEntity;
 
         // The owner of the projectile is the player who threw it
         Entity owner = tntApple.getOwner();
-        if (!(owner instanceof ServerPlayer player)) return;
+        if (!(owner instanceof ServerPlayer)) return;
+        ServerPlayer player = (ServerPlayer) owner;
 
         TntAppleItem.grantAdvancement(player, "tnt_apple_ghast");
     }

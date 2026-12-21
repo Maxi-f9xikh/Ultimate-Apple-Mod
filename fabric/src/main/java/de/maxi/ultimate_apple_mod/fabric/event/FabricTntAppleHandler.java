@@ -13,9 +13,11 @@ public class FabricTntAppleHandler {
         FabricLivingEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (!(entity instanceof Ghast)) return;
             Entity directEntity = damageSource.getDirectEntity();
-            if (!(directEntity instanceof TntAppleEntity tntApple)) return;
+            if (!(directEntity instanceof TntAppleEntity)) return;
+            TntAppleEntity tntApple = (TntAppleEntity) directEntity;
             Entity owner = tntApple.getOwner();
-            if (!(owner instanceof ServerPlayer player)) return;
+            if (!(owner instanceof ServerPlayer)) return;
+            ServerPlayer player = (ServerPlayer) owner;
             TntAppleItem.grantAdvancement(player, "tnt_apple_ghast");
         });
     }

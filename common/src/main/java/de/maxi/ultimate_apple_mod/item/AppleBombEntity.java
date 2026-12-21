@@ -36,7 +36,8 @@ public class AppleBombEntity extends ThrowableItemProjectile {
         super.onHitEntity(result);
         // Grant advancement when the bomb hits any living entity (mob or player)
         if (!level.isClientSide() && result.getEntity() instanceof LivingEntity
-                && getOwner() instanceof ServerPlayer thrower) {
+                && getOwner() instanceof ServerPlayer) {
+            ServerPlayer thrower = (ServerPlayer) getOwner();
             TntAppleItem.grantAdvancement(thrower, "apple_bomb");
         }
         applyExplosion();
@@ -66,6 +67,6 @@ public class AppleBombEntity extends ThrowableItemProjectile {
         level.playSound(null, getX(), getY(), getZ(),
             SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.5f, 2.0f);
 
-        discard();
+        remove();
     }
 }

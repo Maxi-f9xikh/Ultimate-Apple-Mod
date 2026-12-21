@@ -48,14 +48,15 @@ public class DecayEventHandler {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.player.level instanceof ServerLevel serverLevel)) return;
+        if (!(event.player.level instanceof ServerLevel)) return;
+        ServerLevel serverLevel = (ServerLevel) event.player.level;
 
         // Check once per second to keep overhead negligible
         if (serverLevel.getGameTime() % 20 != 0) return;
 
         Player player = event.player;
         long now = serverLevel.getGameTime();
-        Inventory inv = player.getInventory();
+        Inventory inv = player.inventory;
 
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
