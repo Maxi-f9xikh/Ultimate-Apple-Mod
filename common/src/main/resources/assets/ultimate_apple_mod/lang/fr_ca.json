@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) : réglages",
   "config.ultimate_apple_mod.reset": "Tout réinitialiser",
   "config.ultimate_apple_mod.server": "Vous êtes sur un serveur : ses réglages s'appliquent ici.",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "Pomme nucléaire",
   "config.ultimate_apple_mod.nuclearApple.info": "Non : la pomme nucléaire ne peut pas être lancée.",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "La nucléaire casse la bedrock",

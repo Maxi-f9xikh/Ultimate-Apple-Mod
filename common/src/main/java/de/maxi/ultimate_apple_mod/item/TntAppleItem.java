@@ -59,7 +59,7 @@ public class TntAppleItem extends Item {
 
     public static void grantAdvancement(ServerPlayer player, String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", name);
-        AdvancementHolder adv = player.getServer().getAdvancements().get(id);
+        AdvancementHolder adv = player.level().getServer().getAdvancements().get(id);
         if (adv == null) return;
         AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
         for (String criterion : progress.getRemainingCriteria()) {

@@ -28,12 +28,16 @@ import org.lwjgl.glfw.GLFW;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class ModClient {
+
+    private static final KeyMapping.Category KEY_CATEGORY =
+        new KeyMapping.Category(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"));
 
     /**
      * Default: Left Mouse Button. Fires a dragon fireball if charges > 0.
@@ -44,18 +48,19 @@ public class ModClient {
         "key.ultimate_apple_mod.fire_dragon_breath",
         InputConstants.Type.MOUSE,
         GLFW.GLFW_MOUSE_BUTTON_LEFT,   // = 0  (left click)
-        "key.categories.ultimate_apple_mod"
+        KEY_CATEGORY
     );
 
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
     public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
         "key.ultimate_apple_mod.open_settings",
         GLFW.GLFW_KEY_UNKNOWN,
-        "key.categories.ultimate_apple_mod"
+        KEY_CATEGORY
     );
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(KEY_CATEGORY);
         event.register(FIRE_DRAGON_BREATH_KEY);
         event.register(OPEN_SETTINGS_KEY);
     }

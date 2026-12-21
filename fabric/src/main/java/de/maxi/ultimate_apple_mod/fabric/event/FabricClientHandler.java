@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -33,11 +35,11 @@ public class FabricClientHandler {
             Player player = client.player;
 
             // Dragon breath keybind — GLFW direct polling for mouse buttons.
-            long window = Minecraft.getInstance().getWindow().getWindow();
+            long window = Minecraft.getInstance().getWindow().handle();
             boolean isFireDown = false;
             boolean isBoundToMouse = false;
             for (int btn = 0; btn <= 7; btn++) {
-                if (FabricModClient.FIRE_DRAGON_BREATH_KEY.matchesMouse(btn)) {
+                if (FabricModClient.FIRE_DRAGON_BREATH_KEY.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(btn, 0)))) {
                     isFireDown = GLFW.glfwGetMouseButton(window, btn) == GLFW.GLFW_PRESS;
                     isBoundToMouse = true;
                     break;

@@ -141,7 +141,7 @@ public class ShakeItem extends Item {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
         // Apply the shake's custom effects on the server
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             applyShakeEffects(savedTag, player, level);
         }
 

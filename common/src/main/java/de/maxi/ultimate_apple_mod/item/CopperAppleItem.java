@@ -2,7 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -127,7 +127,7 @@ public class CopperAppleItem extends Item {
             components.accept(Component.translatable(
                 "tooltip.ultimate_apple_mod.copper_apple.time_to_oxidize")
                 .withStyle(ChatFormatting.GRAY));
-            if (Screen.hasShiftDown()) {
+            if (Minecraft.getInstance().hasShiftDown()) {
                 components.accept(Component.translatable(
                     "tooltip.ultimate_apple_mod.copper_apple.oxidizes_slowly")
                     .withStyle(ChatFormatting.GRAY));

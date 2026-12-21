@@ -49,7 +49,7 @@ public class BananaPeelBlock extends Block {
 
     public BananaPeelBlock(ResourceLocation id) {
         super(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id)).mapColor(MapColor.COLOR_YELLOW)
-            .noCollission().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
+            .noCollision().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
         registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
@@ -82,7 +82,8 @@ public class BananaPeelBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects,
+                             boolean insideNow) {
         if (level.isClientSide() || !ModOption.BANANA_PEEL.isOn()) return;
         if (!(entity instanceof LivingEntity victim) || victim.isSpectator() || victim.isPassenger()) return;
         if (victim.isSteppingCarefully() || victim instanceof Player player && player.getAbilities().flying) return;

@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) - 設定",
   "config.ultimate_apple_mod.reset": "全部重設",
   "config.ultimate_apple_mod.server": "你在伺服器上：這裡使用伺服器的設定。",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "核彈蘋果",
   "config.ultimate_apple_mod.nuclearApple.info": "關：無法投擲核彈蘋果。",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "核彈蘋果破壞基岩",

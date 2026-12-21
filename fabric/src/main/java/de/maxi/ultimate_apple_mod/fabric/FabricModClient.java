@@ -17,11 +17,15 @@ import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.lwjgl.glfw.GLFW;
 
 public class FabricModClient implements ClientModInitializer {
+
+    private static final KeyMapping.Category KEY_CATEGORY =
+        KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "main"));
 
     public static KeyMapping FIRE_DRAGON_BREATH_KEY;
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
@@ -35,11 +39,11 @@ public class FabricModClient implements ClientModInitializer {
             "key.ultimate_apple_mod.fire_dragon_breath",
             InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_LEFT,
-            "key.categories.ultimate_apple_mod"));
+            KEY_CATEGORY));
         OPEN_SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
             "key.ultimate_apple_mod.open_settings",
             GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories.ultimate_apple_mod"));
+            KEY_CATEGORY));
 
         // ── Entity renderers ──────────────────────────────────────────────────
         EntityRendererRegistry.register(ModRegistries.APPLE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);

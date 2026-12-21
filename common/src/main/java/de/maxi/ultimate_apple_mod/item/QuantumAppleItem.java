@@ -101,7 +101,7 @@ public class QuantumAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             ensurePools();
             // 60 % positive, 40 % negative
             List<MixerRecipes.ShakeContribution> pool =

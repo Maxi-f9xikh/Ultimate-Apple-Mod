@@ -136,7 +136,7 @@
   "config.ultimate_apple_mod.title": "Ultimate Apples (UAM) – indstillinger",
   "config.ultimate_apple_mod.reset": "Nulstil alt",
   "config.ultimate_apple_mod.server": "Du er på en server: Dens indstillinger gælder her.",
-  "key.categories.ultimate_apple_mod": "Ultimate Apples (UAM)",
+  "key.category.ultimate_apple_mod.main": "Ultimate Apples (UAM)",
   "config.ultimate_apple_mod.nuclearApple": "Atomæble",
   "config.ultimate_apple_mod.nuclearApple.info": "Fra: Atomæblet kan ikke kastes.",
   "config.ultimate_apple_mod.nuclearAppleBreaksBedrock": "Atomæble ødelægger grundfjeld",

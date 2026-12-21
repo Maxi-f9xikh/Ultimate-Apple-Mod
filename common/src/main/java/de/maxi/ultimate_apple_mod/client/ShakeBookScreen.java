@@ -11,6 +11,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -130,8 +132,8 @@ public class ShakeBookScreen extends Screen {
         int x = cellX(i, LEFT_PAGE), y = cellY(i);
         if (i == selected) graphics.fill(x, y, x + CELL, y + CELL, 0x60A0703C);
         graphics.renderItem(new ItemStack(ingredients.get(i)), x + 1, y + 1);
-        if (mixed[i] == possible[i]) graphics.renderOutline(x, y, CELL, CELL, 0xFFE3A91B); // all done
-        if (i == selected) graphics.renderOutline(x, y, CELL, CELL, 0xFF6B4524);
+        if (mixed[i] == possible[i]) graphics.submitOutline(x, y, CELL, CELL, 0xFFE3A91B); // all done
+        if (i == selected) graphics.submitOutline(x, y, CELL, CELL, 0xFF6B4524);
     }
 
     private void drawShake(GuiGraphics graphics, int i, Item chosen) {
@@ -239,23 +241,23 @@ public class ShakeBookScreen extends Screen {
 
     /** A click on either page opens the shakes of that ingredient. */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int cell = Math.max(cellAt(mouseX, mouseY, LEFT_PAGE), cellAt(mouseX, mouseY, RIGHT_PAGE));
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int cell = Math.max(cellAt(event.x(), event.y(), LEFT_PAGE), cellAt(event.x(), event.y(), RIGHT_PAGE));
         if (cell >= 0 && cell != selected) {
             selected = cell;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** Closes with the inventory key, like a chest. */
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (minecraft.options.keyInventory.matches(key, scanCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (minecraft.options.keyInventory.matches(event)) {
             onClose();
             return true;
         }
-        return super.keyPressed(key, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 }

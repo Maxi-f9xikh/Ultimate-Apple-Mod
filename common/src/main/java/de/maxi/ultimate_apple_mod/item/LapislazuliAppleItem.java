@@ -47,7 +47,7 @@ public class LapislazuliAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
         // Grant experience levels — the true power of Lapis Lazuli
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             player.giveExperienceLevels(XP_LEVELS);
         }
         return result;

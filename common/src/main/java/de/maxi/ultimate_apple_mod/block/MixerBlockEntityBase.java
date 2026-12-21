@@ -373,7 +373,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         shownFirst   = shown(tag.getStringOr("First", ""));
         shownSecond  = shown(tag.getStringOr("Second", ""));
         mixTime      = tag.getIntOr("MixTime", 0);
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             if (wasMixing && mixTime == 0 && tag.getBooleanOr("Finished", false)) MixerSounds.finished(this);
             // Draw the jar again in the new colours
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);

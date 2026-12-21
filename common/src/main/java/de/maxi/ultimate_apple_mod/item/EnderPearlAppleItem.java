@@ -45,7 +45,7 @@ public class EnderPearlAppleItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+        if (!level.isClientSide() && entity instanceof ServerPlayer player) {
             Vec3 start = player.getEyePosition();
             Vec3 look = player.getLookAngle();
             Vec3 end = start.add(look.scale(256));

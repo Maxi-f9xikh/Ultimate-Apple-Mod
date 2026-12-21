@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.mixin;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -17,14 +18,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code getDefaultDimensions(Pose)}, and eye-height is now baked into the
  * returned {@link EntityDimensions} record via {@code withEyeHeight()}.
  *
- * <p><b>Why Player.class (not LivingEntity):</b>
- * {@code Player} overrides {@code getDefaultDimensions(Pose)} with a hardcoded POSES
- * map that never calls {@code super.getDefaultDimensions()}.  A mixin on
- * {@code LivingEntity} therefore never fires for player entities.  Targeting
- * {@code Player} directly ensures the injection fires for every pose look-up,
+ * <p><b>Why Avatar.class (not LivingEntity):</b>
+ * {@code Avatar}, since 1.21.9 the parent of {@code Player}, overrides
+ * {@code getDefaultDimensions(Pose)} with a hardcoded POSES map that never calls
+ * {@code super.getDefaultDimensions()}.  A mixin on {@code LivingEntity} therefore
+ * never fires for player entities.  Targeting {@code Avatar} directly ensures the injection fires for every pose look-up,
  * including the {@code canEnterPose()} checks inside {@code updatePlayerPose()}.
  */
-@Mixin(Player.class)
+@Mixin(Avatar.class)
 public class LivingEntitySizeMixin {
 
     private static final float ROTTEN_SCALE = 0.35f;
@@ -37,7 +38,7 @@ public class LivingEntitySizeMixin {
     private void uam_shrinkWhenCursed(Pose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         try {
             if (ModRegistries.CURSE_OF_ROTTEN == null) return;
-            if (((Player) (Object) this).hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
+            if ((Object) this instanceof Player player && player.hasEffect(ModRegistries.CURSE_OF_ROTTEN.get())) {
                 cir.setReturnValue(
                     EntityDimensions.scalable(0.25f, 0.6f)
                         .withEyeHeight(1.62f * ROTTEN_SCALE));
