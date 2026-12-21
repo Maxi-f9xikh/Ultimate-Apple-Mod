@@ -46,8 +46,8 @@ public class EchoAppleItem extends Item {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(player.getUUID());
             if (saved != null
                     && !saved.dimension.equals(level.dimension().identifier().toString())) {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"));
                 return InteractionResult.FAIL;
             }
         }
@@ -66,8 +66,8 @@ public class EchoAppleItem extends Item {
         if (EchoPositionCache.hasPosition(playerId)) {
             EchoPositionCache.SavedPosition saved = EchoPositionCache.getPosition(playerId);
             if (!saved.dimension.equals(currentDim)) {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.echo_wrong_dim"));
                 return stack;
             }
         }
@@ -79,8 +79,8 @@ public class EchoAppleItem extends Item {
             EchoPositionCache.savePosition(playerId,
                 player.getX(), player.getY(), player.getZ(), currentDim);
 
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.echo_set"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.echo_set"));
             serverLevel.sendParticles(ParticleTypes.SCULK_SOUL,
                 player.getX(), player.getY() + 1.0, player.getZ(),
                 8, 0.3, 0.3, 0.3, 0.05);
@@ -103,8 +103,8 @@ public class EchoAppleItem extends Item {
                 x, y + 1.0, z, 20, 0.5, 1.0, 0.5, 0.1);
 
             EchoPositionCache.clearPosition(playerId);
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.echo_return"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.echo_return"));
         }
 
         return result;

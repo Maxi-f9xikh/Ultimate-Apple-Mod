@@ -156,7 +156,7 @@ public class PlayerEffectEventHandler {
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
-        if (!mob.getTags().contains(FrozenMobCache.PERSIST_TAG)) return;
+        if (!mob.entityTags().contains(FrozenMobCache.PERSIST_TAG)) return;
         // Still actively frozen by an online player? releaseAll will handle it.
         if (FrozenMobCache.isFrozen(mob.getUUID())) return;
         mob.setNoAi(false);
@@ -197,8 +197,8 @@ public class PlayerEffectEventHandler {
         // Entity event 35 → client plays totem-of-undying animation + sound
         player.level().broadcastEntityEvent(player, (byte) 35);
 
-        player.displayClientMessage(
-            Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
+        player.sendOverlayMessage(
+            Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"));
     }
 
     /**
@@ -248,8 +248,8 @@ public class PlayerEffectEventHandler {
         recipient.heal(2.0f);
 
         // Action bar feedback
-        recipient.displayClientMessage(
-            Component.translatable("message.ultimate_apple_mod.lifesteal_heal"), true);
+        recipient.sendOverlayMessage(
+            Component.translatable("message.ultimate_apple_mod.lifesteal_heal"));
 
         // Deep soul-drain sound
         serverLevel.playSound(null,

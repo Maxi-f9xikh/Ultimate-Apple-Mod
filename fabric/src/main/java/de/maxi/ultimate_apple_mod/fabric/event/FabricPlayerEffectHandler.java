@@ -44,8 +44,8 @@ public class FabricPlayerEffectHandler {
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40, 0));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 15, 3));
             player.level().broadcastEntityEvent(player, (byte) 35);
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"));
             return false; // cancel death
         });
 
@@ -74,8 +74,8 @@ public class FabricPlayerEffectHandler {
             if (recipient == null) return;
 
             recipient.heal(2.0f);
-            recipient.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.lifesteal_heal"), true);
+            recipient.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.lifesteal_heal"));
             serverLevel.playSound(null,
                 recipient.getX(), recipient.getY(), recipient.getZ(),
                 SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.4f);
@@ -146,7 +146,7 @@ public class FabricPlayerEffectHandler {
         // such mobs when their chunk loads again.
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (!(entity instanceof Mob mob)) return;
-            if (!mob.getTags().contains(FrozenMobCache.PERSIST_TAG)) return;
+            if (!mob.entityTags().contains(FrozenMobCache.PERSIST_TAG)) return;
             // Still actively frozen by an online player? releaseAll will handle it.
             if (FrozenMobCache.isFrozen(mob.getUUID())) return;
             mob.setNoAi(false);

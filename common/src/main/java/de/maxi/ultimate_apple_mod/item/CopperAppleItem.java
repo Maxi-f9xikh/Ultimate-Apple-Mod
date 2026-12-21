@@ -108,8 +108,8 @@ public class CopperAppleItem extends Item {
                 if (!player.getInventory().add(nextStack)) {
                     player.drop(nextStack, false);
                 }
-                player.displayClientMessage(
-                    Component.translatable(OXIDATION_MESSAGES[stage]), true);
+                player.sendOverlayMessage(
+                    Component.translatable(OXIDATION_MESSAGES[stage]));
             }
         }
     }

@@ -49,9 +49,8 @@ public record FireDragonBreathPayload() implements CustomPacketPayload {
 
             int remaining = charges - 1;
             DragonChargesCache.setCharges(player.getUUID(), remaining);
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", remaining),
-                true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", remaining));
         });
     }
 }

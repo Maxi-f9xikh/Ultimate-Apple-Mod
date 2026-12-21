@@ -13,7 +13,6 @@ import de.maxi.ultimate_apple_mod.fabric.network.FabricNetworkHandler;
 import de.maxi.ultimate_apple_mod.item.*;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -29,7 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
-import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
+import net.fabricmc.fabric.api.registry.FuelValueEvents;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -372,13 +371,13 @@ public final class ultimate_apple_modFabric implements ModInitializer {
 
         // ── 7. Fuel values ────────────────────────────────────────────────────
         // Coal Apple: registers as furnace fuel (Fabric doesn't call IForgeItem.getBurnTime).
-        FuelRegistryEvents.BUILD.register((fuels, context) -> fuels.add(coalApple, CoalAppleItem.BURN_TIME));
+        FuelValueEvents.BUILD.register((fuels, context) -> fuels.add(coalApple, CoalAppleItem.BURN_TIME));
         // Coal-infused shakes (isCoalFuel NBT tag) are handled by FurnaceFuelMixin
         // so that only coal-mixed shakes are accepted as fuel, not all shakes.
 
         // ── 8. Creative tab ───────────────────────────────────────────────────
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, rl("ultimate_tab"),
-            FabricItemGroup.builder()
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
                 .icon(() -> new ItemStack(diamondApple))
                 .displayItems((params, output) -> {

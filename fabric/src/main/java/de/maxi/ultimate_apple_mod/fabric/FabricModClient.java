@@ -5,11 +5,12 @@ import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
+import de.maxi.ultimate_apple_mod.client.MixerTint;
 import de.maxi.ultimate_apple_mod.client.ShakeTint;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -35,12 +36,12 @@ public class FabricModClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         // ── Keybinding ────────────────────────────────────────────────────────
-        FIRE_DRAGON_BREATH_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        FIRE_DRAGON_BREATH_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.fire_dragon_breath",
             InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_LEFT,
             KEY_CATEGORY));
-        OPEN_SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        OPEN_SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.open_settings",
             GLFW.GLFW_KEY_UNKNOWN,
             KEY_CATEGORY));
@@ -58,16 +59,9 @@ public class FabricModClient implements ClientModInitializer {
             (MenuType<MixerMenu>) ModRegistries.MIXER_MENU_TYPE.get(),
             MixerScreen::new);
 
-        // ── Block render layers (transparency) ────────────────────────────────
-        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(
-            de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER,
-            net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
-
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
         ItemTintSources.ID_MAPPER.put(ShakeTint.ID, ShakeTint.CODEC);
-        ColorProviderRegistry.BLOCK.register(
-            (state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
-            de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
+        BlockColorRegistry.register(MixerTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();

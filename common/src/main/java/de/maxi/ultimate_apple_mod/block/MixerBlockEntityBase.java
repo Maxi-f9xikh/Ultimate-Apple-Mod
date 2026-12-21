@@ -29,7 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -389,7 +389,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
      * Block tint for the liquid in the jar. Tint index 1 is the upper layer, 2 the
      * lower one; everything else stays untinted.
      */
-    public static int liquidTint(@Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
+    public static int liquidTint(@Nullable BlockGetter level, @Nullable BlockPos pos, int tintIndex) {
         if (tintIndex != 1 && tintIndex != 2) return -1;
         MixerBlockEntityBase mixer = level != null && pos != null
                 && level.getBlockEntity(pos) instanceof MixerBlockEntityBase be ? be : null;

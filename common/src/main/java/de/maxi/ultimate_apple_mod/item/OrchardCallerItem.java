@@ -53,8 +53,8 @@ public class OrchardCallerItem extends Item {
         }
 
         if (!hasSolidGround) {
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.nothing_can_grow"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.nothing_can_grow"));
             return stack;
         }
 

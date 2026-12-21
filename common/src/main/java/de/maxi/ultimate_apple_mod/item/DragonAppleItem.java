@@ -34,8 +34,8 @@ public class DragonAppleItem extends Item {
         if (!level.isClientSide() && entity instanceof Player player) {
             DragonChargesCache.addCharges(player.getUUID(), 1);
             int charges = DragonChargesCache.getCharges(player.getUUID());
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", charges), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.dragon_breath_remaining", charges));
         }
         return result;
     }

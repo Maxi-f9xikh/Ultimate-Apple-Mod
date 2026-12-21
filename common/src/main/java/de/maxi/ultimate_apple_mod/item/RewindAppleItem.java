@@ -31,11 +31,11 @@ public class RewindAppleItem extends Item {
                 // that happened before the rewind (e.g. falling into the void).
                 player.fallDistance = 0;
                 player.setDeltaMovement(player.getDeltaMovement().x, 0, player.getDeltaMovement().z);
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.rewind"));
             } else {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"));
             }
         }
         return super.finishUsingItem(stack, level, entity);

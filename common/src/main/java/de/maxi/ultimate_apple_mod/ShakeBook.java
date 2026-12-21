@@ -114,8 +114,8 @@ public final class ShakeBook {
             if (stack.getItem() instanceof ShakeBookItem) update(stack, player.getUUID());
         }
         int count = known(player.getUUID()).cardinality();
-        player.displayClientMessage(Component.translatable("message.ultimate_apple_mod.new_shake", count, total())
-            .withStyle(ChatFormatting.GOLD), true);
+        player.sendOverlayMessage(Component.translatable("message.ultimate_apple_mod.new_shake", count, total())
+            .withStyle(ChatFormatting.GOLD));
         if (count >= 25)  TntAppleItem.grantAdvancement(player, "shakes_25");
         if (count >= 100) TntAppleItem.grantAdvancement(player, "shakes_100");
     }

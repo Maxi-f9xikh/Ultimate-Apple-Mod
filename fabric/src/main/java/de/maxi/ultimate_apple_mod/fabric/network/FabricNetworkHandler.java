@@ -15,7 +15,7 @@ public class FabricNetworkHandler {
      */
     public static void registerServer() {
         // Register the payload type for the C2S play channel
-        PayloadTypeRegistry.playC2S().register(
+        PayloadTypeRegistry.serverboundPlay().register(
             FabricFireDragonBreathPayload.TYPE,
             FabricFireDragonBreathPayload.CODEC
         );
@@ -39,9 +39,9 @@ public class FabricNetworkHandler {
 
                     int remaining = charges - 1;
                     DragonChargesCache.setCharges(player.getUUID(), remaining);
-                    player.displayClientMessage(
+                    player.sendOverlayMessage(
                         Component.translatable(
-                            "message.ultimate_apple_mod.dragon_breath_remaining", remaining), true);
+                            "message.ultimate_apple_mod.dragon_breath_remaining", remaining));
                 });
             });
     }

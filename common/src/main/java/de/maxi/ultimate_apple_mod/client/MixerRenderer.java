@@ -13,7 +13,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -21,7 +23,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -29,7 +31,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,11 +63,9 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     private static final Identifier LIQUID_UPPER = texture("mixer_liquid_upper");
     private static final Identifier FOAM         = texture("mixer_foam");
 
-    private final BlockRenderDispatcher blocks;
     private final ItemModelResolver items;
 
     public MixerRenderer(BlockEntityRendererProvider.Context context) {
-        this.blocks = context.blockRenderDispatcher();
         this.items  = context.itemModelResolver();
     }
 
@@ -84,6 +83,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     public static final class State extends BlockEntityRenderState {
         /** Null: there is nothing to draw. */
         @Nullable private Level level;
+        private BlockState shown = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         private boolean mixing, details, drawsBlock;
         private MixerMotion motion;
         /** Ticks since the Mixer stopped, with the part of the current tick. */
@@ -101,7 +101,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     public void extractRenderState(MixerBlockEntityBase mixer, State state, float partialTick, Vec3 camera,
                                    @Nullable ModelFeatureRenderer.CrumblingOverlay cracks) {
         BlockEntityRenderer.super.extractRenderState(mixer, state, partialTick, camera, cracks);
-        BlockState block = state.blockState;
+        BlockState block = mixer.getBlockState();
+        state.shown = block;
         state.level = block.getBlock() instanceof MixerBlock ? mixer.getLevel() : null;
         state.first.clear();
         state.second.clear();
@@ -138,7 +139,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
             draw(state, pose, nodes, new Liquid(state, motion, smooth((motion.part() - 0.5f) / 0.4f), false)::draw);
         }
         float foam = 1 - state.stoppedFor / FOAM_TIME;
-        if (!state.mixing && state.details && foam > 0 && state.blockState.getValue(MixerBlock.HAS_SHAKE)) {
+        if (!state.mixing && state.details && foam > 0 && state.shown.getValue(MixerBlock.HAS_SHAKE)) {
             pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
             // A little bigger than the liquid of the block model, so it lies on top of it
             pose.translate(8, 15, 8);
@@ -161,12 +162,18 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     }
 
     private void drawBlock(State state, PoseStack.Pose at, VertexConsumer consumer) {
-        BlockState shown = state.blockState.setValue(MixerBlock.MIXING, false);
+        BlockState shown = state.shown.setValue(MixerBlock.MIXING, false);
         PoseStack pose = new PoseStack();
         pose.last().set(at);
-        blocks.getModelRenderer().tesselateBlock(state.level,
-            blocks.getBlockModel(shown).collectParts(RandomSource.create(shown.getSeed(state.blockPos))), shown,
-            state.blockPos, pose, consumer, false, OverlayTexture.NO_OVERLAY);
+        Minecraft mc = Minecraft.getInstance();
+        BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(shown);
+        new ModelBlockRenderer(mc.options.ambientOcclusion().get(), false, mc.getBlockColors()).tesselateBlock(
+            (x, y, z, quad, instance) -> {
+                pose.pushPose();
+                pose.translate(x, y, z);
+                consumer.putBakedQuad(pose.last(), quad, instance);
+                pose.popPose();
+            }, 0, 0, 0, (BlockAndTintGetter) state.level, state.blockPos, shown, model, shown.getSeed(state.blockPos));
     }
 
     /** Rattles on the spot, stronger the faster the Mixer turns. */
@@ -213,7 +220,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
 
         private PoseStack.Pose pose;
         private VertexConsumer consumer;
-        private final Level level;
+        private final BlockAndTintGetter level;
         private final int light, upperColor, lowerColor, foamColor;
         private final float turns, settled, foam, foamSin, foamCos;
         private final boolean onlyFoam;
@@ -222,7 +229,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
         private final TextureAtlasSprite liquid = sprite(LIQUID), upper = sprite(LIQUID_UPPER), bubbles = sprite(FOAM);
 
         Liquid(State state, MixerMotion motion, float foam, boolean onlyFoam) {
-            this.level = state.level;
+            this.level = (BlockAndTintGetter) state.level;
             this.light = state.lightCoords;
             this.upperColor = state.upperColor;
             this.lowerColor = state.lowerColor;
@@ -385,7 +392,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
 
         private void layer(Direction side, TextureAtlasSprite sprite, int color, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
                            int u0, int v0, int u1, int v1) {
-            float shade = level.getShade(side, true);
+            float shade = level.cardinalLighting().byFace(side);
             int shaded = 0xFF000000 | (int) ((color >> 16 & 255) * shade) << 16
                 | (int) ((color >> 8 & 255) * shade) << 8 | (int) ((color & 255) * shade);
             vertex(side, sprite, shaded, a, u0 / 32f, v0 / 32f);

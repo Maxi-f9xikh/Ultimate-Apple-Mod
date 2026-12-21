@@ -3,7 +3,7 @@ package de.maxi.ultimate_apple_mod.config;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -63,12 +63,12 @@ public class ModConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, topOfButtons() - 28, 0xFFFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(font, title, width / 2, topOfButtons() - 28, 0xFFFFFFFF);
         // On someone else's server these settings have no effect
         if (minecraft != null && minecraft.level != null && !minecraft.hasSingleplayerServer()) {
-            graphics.drawCenteredString(font, Component.translatable("config.ultimate_apple_mod.server")
+            graphics.centeredText(font, Component.translatable("config.ultimate_apple_mod.server")
                 .withStyle(ChatFormatting.YELLOW), width / 2, topOfButtons() - 15, 0xFFFFFFFF);
         }
     }

@@ -4,7 +4,7 @@ import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -67,22 +67,15 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     private static final int SLOT_STRIDE = 18;
 
     public MixerScreen(MixerMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
-        this.imageWidth      = 176;
-        this.imageHeight     = 166;
+        super(menu, playerInventory, title, 176, 166);
         this.inventoryLabelY = 72;  // "Inventory" label just above player slots
     }
 
     // ── Render ─────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos;
         int y = topPos;
 
@@ -150,16 +143,16 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         // Title — centred
         int titleX = (imageWidth - font.width(title)) / 2;
-        g.drawString(font, title, titleX, 6, TEXT_COLOR, false);
+        g.text(font, title, titleX, 6, TEXT_COLOR, false);
 
         // "Inventory" label
-        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, TEXT_COLOR, false);
+        g.text(font, playerInventoryTitle, 8, inventoryLabelY, TEXT_COLOR, false);
 
         // Cup label (left of cup slot, well below title)
-        g.drawString(font,
+        g.text(font,
             Component.translatable("gui.ultimate_apple_mod.mixer.cup"),
             5, CUP_Y + 18, 0xFF606060, false);
     }
@@ -167,7 +160,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     // ── Liquid in the progress bar ─────────────────────────────────────────
 
     /** Fills the bar from the left with both colours of the shake, sloshing while the Mixer runs. */
-    private void drawLiquid(GuiGraphics g, int x, int y, float time, int maxTime) {
+    private void drawLiquid(GuiGraphicsExtractor g, int x, int y, float time, int maxTime) {
         CompoundTag colors = new CompoundTag();
         ShakeColors.store(colors, menu.getSlot(MixerBlockEntityBase.SLOT_ING1).getItem(),
             menu.getSlot(MixerBlockEntityBase.SLOT_ING2).getItem());
@@ -209,7 +202,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     // ── Slot drawing helpers ───────────────────────────────────────────────
 
     /** Standard vanilla-style recessed slot (16 × 16 inner area). */
-    private void drawSlot(GuiGraphics g, int x, int y) {
+    private void drawSlot(GuiGraphicsExtractor g, int x, int y) {
         g.fill(x - 1, y - 1, x + 17, y,      SLOT_DARK);   // top edge
         g.fill(x - 1, y - 1, x,      y + 17, SLOT_DARK);   // left edge
         g.fill(x - 1, y + 16, x + 17, y + 17, SLOT_LIGHT); // bottom edge
@@ -221,7 +214,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
      * Larger output slot with an extra frame ring — visually matches the
      * crafting table's oversized output slot.
      */
-    private void drawOutputSlot(GuiGraphics g, int x, int y) {
+    private void drawOutputSlot(GuiGraphicsExtractor g, int x, int y) {
         // Outer decorative ring (3 px around the slot)
         g.fill(x - 4, y - 4, x + 20, y + 20, SEP_LINE);
         g.fill(x - 3, y - 3, x + 19, y + 19, BG);

@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PlayerAppleData extends SavedData {
 
-    private static final SavedDataType<PlayerAppleData> TYPE = new SavedDataType<>("ultimate_apple_mod_players",
+    private static final SavedDataType<PlayerAppleData> TYPE = new SavedDataType<>(net.minecraft.resources.Identifier.fromNamespaceAndPath("ultimate_apple_mod", "players"),
         PlayerAppleData::new, CompoundTag.CODEC.xmap(PlayerAppleData::load, PlayerAppleData::save),
         DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 

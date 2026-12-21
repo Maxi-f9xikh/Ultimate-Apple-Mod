@@ -9,7 +9,7 @@ import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -92,14 +92,14 @@ public class ShakeBookScreen extends Screen {
     // ── Drawing ────────────────────────────────────────────────────────────
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         readBook();
         Item chosen = ingredients.get(selected);
 
@@ -128,61 +128,61 @@ public class ShakeBookScreen extends Screen {
         }
     }
 
-    private void drawIngredient(GuiGraphics graphics, int i) {
+    private void drawIngredient(GuiGraphicsExtractor graphics, int i) {
         int x = cellX(i, LEFT_PAGE), y = cellY(i);
         if (i == selected) graphics.fill(x, y, x + CELL, y + CELL, 0x60A0703C);
-        graphics.renderItem(new ItemStack(ingredients.get(i)), x + 1, y + 1);
-        if (mixed[i] == possible[i]) graphics.renderOutline(x, y, CELL, CELL, 0xFFE3A91B); // all done
-        if (i == selected) graphics.renderOutline(x, y, CELL, CELL, 0xFF6B4524);
+        graphics.item(new ItemStack(ingredients.get(i)), x + 1, y + 1);
+        if (mixed[i] == possible[i]) graphics.outline(x, y, CELL, CELL, 0xFFE3A91B); // all done
+        if (i == selected) graphics.outline(x, y, CELL, CELL, 0xFF6B4524);
     }
 
-    private void drawShake(GuiGraphics graphics, int i, Item chosen) {
+    private void drawShake(GuiGraphicsExtractor graphics, int i, Item chosen) {
         if (i == selected) return;
         int x = cellX(i, RIGHT_PAGE), y = cellY(i);
         Item other = ingredients.get(i);
         if (ShakeBook.contains(known, chosen, other)) {
-            graphics.renderItem(shake(chosen, other), x + 1, y + 1);
+            graphics.item(shake(chosen, other), x + 1, y + 1);
         } else if (ShakeBook.canMix(chosen, other)) {
             drawUnknownShake(graphics, x + 1, y + 1);
         } else {
-            graphics.drawString(font, "✕", x + 4, y + 3, 0xFFB03A2E, false);
+            graphics.text(font, "✕", x + 4, y + 3, 0xFFB03A2E, false);
         }
         // Second ingredient, half as big and in front of the shake
         graphics.pose().pushMatrix();
         graphics.pose().translate(x + 9, y + 9);
         graphics.pose().scale(0.5f, 0.5f);
-        graphics.renderItem(new ItemStack(other), 0, 0);
+        graphics.item(new ItemStack(other), 0, 0);
         graphics.pose().popMatrix();
     }
 
     /** Items cannot be drawn in another colour, so this draws the layers of the shake one by one. */
-    private static void drawUnknownShake(GuiGraphics graphics, int x, int y) {
+    private static void drawUnknownShake(GuiGraphicsExtractor graphics, int x, int y) {
         for (int layer = 0; layer < SHAKE_LAYERS.size(); layer++) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, SHAKE_LAYERS.get(layer), x, y, 0, 0, 16, 16, 16, 16,
                 ARGB.multiply(ShakeColors.itemTint(ItemStack.EMPTY, layer), UNKNOWN));
         }
     }
 
-    private void highlight(GuiGraphics graphics, int cell, int page) {
+    private void highlight(GuiGraphicsExtractor graphics, int cell, int page) {
         int x = cellX(cell, page), y = cellY(cell);
         graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x60FFFFFF);
     }
 
     /** One line at the top of a page; the text is shortened if the page is too narrow. */
-    private void heading(GuiGraphics graphics, Component text, String end, int page) {
+    private void heading(GuiGraphicsExtractor graphics, Component text, String end, int page) {
         String line = text.getString();
         int room = PAGE_WIDTH - font.width(end);
         if (font.width(line) > room) {
             line = font.plainSubstrByWidth(line, room - font.width("...")).stripTrailing() + "...";
         }
         line += end;
-        graphics.drawString(font, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK, false);
+        graphics.text(font, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK, false);
     }
 
     /** Number of shakes with a bar below the grid. */
-    private void count(GuiGraphics graphics, Component text, int value, int maximum, int page) {
+    private void count(GuiGraphicsExtractor graphics, Component text, int value, int maximum, int page) {
         int x = left + page, y = top + GRID_TOP + 6 * CELL + 7;
-        graphics.drawString(font, text, x + (PAGE_WIDTH - font.width(text)) / 2, y, FADED_INK, false);
+        graphics.text(font, text, x + (PAGE_WIDTH - font.width(text)) / 2, y, FADED_INK, false);
         graphics.fill(x, y + 11, x + PAGE_WIDTH, y + 14, 0x508A6A48);
         if (value > 0) graphics.fill(x, y + 11, x + Math.max(1, PAGE_WIDTH * value / maximum), y + 14, 0xFF7DA02C);
     }

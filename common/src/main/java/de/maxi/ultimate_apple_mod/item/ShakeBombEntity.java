@@ -161,9 +161,9 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                     player.resetFallDistance();
                     player.setDeltaMovement(player.getDeltaMovement().x, 0,
                         player.getDeltaMovement().z);
-                    player.displayClientMessage(
+                    player.sendOverlayMessage(
                         net.minecraft.network.chat.Component.translatable(
-                            "message.ultimate_apple_mod.rewind"), true);
+                            "message.ultimate_apple_mod.rewind"));
                 }
             }
 

@@ -180,9 +180,8 @@ public class ShakeItem extends Item {
         int dragonCharges = tag.getIntOr("dragonCharges", 0);
         if (dragonCharges > 0) {
             DragonChargesCache.addCharges(player.getUUID(), dragonCharges);
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.dragon_charges_added", dragonCharges),
-                true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.dragon_charges_added", dragonCharges));
         }
 
         // Lifesteal effect (60 s)
@@ -200,9 +199,8 @@ public class ShakeItem extends Item {
                 mob.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 60, 1));
             }
             if (!mobs.isEmpty()) {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"),
-                    true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"));
             }
         }
 
@@ -229,11 +227,11 @@ public class ShakeItem extends Item {
                 player.resetFallDistance();
                 player.setDeltaMovement(player.getDeltaMovement().x, 0,
                     player.getDeltaMovement().z);
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.rewind"));
             } else {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.rewind_no_history"));
             }
         }
 

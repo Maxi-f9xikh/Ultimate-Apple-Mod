@@ -35,8 +35,8 @@ public class WitherAppleItem extends Item {
                 mob.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 8, 1));
             }
             if (!nearbyMobs.isEmpty()) {
-                player.displayClientMessage(
-                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.ultimate_apple_mod.wither_curse_applied"));
             }
             // Always grant 1 minute of lifesteal
             player.addEffect(new MobEffectInstance(ModRegistries.LIFESTEAL.get(), 20 * 60, 0));

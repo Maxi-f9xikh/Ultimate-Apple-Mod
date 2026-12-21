@@ -42,8 +42,8 @@ public class NuclearAppleItem extends Item {
 
         // Only the server knows the setting that counts
         if (!level.isClientSide() && !ModOption.NUCLEAR_APPLE.isOn()) {
-            player.displayClientMessage(
-                Component.translatable("message.ultimate_apple_mod.nuclear_apple_disabled"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.nuclear_apple_disabled"));
             return InteractionResult.FAIL;
         }
 
