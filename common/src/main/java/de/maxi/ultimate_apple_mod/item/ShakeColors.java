@@ -96,11 +96,11 @@ public final class ShakeColors {
     }
 
     public static int top(@Nullable CompoundTag shakeTag) {
-        return shakeTag != null && shakeTag.contains(TOP) ? shakeTag.getInt(TOP) : DEFAULT_TOP;
+        return shakeTag != null ? shakeTag.getIntOr(TOP, DEFAULT_TOP) : DEFAULT_TOP;
     }
 
     public static int bottom(@Nullable CompoundTag shakeTag) {
-        return shakeTag != null && shakeTag.contains(BOTTOM) ? shakeTag.getInt(BOTTOM) : DEFAULT_BOTTOM;
+        return shakeTag != null ? shakeTag.getIntOr(BOTTOM, DEFAULT_BOTTOM) : DEFAULT_BOTTOM;
     }
 
     /** Tint (ARGB) for a layer of the shake item model, -1 = leave the texture as it is. */

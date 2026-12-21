@@ -1,10 +1,10 @@
 package de.maxi.ultimate_apple_mod.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
+import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +16,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +26,7 @@ import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * The open Shake Book. Left page: all ingredients. Right page: every shake with
@@ -36,12 +38,17 @@ public class ShakeBookScreen extends Screen {
 
     private static final ResourceLocation TEXTURE =
         ResourceLocation.tryParse("ultimate_apple_mod:textures/gui/shake_book.png");
+    /** The layers of the shake item model. */
+    private static final List<ResourceLocation> SHAKE_LAYERS = Stream.of("cup", "shake_foam", "shake_top", "shake_bottom")
+        .map(name -> ResourceLocation.tryParse("ultimate_apple_mod:textures/item/" + name + ".png")).toList();
     private static final String KEY = "book.ultimate_apple_mod.";
 
     private static final int WIDTH = 304, HEIGHT = 188;
     private static final int COLUMNS = 7, CELL = 18;
     private static final int LEFT_PAGE = 15, RIGHT_PAGE = 163, GRID_TOP = 32, PAGE_WIDTH = COLUMNS * CELL;
-    private static final int INK = 0x4A2F18, FADED_INK = 0x8A6A48;
+    private static final int INK = 0xFF4A2F18, FADED_INK = 0xFF8A6A48;
+    /** Colour of a shake the player never had. */
+    private static final int UNKNOWN = 0x804D2B1A;
 
     /** Stays chosen while the game runs. */
     private static int selected;
@@ -49,7 +56,6 @@ public class ShakeBookScreen extends Screen {
     private final InteractionHand hand;
     private final List<Item> ingredients = ShakeBook.ingredients();
     private final Map<String, ItemStack> shakes = new HashMap<>();
-    private final ItemStack unknown = new ItemStack(ModRegistries.SHAKE_ITEM.get());
     /** Number of shakes each ingredient can make, and how many of them the player had. */
     private final int[] possible = new int[ingredients.size()], mixed = new int[ingredients.size()];
     private BitSet known = new BitSet();
@@ -135,12 +141,9 @@ public class ShakeBookScreen extends Screen {
         if (ShakeBook.contains(known, chosen, other)) {
             graphics.renderItem(shake(chosen, other), x + 1, y + 1);
         } else if (ShakeBook.canMix(chosen, other)) {
-            graphics.flush(); // only the shake gets the colour
-            RenderSystem.setShaderColor(0.30f, 0.17f, 0.10f, 0.5f);
-            graphics.renderItem(unknown, x + 1, y + 1);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            drawUnknownShake(graphics, x + 1, y + 1);
         } else {
-            graphics.drawString(font, "✕", x + 4, y + 3, 0xB03A2E, false);
+            graphics.drawString(font, "✕", x + 4, y + 3, 0xFFB03A2E, false);
         }
         // Second ingredient, half as big and in front of the shake
         graphics.pose().pushPose();
@@ -148,6 +151,14 @@ public class ShakeBookScreen extends Screen {
         graphics.pose().scale(0.5f, 0.5f, 0.5f);
         graphics.renderItem(new ItemStack(other), 0, 0);
         graphics.pose().popPose();
+    }
+
+    /** Items cannot be drawn in another colour, so this draws the layers of the shake one by one. */
+    private static void drawUnknownShake(GuiGraphics graphics, int x, int y) {
+        for (int layer = 0; layer < SHAKE_LAYERS.size(); layer++) {
+            graphics.blit(RenderType::guiTextured, SHAKE_LAYERS.get(layer), x, y, 0, 0, 16, 16, 16, 16,
+                ARGB.multiply(ShakeColors.itemTint(ItemStack.EMPTY, layer), UNKNOWN));
+        }
     }
 
     private void highlight(GuiGraphics graphics, int cell, int page) {

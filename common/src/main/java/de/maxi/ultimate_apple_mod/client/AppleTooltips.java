@@ -84,7 +84,7 @@ public final class AppleTooltips {
         CompoundTag tag = NbtCompat.getTag(stack);
         if (tag == null || !tag.contains(DecayHelper.DECAY_TAG)) return;
 
-        long remaining = threshold - (mc.level.getGameTime() - tag.getLong(DecayHelper.DECAY_TAG));
+        long remaining = threshold - (mc.level.getGameTime() - tag.getLongOr(DecayHelper.DECAY_TAG, 0L));
         if (remaining <= 0) {
             lines.add(Component.translatable(KEY + "decay.soon").withStyle(ChatFormatting.RED));
             return;

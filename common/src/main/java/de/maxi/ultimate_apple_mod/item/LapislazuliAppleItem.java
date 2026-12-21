@@ -10,10 +10,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Lapis Lazuli Apple — the enchanter's snack.
@@ -52,9 +54,9 @@ public class LapislazuliAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.lapislazuli_apple.line1", XP_LEVELS)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.lapislazuli_apple.line1", XP_LEVELS)
             .withStyle(ChatFormatting.BLUE));
     }
 }

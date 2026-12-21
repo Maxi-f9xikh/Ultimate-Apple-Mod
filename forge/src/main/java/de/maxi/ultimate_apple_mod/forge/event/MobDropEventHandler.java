@@ -28,7 +28,7 @@ import java.util.Random;
  *   Wither      → Wither Apple + Nether Star Apple  50 % (both together or neither)
  *                 (vanilla always drops 1 Nether Star regardless)
  */
-@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID)
 public class MobDropEventHandler {
 
     private static final Random RNG = new Random();

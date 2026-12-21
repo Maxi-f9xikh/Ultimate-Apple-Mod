@@ -10,7 +10,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Client-only event handler: tooltips, see {@link AppleTooltips}. */
 @EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID,
-                        bus   = EventBusSubscriber.Bus.GAME,
                         value = Dist.CLIENT)
 public class ClientEventHandler {
 

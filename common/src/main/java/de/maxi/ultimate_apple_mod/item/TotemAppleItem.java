@@ -10,10 +10,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Eating this apple grants the "Totem Protection" effect for an extremely long
@@ -55,11 +57,11 @@ public class TotemAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line1")
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line2")
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.totem_apple.line2")
             .withStyle(ChatFormatting.GRAY));
     }
 }

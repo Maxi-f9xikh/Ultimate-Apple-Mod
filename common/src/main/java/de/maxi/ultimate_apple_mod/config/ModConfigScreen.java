@@ -65,11 +65,11 @@ public class ModConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, topOfButtons() - 28, 0xFFFFFF);
+        graphics.drawCenteredString(font, title, width / 2, topOfButtons() - 28, 0xFFFFFFFF);
         // On someone else's server these settings have no effect
         if (minecraft != null && minecraft.level != null && !minecraft.hasSingleplayerServer()) {
             graphics.drawCenteredString(font, Component.translatable("config.ultimate_apple_mod.server")
-                .withStyle(ChatFormatting.YELLOW), width / 2, topOfButtons() - 15, 0xFFFFFF);
+                .withStyle(ChatFormatting.YELLOW), width / 2, topOfButtons() - 15, 0xFFFFFFFF);
         }
     }
 

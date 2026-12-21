@@ -17,6 +17,7 @@ import de.maxi.ultimate_apple_mod.item.TntAppleItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class EnderPearlAppleItem extends Item {
     public EnderPearlAppleItem(ResourceLocation id) {
@@ -83,7 +85,7 @@ public class EnderPearlAppleItem extends Item {
                     if (level instanceof ServerLevel serverLevel
                             && level.getRandom().nextFloat() < 0.05f) {
                         Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
-                        endermite.moveTo(
+                        endermite.snapTo(
                             teleportPos.getX() + 0.5,
                             teleportPos.getY(),
                             teleportPos.getZ() + 0.5,
@@ -148,8 +150,9 @@ public class EnderPearlAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line1"));
-        tooltip.add(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line2"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line1"));
+        tooltip.accept(Component.translatable("tooltip.ultimate_apple_mod.ender_pearl_apple.line2"));
     }
 }

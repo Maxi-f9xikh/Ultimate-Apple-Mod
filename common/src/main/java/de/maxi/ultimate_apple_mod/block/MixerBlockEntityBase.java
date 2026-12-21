@@ -15,7 +15,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -367,13 +366,13 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     private void readLook(CompoundTag tag) {
         boolean wasMixing = mixTime > 0;
-        liquidTop    = tag.getInt(ShakeColors.TOP);
-        liquidBottom = tag.getInt(ShakeColors.BOTTOM);
-        shownFirst   = shown(tag.getString("First"));
-        shownSecond  = shown(tag.getString("Second"));
-        mixTime      = tag.getInt("MixTime");
+        liquidTop    = tag.getIntOr(ShakeColors.TOP, 0);
+        liquidBottom = tag.getIntOr(ShakeColors.BOTTOM, 0);
+        shownFirst   = shown(tag.getStringOr("First", ""));
+        shownSecond  = shown(tag.getStringOr("Second", ""));
+        mixTime      = tag.getIntOr("MixTime", 0);
         if (level != null && level.isClientSide) {
-            if (wasMixing && mixTime == 0 && tag.getBoolean("Finished")) MixerSounds.finished(this);
+            if (wasMixing && mixTime == 0 && tag.getBooleanOr("Finished", false)) MixerSounds.finished(this);
             // Draw the jar again in the new colours
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
         }
@@ -460,10 +459,9 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     @Override public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ContainerHelper.loadAllItems(tag, items, registries);
-        progress = tag.getInt("Progress");
-        pendingShakeTag = tag.contains("PendingShake", Tag.TAG_COMPOUND)
-                ? tag.getCompound("PendingShake").copy() : null;
-        if (tag.contains(ShakeColors.TOP)) {
+        progress = tag.getIntOr("Progress", 0);
+        pendingShakeTag = tag.getCompound("PendingShake").map(CompoundTag::copy).orElse(null);
+        if (tag.getInt(ShakeColors.TOP).isPresent()) {
             readLook(tag);
         } else {
             CompoundTag shake = NbtCompat.getTag(items.get(SLOT_OUTPUT));

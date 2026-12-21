@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class WitherAppleItem extends Item {
 
@@ -43,9 +45,9 @@ public class WitherAppleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line1"));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line2"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line1"));
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.wither_apple.line2"));
     }
 }

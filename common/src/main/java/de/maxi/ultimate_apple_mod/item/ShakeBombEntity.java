@@ -111,30 +111,30 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         // Cleanse first; the shake's OWN stored effects (e.g. Honey's Slowness)
         // are still applied below — same behaviour as drinking via ShakeItem.
         // Special flags were already zeroed by the Mixer when clearsEffects is set.
-        if (tag.getBoolean("clearsEffects")) {
+        if (tag.getBooleanOr("clearsEffects", false)) {
             target.removeAllEffects();
         }
 
         // ── Regular mob effects ──────────────────────────────────────────────
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getListOrEmpty("effects");
         for (int i = 0; i < effectsList.size(); i++) {
-            CompoundTag et = effectsList.getCompound(i);
-            ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
+            CompoundTag et = effectsList.getCompoundOrEmpty(i);
+            ResourceLocation id = ResourceLocation.tryParse(et.getStringOr("id", ""));
             if (id == null) continue;
             MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
             if (effect != null) {
                 target.addEffect(new MobEffectInstance(
-                    BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), et.getInt("duration"), et.getInt("amplifier")));
+                    BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), et.getIntOr("duration", 0), et.getIntOr("amplifier", 0)));
             }
         }
 
         // ── Wither curse ─────────────────────────────────────────────────────
-        if (tag.getBoolean("witherCurse")) {
+        if (tag.getBooleanOr("witherCurse", false)) {
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 30, 1));
         }
 
         // ── Void launch — launch the hit entity upward ───────────────────────
-        if (tag.getBoolean("voidLaunch")) {
+        if (tag.getBooleanOr("voidLaunch", false)) {
             Vec3 motion = target.getDeltaMovement();
             boolean falling = VoidAppleItem.isFalling(target);
             if (falling) {
@@ -153,7 +153,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         if (target instanceof ServerPlayer player) {
 
             // Rewind: teleport back 10 seconds
-            if (tag.getBoolean("rewindEffect")) {
+            if (tag.getBooleanOr("rewindEffect", false)) {
                 Vec3 oldPos = RewindPositionCache.getPositionTenSecondsAgo(player);
                 if (oldPos != null) {
                     player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
@@ -168,8 +168,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             }
 
             // Ender teleport: teleport in look direction (range from NBT, default 256)
-            if (tag.getBoolean("enderTeleport")) {
-                int range = tag.contains("enderTeleportRange") ? tag.getInt("enderTeleportRange") : 256;
+            if (tag.getBooleanOr("enderTeleport", false)) {
+                int range = tag.getIntOr("enderTeleportRange", 256);
                 performEnderTeleport(player, range);
             }
         }
@@ -183,7 +183,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         if (tag == null || !(level() instanceof ServerLevel serverLevel)) return;
 
         // ── Orchard spawn — plant trees at impact location ───────────────────
-        if (tag.getBoolean("orchardSpawn")) {
+        if (tag.getBooleanOr("orchardSpawn", false)) {
             OrchardCallerItem.plantTrees(serverLevel,
                 BlockPos.containing(impact.x, impact.y, impact.z), serverLevel.getRandom(), 6);
         }
@@ -191,11 +191,11 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         // ── Thrower-only rewards ─────────────────────────────────────────────
         Entity owner = getOwner();
         if (owner instanceof ServerPlayer thrower) {
-            int dragonCharges = tag.getInt("dragonCharges");
+            int dragonCharges = tag.getIntOr("dragonCharges", 0);
             if (dragonCharges > 0) {
                 DragonChargesCache.addCharges(thrower.getUUID(), dragonCharges);
             }
-            if (tag.getBoolean("lifesteal")) {
+            if (tag.getBooleanOr("lifesteal", false)) {
                 thrower.addEffect(new MobEffectInstance(
                     ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
             }
@@ -261,13 +261,12 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         if (!(level() instanceof ServerLevel sl)) return;
 
         CompoundTag tag = getShakeTag();
-        boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
+        boolean isTntExplosion = tag != null && tag.getBooleanOr("isTntExplosion", false);
 
         if (isTntExplosion) {
             // Real TNT explosion — power from NBT (4.8 standard, 8.0 with Longevity).
             // Effects from the other ingredient were already applied in applyToTarget().
-            float power = (tag != null && tag.contains("tntExplosionPower"))
-                ? tag.getFloat("tntExplosionPower") : 4.8f;
+            float power = (tag != null) ? tag.getFloatOr("tntExplosionPower", 4.8f) : 4.8f;
             level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
         } else {
             // Normal shake bomb splash VFX

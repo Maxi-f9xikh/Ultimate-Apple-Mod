@@ -19,6 +19,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * Picks a random apple from the Mixer registry and applies ALL of its effects,
@@ -208,15 +210,15 @@ public class QuantumAppleItem extends Item {
     // ── Tooltip ───────────────────────────────────────────────────────────────
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                 List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
             .withStyle(ChatFormatting.GOLD));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line2")
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line2")
             .withStyle(ChatFormatting.GRAY));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line3")
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line3")
             .withStyle(ChatFormatting.GRAY));
-        components.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line4")
+        components.accept(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line4")
             .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

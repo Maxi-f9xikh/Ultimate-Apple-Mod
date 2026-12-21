@@ -160,10 +160,10 @@ public class NuclearAppleEntity extends ThrowableItemProjectile {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        hasDetonated = tag.getBoolean("uamDetonated");
-        wipeY        = tag.getInt("uamWipeY");
-        wipeMinY     = tag.getInt("uamWipeMinY");
-        originX      = tag.getInt("uamOriginX");
-        originZ      = tag.getInt("uamOriginZ");
+        hasDetonated = tag.getBooleanOr("uamDetonated", false);
+        wipeY        = tag.getIntOr("uamWipeY", 0);
+        wipeMinY     = tag.getIntOr("uamWipeMinY", 0);
+        originX      = tag.getIntOr("uamOriginX", 0);
+        originZ      = tag.getIntOr("uamOriginZ", 0);
     }
 }

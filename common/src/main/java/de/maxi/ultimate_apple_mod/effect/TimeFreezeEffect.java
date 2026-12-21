@@ -99,7 +99,7 @@ public class TimeFreezeEffect extends MobEffect {
             } else if (target instanceof Player) {
                 // Players cannot have their AI removed; use max Slowness instead
                 target.addEffect(new MobEffectInstance(
-                    MobEffects.MOVEMENT_SLOWDOWN, 10, 127,
+                    MobEffects.SLOWNESS, 10, 127,
                     false, false, false));
             }
         }

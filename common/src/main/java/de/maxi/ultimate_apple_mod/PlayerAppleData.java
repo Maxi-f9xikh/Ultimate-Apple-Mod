@@ -1,6 +1,6 @@
 package de.maxi.ultimate_apple_mod;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -8,6 +8,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -24,7 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PlayerAppleData extends SavedData {
 
-    private static final String FILE = "ultimate_apple_mod_players";
+    private static final SavedDataType<PlayerAppleData> TYPE = new SavedDataType<>("ultimate_apple_mod_players",
+        PlayerAppleData::new, CompoundTag.CODEC.xmap(PlayerAppleData::load, PlayerAppleData::save),
+        DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     /** Data of the running server. An empty, unsaved one while no server runs. */
     private static volatile PlayerAppleData current = new PlayerAppleData();
@@ -59,9 +62,7 @@ public class PlayerAppleData extends SavedData {
     }
 
     public static void onServerStarted(MinecraftServer server) {
-        current = server.overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(PlayerAppleData::new, (tag, registries) -> load(tag),
-                DataFixTypes.SAVED_DATA_COMMAND_STORAGE), FILE);
+        current = server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static void onServerStopped(MinecraftServer server) {
@@ -70,26 +71,26 @@ public class PlayerAppleData extends SavedData {
 
     private static PlayerAppleData load(CompoundTag tag) {
         PlayerAppleData data = new PlayerAppleData();
-        ListTag players = tag.getList("players", Tag.TAG_COMPOUND);
+        ListTag players = tag.getListOrEmpty("players");
         for (int i = 0; i < players.size(); i++) {
-            CompoundTag player = players.getCompound(i);
-            UUID id = player.getUUID("id");
-            int charges = player.getInt("dragonCharges");
+            CompoundTag player = players.getCompoundOrEmpty(i);
+            UUID id = player.read("id", UUIDUtil.CODEC).orElse(null);
+            if (id == null) continue;
+            int charges = player.getIntOr("dragonCharges", 0);
             if (charges > 0) data.dragonCharges.put(id, charges);
-            if (player.getBoolean("bookGiven")) data.bookGiven.add(id);
-            for (Tag shake : player.getList("shakes", Tag.TAG_STRING)) data.addShake(id, shake.getAsString());
+            if (player.getBooleanOr("bookGiven", false)) data.bookGiven.add(id);
+            for (Tag shake : player.getListOrEmpty("shakes")) shake.asString().ifPresent(pair -> data.addShake(id, pair));
             if (player.contains("echoDimension")) {
                 data.echoPoints.put(id, new EchoPositionCache.SavedPosition(
-                    player.getDouble("echoX"), player.getDouble("echoY"), player.getDouble("echoZ"),
-                    player.getString("echoDimension")));
+                    player.getDoubleOr("echoX", 0), player.getDoubleOr("echoY", 0), player.getDoubleOr("echoZ", 0),
+                    player.getStringOr("echoDimension", "")));
             }
         }
         data.setDirty(false);
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save() {
         Set<UUID> ids = new HashSet<>(dragonCharges.keySet());
         ids.addAll(echoPoints.keySet());
         ids.addAll(shakes.keySet());
@@ -97,7 +98,7 @@ public class PlayerAppleData extends SavedData {
         ListTag players = new ListTag();
         for (UUID id : ids) {
             CompoundTag player = new CompoundTag();
-            player.putUUID("id", id);
+            player.store("id", UUIDUtil.CODEC, id);
             player.putInt("dragonCharges", dragonCharges.getOrDefault(id, 0));
             player.putBoolean("bookGiven", bookGiven.contains(id));
             ListTag known = new ListTag();
@@ -112,6 +113,7 @@ public class PlayerAppleData extends SavedData {
             }
             players.add(player);
         }
+        CompoundTag tag = new CompoundTag();
         tag.put("players", players);
         return tag;
     }

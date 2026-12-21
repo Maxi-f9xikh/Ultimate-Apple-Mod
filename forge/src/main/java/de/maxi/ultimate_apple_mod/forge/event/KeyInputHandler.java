@@ -5,8 +5,8 @@ import de.maxi.ultimate_apple_mod.forge.ModClient;
 import de.maxi.ultimate_apple_mod.forge.network.FireDragonBreathPayload;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.client.Minecraft;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -58,7 +58,7 @@ public class KeyInputHandler {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
             var mainHand = mc.player.getMainHandItem();
-            boolean holdingMeleeWeapon = mainHand.getItem() instanceof SwordItem
+            boolean holdingMeleeWeapon = mainHand.is(ItemTags.SWORDS)
                 || mainHand.getItem() instanceof AxeItem;
 
             if (!(aimingAtEntity && holdingMeleeWeapon)) {

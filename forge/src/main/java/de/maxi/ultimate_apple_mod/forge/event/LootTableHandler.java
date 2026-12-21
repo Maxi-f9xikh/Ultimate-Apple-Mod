@@ -69,7 +69,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *  End City            Void Apple, Dragon Apple, Quantum Apple (60 %)
  * ─────────────────────────────────────────────────────────────────────────
  */
-@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID)
 public class LootTableHandler {
 
     @SubscribeEvent

@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Enemy;
@@ -33,14 +34,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Result of mixing two apple items in the Mixer.
@@ -74,11 +78,9 @@ public class ShakeItem extends Item {
 
     /** Burn time in ticks stored in a shake's tag, 0 when the shake is no fuel. */
     public static int burnTimeOf(@Nullable CompoundTag tag) {
-        if (tag == null || !tag.getBoolean("isCoalFuel")) return 0;
+        if (tag == null || !tag.getBooleanOr("isCoalFuel", false)) return 0;
         // coalFuelBurnTime is set by the Mixer (longer when mixed with Longevity Apple)
-        int burnTime = tag.contains("coalFuelBurnTime")
-            ? tag.getInt("coalFuelBurnTime")
-            : CoalAppleItem.SHAKE_BURN_TIME;
+        int burnTime = tag.getIntOr("coalFuelBurnTime", CoalAppleItem.SHAKE_BURN_TIME);
         // Shakes brewed before the limit existed may still carry a higher value
         return Math.min(burnTime, CoalAppleItem.MAX_BURN_TIME);
     }
@@ -94,7 +96,7 @@ public class ShakeItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         CompoundTag tag = NbtCompat.getTag(stack);
 
-        if (tag != null && tag.getBoolean("isBomb")) {
+        if (tag != null && tag.getBooleanOr("isBomb", false)) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
                 0.5f, 0.4f / (level.getRandom().nextFloat() * 0.4f + 0.8f));
@@ -121,8 +123,8 @@ public class ShakeItem extends Item {
 
     /** Writes the shake down for the Shake Book, no matter how the player got it. */
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean held) {
-        if (entity instanceof ServerPlayer player && (level.getGameTime() + slot) % 10 == 0) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (entity instanceof ServerPlayer player && level.getGameTime() % 10 == 0) {
             ShakeBook.discover(player, NbtCompat.getTag(stack));
         }
     }
@@ -157,25 +159,25 @@ public class ShakeItem extends Item {
         if (tag == null) return;
 
         // Cleanse: remove all active effects first (Honey Apple behaviour)
-        if (tag.getBoolean("clearsEffects")) {
+        if (tag.getBooleanOr("clearsEffects", false)) {
             player.removeAllEffects();
         }
 
         // Regular mob effects
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getListOrEmpty("effects");
         for (int i = 0; i < effectsList.size(); i++) {
-            CompoundTag et = effectsList.getCompound(i);
-            ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
+            CompoundTag et = effectsList.getCompoundOrEmpty(i);
+            ResourceLocation id = ResourceLocation.tryParse(et.getStringOr("id", ""));
             if (id == null) continue;
             Holder<MobEffect> effectHolder = BuiltInRegistries.MOB_EFFECT.get(id).orElse(null);
             if (effectHolder != null) {
                 player.addEffect(new MobEffectInstance(
-                    effectHolder, et.getInt("duration"), et.getInt("amplifier")));
+                    effectHolder, et.getIntOr("duration", 0), et.getIntOr("amplifier", 0)));
             }
         }
 
         // Dragon breath charges
-        int dragonCharges = tag.getInt("dragonCharges");
+        int dragonCharges = tag.getIntOr("dragonCharges", 0);
         if (dragonCharges > 0) {
             DragonChargesCache.addCharges(player.getUUID(), dragonCharges);
             player.displayClientMessage(
@@ -184,13 +186,13 @@ public class ShakeItem extends Item {
         }
 
         // Lifesteal effect (60 s)
-        if (tag.getBoolean("lifesteal")) {
+        if (tag.getBooleanOr("lifesteal", false)) {
             player.addEffect(new MobEffectInstance(
                 ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
         }
 
         // Wither curse — applies Wither II to nearby hostile mobs (like the Wither Apple)
-        if (tag.getBoolean("witherCurse")) {
+        if (tag.getBooleanOr("witherCurse", false)) {
             AABB area = player.getBoundingBox().inflate(8.0);
             List<LivingEntity> mobs = level.getEntitiesOfClass(
                 LivingEntity.class, area, e -> e != player && e instanceof Enemy);
@@ -205,7 +207,7 @@ public class ShakeItem extends Item {
         }
 
         // Void launch — same upward burst as eating the Void Apple directly
-        if (tag.getBoolean("voidLaunch")) {
+        if (tag.getBooleanOr("voidLaunch", false)) {
             Vec3 motion = player.getDeltaMovement();
             boolean falling = VoidAppleItem.isFalling(player);
             if (falling) {
@@ -219,7 +221,7 @@ public class ShakeItem extends Item {
         }
 
         // Rewind: teleport back 10 seconds in position history
-        if (tag.getBoolean("rewindEffect")) {
+        if (tag.getBooleanOr("rewindEffect", false)) {
             Vec3 oldPos = RewindPositionCache.getPositionTenSecondsAgo(player);
             if (oldPos != null) {
                 player.teleportTo(oldPos.x, oldPos.y, oldPos.z);
@@ -236,7 +238,7 @@ public class ShakeItem extends Item {
         }
 
         // Orchard spawn: plant trees at the player's current location
-        if (tag.getBoolean("orchardSpawn")) {
+        if (tag.getBooleanOr("orchardSpawn", false)) {
             if (level instanceof ServerLevel serverLevel) {
                 OrchardCallerItem.plantTrees(
                     serverLevel, player.blockPosition(), serverLevel.getRandom(), 6);
@@ -245,13 +247,13 @@ public class ShakeItem extends Item {
 
         // Ender teleport: look-direction teleport (range from NBT, default 256; 512 with Longevity)
         // + 0.3 % chance of an Endermite spawning at the new position (mixing dilutes the effect)
-        if (tag.getBoolean("enderTeleport")) {
-            int range = tag.contains("enderTeleportRange") ? tag.getInt("enderTeleportRange") : 256;
+        if (tag.getBooleanOr("enderTeleport", false)) {
+            int range = tag.getIntOr("enderTeleportRange", 256);
             ShakeBombEntity.performEnderTeleport(player, range);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                     && level.getRandom().nextFloat() < 0.003f) {
                 Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
-                endermite.moveTo(player.getX(), player.getY(), player.getZ(),
+                endermite.snapTo(player.getX(), player.getY(), player.getZ(),
                     level.getRandom().nextFloat() * 360.0f, 0.0f);
                 serverLevel.addFreshEntity(endermite);
             }
@@ -261,55 +263,55 @@ public class ShakeItem extends Item {
     // ── Tooltip ─────────────────────────────────────────────────────────────
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-                                List<Component> components, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> components, TooltipFlag flag) {
         CompoundTag tag = NbtCompat.getTag(stack);
         if (tag == null || tag.isEmpty()) {
-            components.add(Component.translatable("tooltip.ultimate_apple_mod.shake.no_effects")
+            components.accept(Component.translatable("tooltip.ultimate_apple_mod.shake.no_effects")
                 .withStyle(ChatFormatting.GRAY));
             return;
         }
 
-        ShakeBook.names(tag).ifPresent(names -> components.add(names.withStyle(ChatFormatting.GRAY)));
+        ShakeBook.names(tag).ifPresent(names -> components.accept(names.withStyle(ChatFormatting.GRAY)));
 
-        ListTag effectsList = tag.getList("effects", Tag.TAG_COMPOUND);
+        ListTag effectsList = tag.getListOrEmpty("effects");
         if (!effectsList.isEmpty()) {
-            components.add(Component.translatable("tooltip.ultimate_apple_mod.shake.effects")
+            components.accept(Component.translatable("tooltip.ultimate_apple_mod.shake.effects")
                 .withStyle(ChatFormatting.GOLD));
             for (int i = 0; i < effectsList.size(); i++) {
-                CompoundTag et = effectsList.getCompound(i);
-                ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
+                CompoundTag et = effectsList.getCompoundOrEmpty(i);
+                ResourceLocation id = ResourceLocation.tryParse(et.getStringOr("id", ""));
                 if (id == null) continue;
                 MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
                 if (effect == null) continue;
 
-                int amp = et.getInt("amplifier");
-                int dur = et.getInt("duration");
-                components.add(EffectText.line(effect, amp, dur));
+                int amp = et.getIntOr("amplifier", 0);
+                int dur = et.getIntOr("duration", 0);
+                components.accept(EffectText.line(effect, amp, dur));
             }
         }
 
-        int dragonCharges = tag.getInt("dragonCharges");
-        if (dragonCharges > 0)                components.add(line(ChatFormatting.GOLD, "", "dragon_charges", dragonCharges));
-        if (tag.getBoolean("lifesteal")) {
-            components.add(EffectText.line(ModRegistries.LIFESTEAL.get().value(), 0, 20 * 60));
+        int dragonCharges = tag.getIntOr("dragonCharges", 0);
+        if (dragonCharges > 0)                components.accept(line(ChatFormatting.GOLD, "", "dragon_charges", dragonCharges));
+        if (tag.getBooleanOr("lifesteal", false)) {
+            components.accept(EffectText.line(ModRegistries.LIFESTEAL.get().value(), 0, 20 * 60));
         }
-        if (tag.getBoolean("witherCurse"))    components.add(line(ChatFormatting.DARK_PURPLE, "", "wither_curse"));
-        if (tag.getBoolean("clearsEffects"))  components.add(line(ChatFormatting.AQUA, "", "clears_effects"));
-        if (tag.getBoolean("voidLaunch"))     components.add(line(ChatFormatting.BLUE, "⬆ ", "void_launch"));
-        if (tag.getBoolean("rewindEffect"))   components.add(line(ChatFormatting.AQUA, "⏪ ", "rewind"));
-        if (tag.getBoolean("orchardSpawn"))   components.add(line(ChatFormatting.DARK_GREEN, "🌳 ", "orchard"));
-        if (tag.getBoolean("enderTeleport"))  components.add(line(ChatFormatting.DARK_PURPLE, "⚡ ", "ender_teleport"));
-        if (tag.getBoolean("isCoalFuel")) {
+        if (tag.getBooleanOr("witherCurse", false))    components.accept(line(ChatFormatting.DARK_PURPLE, "", "wither_curse"));
+        if (tag.getBooleanOr("clearsEffects", false))  components.accept(line(ChatFormatting.AQUA, "", "clears_effects"));
+        if (tag.getBooleanOr("voidLaunch", false))     components.accept(line(ChatFormatting.BLUE, "⬆ ", "void_launch"));
+        if (tag.getBooleanOr("rewindEffect", false))   components.accept(line(ChatFormatting.AQUA, "⏪ ", "rewind"));
+        if (tag.getBooleanOr("orchardSpawn", false))   components.accept(line(ChatFormatting.DARK_GREEN, "🌳 ", "orchard"));
+        if (tag.getBooleanOr("enderTeleport", false))  components.accept(line(ChatFormatting.DARK_PURPLE, "⚡ ", "ender_teleport"));
+        if (tag.getBooleanOr("isCoalFuel", false)) {
             int items = burnTimeOf(tag) / 200; // furnace: 200 ticks per item
-            components.add(line(ChatFormatting.GOLD, "🔥 ", "fuel", items));
+            components.accept(line(ChatFormatting.GOLD, "🔥 ", "fuel", items));
         }
-        if (tag.getBoolean("isTntExplosion")) components.add(line(ChatFormatting.RED, "💥 ", "tnt"));
-        if (tag.getBoolean("isBomb")) {
-            components.add(line(ChatFormatting.RED, "⚠ ", "throw"));
-            components.add(line(ChatFormatting.GRAY, "", "impact"));
+        if (tag.getBooleanOr("isTntExplosion", false)) components.accept(line(ChatFormatting.RED, "💥 ", "tnt"));
+        if (tag.getBooleanOr("isBomb", false)) {
+            components.accept(line(ChatFormatting.RED, "⚠ ", "throw"));
+            components.accept(line(ChatFormatting.GRAY, "", "impact"));
         } else {
-            components.add(line(ChatFormatting.DARK_GRAY, "", "bonus"));
+            components.accept(line(ChatFormatting.DARK_GRAY, "", "bonus"));
         }
     }
 

@@ -37,7 +37,7 @@ public class FabricDecayHandler {
                             NbtCompat.setTag(stack, tag);
                             continue;
                         }
-                        long elapsed = now - tag.getLong(DecayHelper.DECAY_TAG);
+                        long elapsed = now - tag.getLongOr(DecayHelper.DECAY_TAG, 0L);
                         if (elapsed < threshold) continue;
 
                         // Decay to the next stage down the chain
