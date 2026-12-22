@@ -5,6 +5,7 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
@@ -59,6 +60,9 @@ public class FabricModClient implements ClientModInitializer {
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
             de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER,
             net.minecraft.client.renderer.RenderType.cutoutMipped());
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+            de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.PUDDLE,
+            net.minecraft.client.renderer.RenderType.cutout());
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
         ItemProperties.register(ModRegistries.SHAKE_ITEM.get(), ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "rainbow"),
@@ -67,6 +71,9 @@ public class FabricModClient implements ClientModInitializer {
         ColorProviderRegistry.BLOCK.register(
             (state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
             de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
+        ColorProviderRegistry.BLOCK.register(
+            (state, level, pos, tintIndex) -> PuddleBlockEntity.tint(level, pos, tintIndex),
+            de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.PUDDLE);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();

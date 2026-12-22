@@ -15,6 +15,7 @@ import de.maxi.ultimate_apple_mod.item.TotemAppleItem;
 import de.maxi.ultimate_apple_mod.item.VoidAppleItem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.forge.block.MixerBlockEntity;
 import de.maxi.ultimate_apple_mod.forge.block.ModBlocks;
 import de.maxi.ultimate_apple_mod.forge.network.NetworkHandler;
@@ -111,6 +112,11 @@ public final class ultimate_apple_modForge {
     public static final Supplier<BlockEntityType<MixerBlockEntity>> MIXER_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("mixer", () -> BlockEntityType.Builder
             .of(MixerBlockEntity::new, ModBlocks.MIXER.get())
+            .build(null));
+
+    public static final Supplier<BlockEntityType<PuddleBlockEntity>> PUDDLE_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("puddle", () -> BlockEntityType.Builder
+            .of(PuddleBlockEntity::new, ModBlocks.PUDDLE.get())
             .build(null));
 
     // ── Entity Types ─────────────────────────────────────────────────────────
@@ -691,6 +697,8 @@ public final class ultimate_apple_modForge {
 
         // ── Block + BlockEntity + Menu ────────────────────────────────────────
         ModRegistries.MIXER_BLOCK_ENTITY = beSupplier;
+        ModRegistries.PUDDLE              = ModBlocks.PUDDLE;
+        ModRegistries.PUDDLE_BLOCK_ENTITY = PUDDLE_BLOCK_ENTITY::get;
         ModRegistries.MIXER_MENU_TYPE    = menuSupplier;
         ModRegistries.MIXER              = ModBlocks.MIXER;
         ModRegistries.MIXER_ITEM         = ModBlocks.MIXER_ITEM;

@@ -38,6 +38,9 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * A throwable shake produced by mixing any apple with the Apple Bomb.
  *
@@ -55,8 +58,17 @@ import org.jetbrains.annotations.Nullable;
  *  - witherCurse  : applies Wither II to the hit entity
  *  - lifesteal    : grants Lifesteal to the THROWER (the entity that owns this)
  *  - dragonCharges: gives charges to the THROWER
+ *
+ * A shake with a Magnet Apple stays where it landed for a moment and pulls the items around
+ * it there. The Magnet effect itself is only for those who drink such a shake.
  */
 public class ShakeBombEntity extends ThrowableItemProjectile {
+
+    private static final int MAGNET_TICKS = 60;
+    private static final int MAX_DROP = 16;
+
+    /** Above 0: it has landed and pulls items. On the client such a shake only has no gravity. */
+    private int magnetTicks = 0;
 
     public ShakeBombEntity(EntityType<? extends ShakeBombEntity> type, Level level) {
         super(type, level);
@@ -73,6 +85,43 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         return ModRegistries.SHAKE_ITEM.get();
     }
 
+    // ── Magnet on the ground ─────────────────────────────────────────────────
+
+    @Override
+    public void tick() {
+        if (!isNoGravity()) {
+            super.tick();
+        } else if (!level().isClientSide()) {
+            Magnet.pullTo(level(), position(), getOwner());
+            if (--magnetTicks <= 0) discard();
+        }
+    }
+
+    /** Puts the shake on the ground below the impact, which may be a crater by now. */
+    private void becomeMagnet(Vec3 impact) {
+        Vec3 start = impact.add(0, 0.1, 0);
+        BlockHitResult ground = level().clip(new ClipContext(start, start.subtract(0, MAX_DROP, 0),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 place = ground.getType() == HitResult.Type.BLOCK ? ground.getLocation() : start;
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+        setPos(place.x, place.y + 0.1, place.z);
+        hasImpulse = true;
+        magnetTicks = MAGNET_TICKS;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("MagnetTicks", magnetTicks);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        magnetTicks = tag.getInt("MagnetTicks");
+    }
+
     // ── Impact handlers ──────────────────────────────────────────────────────
 
     @Override
@@ -84,7 +133,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             applyToTarget(living, getShakeTag());
         }
         applyOnImpact(getShakeTag(), result.getLocation());
-        explode();
+        explode(result.getLocation());
     }
 
     @Override
@@ -97,7 +146,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         level().getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
             .forEach(e -> applyToTarget(e, tag));
         applyOnImpact(tag, result.getLocation());
-        explode();
+        explode(result.getLocation());
     }
 
     // ── Effect application ───────────────────────────────────────────────────
@@ -122,7 +171,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
         for (int i = 0; i < effectsList.size(); i++) {
             CompoundTag et = effectsList.getCompound(i);
             ResourceLocation id = ResourceLocation.tryParse(et.getString("id"));
-            if (id == null) continue;
+            if (id == null || id.equals(Magnet.ID)) continue;
             MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
             if (effect != null) {
                 target.addEffect(new MobEffectInstance(
@@ -259,23 +308,24 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
 
     // ── Impact VFX / Detonation ──────────────────────────────────────────────
 
-    private void explode() {
+    private void explode(Vec3 impact) {
         if (!(level() instanceof ServerLevel sl)) return;
 
         CompoundTag tag = getShakeTag();
         boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
         boolean isMagnet = Magnet.isIn(tag);
-        // First what lies there already, an explosion would destroy it
-        if (isMagnet) Magnet.shakeLanded(this, getOwner(), 0);
 
         if (isTntExplosion) {
             // Real TNT explosion — power from NBT (4.8 standard, 8.0 with Longevity).
             // Effects from the other ingredient were already applied in applyToTarget().
             float power = (tag != null && tag.contains("tntExplosionPower"))
                 ? tag.getFloat("tntExplosionPower") : 4.8f;
+            // What lies there already is attracted as well, so the explosion must not destroy it
+            List<Entity> attracted = isMagnet ? Magnet.around(level(), impact, getOwner()) : new ArrayList<>();
+            attracted.removeIf(Entity::isInvulnerable);
+            attracted.forEach(entity -> entity.setInvulnerable(true));
             level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
-            if (isMagnet) Magnet.shakeLanded(this, getOwner(), power);
-            else Magnet.exploded(this, getOwner(), power);
+            attracted.forEach(entity -> entity.setInvulnerable(false));
         } else {
             // Normal shake bomb splash VFX
             sl.sendParticles(ParticleTypes.SPLASH,
@@ -285,7 +335,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             level().playSound(null, getX(), getY(), getZ(),
                 SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
-        discard();
+        if (isMagnet) becomeMagnet(impact);
+        else discard();
     }
 
     // ── NBT helpers ──────────────────────────────────────────────────────────

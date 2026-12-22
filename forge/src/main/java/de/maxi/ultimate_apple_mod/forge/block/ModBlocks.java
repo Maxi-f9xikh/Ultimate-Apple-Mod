@@ -6,6 +6,7 @@ import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
+import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
@@ -51,6 +52,10 @@ public class ModBlocks {
 
     public static final Supplier<Item> BANANA_PEEL_ITEM =
         ITEMS.register("banana_peel", () -> new BlockItem(BANANA_PEEL.get(), new Item.Properties()));
+
+    // ── Puddle of a banana shake (has no item) ─────────────────────────────
+
+    public static final Supplier<Block> PUDDLE = BLOCKS.register("puddle", PuddleBlock::new);
 
     // ── Register both DeferredRegisters ───────────────────────────────────
 

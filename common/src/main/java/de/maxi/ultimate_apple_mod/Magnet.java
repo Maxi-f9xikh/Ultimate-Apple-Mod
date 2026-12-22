@@ -4,14 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -21,20 +20,21 @@ import java.util.List;
 /**
  * What the Magnet Apple does:
  *   • items and experience around the player fly to them ({@link #pull}, every tick)
- *   • drops of blocks they mined or blew up go straight into the inventory
+ *   • drops of blocks they mined go straight into the inventory
+ *   • a thrown shake pulls everything around the place where it landed ({@link #pullTo})
  *
- * Whatever does not fit is put at the player's feet, so nothing gets lost. Items that
- * another player threw away are left alone, and sneaking switches the magnet off.
+ * The range is always the same. Mined drops that do not fit are put at the player's feet,
+ * so nothing gets lost. Items that another player threw away are left alone, and sneaking
+ * switches the magnet off.
  */
 public final class Magnet {
 
-    private static final double PULL_RADIUS   = 6;
-    private static final double SHAKE_RADIUS  = 8;
+    public static final ResourceLocation ID = ResourceLocation.tryParse("ultimate_apple_mod:magnet");
+
+    private static final double RADIUS        = 6;
     private static final double SPEED         = 0.45;
     private static final double CLIMB_SPEED   = 0.3;
     private static final double CLIMB_HEIGHT  = 4;
-    /** TNT lit by redstone belongs to nobody, so the nearest magnet within this distance gets it. */
-    private static final double TNT_DISTANCE  = 32;
 
     public static boolean isActive(Player player) {
         return player.hasEffect(ModRegistries.MAGNET.get()) && player.isAlive()
@@ -46,7 +46,7 @@ public final class Magnet {
         if (shake == null) return false;
         ListTag effects = shake.getList("effects", Tag.TAG_COMPOUND);
         for (int i = 0; i < effects.size(); i++) {
-            if (effects.getCompound(i).getString("id").equals("ultimate_apple_mod:magnet")) return true;
+            if (effects.getCompound(i).getString("id").equals(ID.toString())) return true;
         }
         return false;
     }
@@ -55,7 +55,7 @@ public final class Magnet {
 
     public static void pull(ServerPlayer player) {
         if (!isActive(player)) return;
-        AABB around = player.getBoundingBox().inflate(PULL_RADIUS);
+        AABB around = player.getBoundingBox().inflate(RADIUS);
         Vec3 target = player.position().add(0, 0.4, 0);
         for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, around,
                 item -> !item.hasPickUpDelay() && isFree(item, player))) {
@@ -64,6 +64,18 @@ public final class Magnet {
         for (ExperienceOrb orb : player.level().getEntitiesOfClass(ExperienceOrb.class, around, Entity::isAlive)) {
             move(orb, target);
         }
+    }
+
+    /** What a thrown magnet shake does while it lies on the ground. */
+    public static void pullTo(Level level, Vec3 target, @Nullable Entity thrower) {
+        for (Entity entity : around(level, target, thrower)) move(entity, target);
+    }
+
+    /** Items and experience that a shake at this place attracts. */
+    public static List<Entity> around(Level level, Vec3 place, @Nullable Entity thrower) {
+        return level.getEntitiesOfClass(Entity.class, new AABB(place, place).inflate(RADIUS),
+            entity -> entity instanceof ItemEntity item ? isFree(item, thrower)
+                : entity instanceof ExperienceOrb && entity.isAlive());
     }
 
     private static void move(Entity entity, Vec3 target) {
@@ -75,9 +87,14 @@ public final class Magnet {
         boolean climbs = entity.horizontalCollision && entity.getY() < target.y + CLIMB_HEIGHT;
         entity.setDeltaMovement(climbs ? new Vec3(motion.x, CLIMB_SPEED, motion.z) : motion);
         entity.hasImpulse = true;
+
+        // Caught under a ceiling, like in the hole of an explosion: right through the blocks
+        boolean ceiling = entity.verticalCollision && !entity.onGround() && motion.y > 0;
+        boolean stuck = ceiling && entity.position().distanceToSqr(entity.xo, entity.yo, entity.zo) < 0.0025;
+        if (stuck || entity.noPhysics) entity.setPos(entity.position().add(motion));
     }
 
-    private static boolean isFree(ItemEntity item, Player player) {
+    private static boolean isFree(ItemEntity item, @Nullable Entity player) {
         return item.isAlive() && !(item.getOwner() instanceof Player thrower && thrower != player);
     }
 
@@ -90,50 +107,9 @@ public final class Magnet {
 
     /** Called right after a player broke a block. */
     public static void mined(ServerPlayer player, BlockPos pos) {
-        if (isActive(player)) collect(player, new AABB(pos).inflate(1), true);
-    }
-
-    /** Called right after a TNT or TNT Apple exploded. */
-    public static void exploded(Entity explosive, @Nullable Entity owner, float power) {
-        if (!(explosive.level() instanceof ServerLevel level)) return;
-        ServerPlayer player = null;
-        if (owner instanceof ServerPlayer thrower) {
-            if (thrower.level() == level && isActive(thrower)) player = thrower;
-        } else if (owner == null) {
-            double nearest = TNT_DISTANCE * TNT_DISTANCE;
-            for (ServerPlayer other : level.players()) {
-                double distance = other.distanceToSqr(explosive);
-                if (distance <= nearest && isActive(other)) {
-                    nearest = distance;
-                    player = other;
-                }
-            }
-        }
-        if (player != null) collect(player, blast(explosive, power), true);
-    }
-
-    /**
-     * Called before and after a thrown magnet shake hits: the thrower gets everything that
-     * lies around, and after an explosion all of its drops. Works without the effect.
-     */
-    public static void shakeLanded(Entity shake, @Nullable Entity owner, float power) {
-        if (owner instanceof ServerPlayer thrower && thrower.isAlive() && thrower.level() == shake.level()) {
-            collect(thrower, power > 0 ? blast(shake, power) : shake.getBoundingBox().inflate(SHAKE_RADIUS), false);
-        }
-    }
-
-    private static AABB blast(Entity explosive, float power) {
-        return explosive.getBoundingBox().inflate(power * 2 + 2);
-    }
-
-    /** @param onlyNew only items that appeared in this moment, not what was lying there before */
-    private static void collect(ServerPlayer player, AABB area, boolean onlyNew) {
-        List<ItemEntity> items = player.level().getEntitiesOfClass(ItemEntity.class, area,
-            item -> isFree(item, player) && (!onlyNew || item.tickCount == 0));
-        if (items.isEmpty()) return;
-        boolean far = false;
-        for (ItemEntity item : items) {
-            far |= item.distanceToSqr(player) > 64;
+        if (!isActive(player)) return;
+        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
+                item -> item.tickCount == 0 && isFree(item, player))) {
             item.setNoPickUpDelay();
             item.playerTouch(player);
             if (item.isAlive()) { // the inventory is full
@@ -141,11 +117,6 @@ public final class Magnet {
                 item.setDeltaMovement(Vec3.ZERO);
                 item.hasImpulse = true;
             }
-        }
-        // The usual pickup sound comes from where the item was, too far away to hear
-        if (far) {
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3f, 1.4f);
         }
     }
 

@@ -1,7 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.config.ModOption;
-import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,7 +41,6 @@ public class TntAppleEntity extends ThrowableItemProjectile {
         if (level().isClientSide()) return;
         // Power 4.0 = vanilla TNT explosion strength, breaks blocks and damages entities
         level().explode(this, getX(), getY(), getZ(), 4.0f, ModOption.tntInteraction());
-        Magnet.exploded(this, getOwner(), 4);
         discard();
     }
 }

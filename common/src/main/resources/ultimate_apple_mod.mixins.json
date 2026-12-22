@@ -8,8 +8,7 @@
   "mixins": [
     "FurnaceCupMixin",
     "LivingEntitySizeMixin",
-    "MagnetMiningMixin",
-    "MagnetTntMixin"
+    "MagnetMiningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

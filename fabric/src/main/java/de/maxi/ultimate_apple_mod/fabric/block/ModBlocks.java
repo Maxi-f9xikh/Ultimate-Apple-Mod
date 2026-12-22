@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.fabric.block;
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
+import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -21,6 +22,7 @@ public class ModBlocks {
     public static Item  MIXER_ITEM;
     public static Block BANANA_PEEL;
     public static Item  BANANA_PEEL_ITEM;
+    public static Block PUDDLE;
 
     public static void register() {
         MIXER = Registry.register(BuiltInRegistries.BLOCK,
@@ -43,5 +45,7 @@ public class ModBlocks {
         BANANA_PEEL = Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "banana_peel"), new BananaPeelBlock());
         BANANA_PEEL_ITEM = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "banana_peel"),
             new BlockItem(BANANA_PEEL, new Item.Properties()));
+
+        PUDDLE = Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "puddle"), new PuddleBlock());
     }
 }

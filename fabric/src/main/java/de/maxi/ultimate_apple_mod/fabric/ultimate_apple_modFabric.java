@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.fabric;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
@@ -280,6 +281,9 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 BlockEntityType.Builder.of(
                     de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity::new,
                     ModBlocks.MIXER).build(null));
+        BlockEntityType<PuddleBlockEntity> puddleBE =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, rl("puddle"),
+                BlockEntityType.Builder.of(PuddleBlockEntity::new, ModBlocks.PUDDLE).build(null));
         MenuType<MixerMenu> mixerMenu = Registry.register(BuiltInRegistries.MENU,
             rl("mixer"),
             new MenuType<>((id, inv) -> new MixerMenu(id, inv,
@@ -345,6 +349,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.MIXER                        = () -> ModBlocks.MIXER;
         ModRegistries.MIXER_ITEM                   = () -> ModBlocks.MIXER_ITEM;
         ModRegistries.MIXER_BLOCK_ENTITY           = () -> mixerBE;
+        ModRegistries.PUDDLE                       = () -> ModBlocks.PUDDLE;
+        ModRegistries.PUDDLE_BLOCK_ENTITY          = () -> puddleBE;
         ModRegistries.MIXER_MENU_TYPE              = () -> mixerMenu;
 
         // ── 6. Composter values ───────────────────────────────────────────────

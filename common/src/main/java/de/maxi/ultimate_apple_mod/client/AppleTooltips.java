@@ -59,7 +59,7 @@ public final class AppleTooltips {
 
     /** Lines of the items that have no tooltip of their own. */
     private static void addDescription(String item, List<Component> lines) {
-        int count = item.equals("banana") ? 1 : item.equals("magnet_apple") ? 3 : item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
+        int count = item.equals("magnet_apple") ? 3 : item.equals("banana") || item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
         for (int i = 1; i <= count; i++) {
             lines.add(Component.translatable(KEY + item + ".line" + i)
                 .withStyle(i == 1 ? ChatFormatting.GOLD : ChatFormatting.GRAY));

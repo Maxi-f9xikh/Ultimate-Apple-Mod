@@ -89,5 +89,7 @@ public class ModRegistries {
     public static Supplier<Block>              MIXER;
     public static Supplier<Item>               MIXER_ITEM;
     public static Supplier<BlockEntityType<?>> MIXER_BLOCK_ENTITY;
+    public static Supplier<Block>              PUDDLE;
+    public static Supplier<BlockEntityType<?>> PUDDLE_BLOCK_ENTITY;
     public static Supplier<MenuType<?>>        MIXER_MENU_TYPE;
 }

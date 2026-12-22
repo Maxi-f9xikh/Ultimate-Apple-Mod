@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.forge;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
@@ -73,6 +74,8 @@ public class ModClient {
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
             ModBlocks.MIXER.get());
+        event.register((state, level, pos, tintIndex) -> PuddleBlockEntity.tint(level, pos, tintIndex),
+            ModBlocks.PUDDLE.get());
     }
 
     @SubscribeEvent
@@ -108,6 +111,7 @@ public class ModClient {
         event.enqueueWork(() -> {
             // Mixer uses custom transparent glass textures → needs cutout render type
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIXER.get(), RenderType.cutoutMipped());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.PUDDLE.get(), RenderType.cutout());
             // Shakes with a rainbow use another model
             ItemProperties.register(ultimate_apple_modForge.SHAKE_ITEM.get(), ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "rainbow"),
                 (stack, level, entity, seed) -> ShakeColors.rainbowLayers(stack));
