@@ -4,15 +4,18 @@ import java.util.function.Supplier;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
+import de.maxi.ultimate_apple_mod.effect.MagnetEffect;
 import de.maxi.ultimate_apple_mod.effect.TimeFreezeEffect;
 import de.maxi.ultimate_apple_mod.effect.TotemProtectionEffect;
 import de.maxi.ultimate_apple_mod.item.LapislazuliAppleItem;
 import de.maxi.ultimate_apple_mod.item.PrismAppleItem;
 import de.maxi.ultimate_apple_mod.item.QuantumAppleItem;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.TotemAppleItem;
 import de.maxi.ultimate_apple_mod.item.VoidAppleItem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.forge.block.MixerBlockEntity;
 import de.maxi.ultimate_apple_mod.forge.block.ModBlocks;
 import de.maxi.ultimate_apple_mod.forge.network.NetworkHandler;
@@ -98,6 +101,9 @@ public final class ultimate_apple_modForge {
     public static final DeferredHolder<MobEffect, MobEffect> TIME_FREEZE_EFFECT =
         EFFECTS.register("time_freeze", TimeFreezeEffect::new);
 
+    public static final DeferredHolder<MobEffect, MobEffect> MAGNET_EFFECT =
+        EFFECTS.register("magnet", MagnetEffect::new);
+
     // ── Menu Types ────────────────────────────────────────────────────────────
 
     public static final Supplier<MenuType<MixerMenu>> MIXER_MENU_TYPE =
@@ -107,6 +113,9 @@ public final class ultimate_apple_modForge {
 
     public static final Supplier<BlockEntityType<MixerBlockEntity>> MIXER_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("mixer", () -> new BlockEntityType<>(MixerBlockEntity::new, ModBlocks.MIXER.get()));
+
+    public static final Supplier<BlockEntityType<PuddleBlockEntity>> PUDDLE_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("puddle", () -> new BlockEntityType<>(PuddleBlockEntity::new, ModBlocks.PUDDLE.get()));
 
     // ── Entity Types ─────────────────────────────────────────────────────────
 
@@ -453,6 +462,13 @@ public final class ultimate_apple_modForge {
                 .effect(new MobEffectInstance(TIME_FREEZE_EFFECT, 20 * 30, 0), 1.0f))
             .stacksTo(64)));
 
+    public static final Supplier<Item> MAGNET_APPLE = ITEMS.register("magnet_apple", id ->
+        new Item(new AppleProperties(id)
+            .food(new AppleFood()
+                .nutrition(4).saturationModifier(0.4f).alwaysEdible()
+                .effect(new MobEffectInstance(MAGNET_EFFECT, 20 * 300, 0), 1.0f))
+            .stacksTo(64)));
+
     // ── Longevity Apple ───────────────────────────────────────────────────────
 
     public static final Supplier<Item> LONGEVITY_APPLE = ITEMS.register("longevity_apple", id ->
@@ -469,6 +485,14 @@ public final class ultimate_apple_modForge {
 
     public static final Supplier<Item> PRISM_APPLE =
         ITEMS.register("prism_apple", PrismAppleItem::new);
+
+    // ── Rainbow Apples ───────────────────────────────────────────────────────
+
+    public static final Supplier<Item> RAINBOW_APPLE =
+        ITEMS.register("rainbow_apple", id -> new RainbowAppleItem(id, false));
+
+    public static final Supplier<Item> ENCHANTED_RAINBOW_APPLE =
+        ITEMS.register("enchanted_rainbow_apple", id -> new RainbowAppleItem(id, true));
 
     // ── Banana ───────────────────────────────────────────────────────────────
 
@@ -535,8 +559,11 @@ public final class ultimate_apple_modForge {
                 output.accept(QUANTUM_APPLE.get());
                 output.accept(VOID_APPLE.get());
                 output.accept(TIME_FREEZE_APPLE.get());
+                output.accept(MAGNET_APPLE.get());
                 output.accept(LONGEVITY_APPLE.get());
                 output.accept(PRISM_APPLE.get());
+                output.accept(RAINBOW_APPLE.get());
+                output.accept(ENCHANTED_RAINBOW_APPLE.get());
                 output.accept(BANANA.get());
                 output.accept(ModBlocks.BANANA_PEEL_ITEM.get());
                 output.accept(CUP_ITEM.get());
@@ -573,6 +600,7 @@ public final class ultimate_apple_modForge {
         ModRegistries.LIFESTEAL          = () -> LIFESTEAL_EFFECT;
         ModRegistries.TOTEM_PROTECTION   = () -> TOTEM_PROTECTION_EFFECT;
         ModRegistries.TIME_FREEZE        = () -> TIME_FREEZE_EFFECT;
+        ModRegistries.MAGNET             = () -> MAGNET_EFFECT;
 
         // ── Items ─────────────────────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = DIAMOND_APPLE;
@@ -613,8 +641,13 @@ public final class ultimate_apple_modForge {
         ModRegistries.QUANTUM_APPLE                = QUANTUM_APPLE;
         ModRegistries.VOID_APPLE                   = VOID_APPLE;
         ModRegistries.TIME_FREEZE_APPLE            = TIME_FREEZE_APPLE;
+        ModRegistries.MAGNET_APPLE                 = MAGNET_APPLE;
         ModRegistries.LONGEVITY_APPLE              = LONGEVITY_APPLE;
         ModRegistries.PRISM_APPLE                  = PRISM_APPLE;
+        ModRegistries.RAINBOW_APPLE                = RAINBOW_APPLE;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE      = ENCHANTED_RAINBOW_APPLE;
+        ModRegistries.RAINBOW_APPLE_RECIPE         = ModRecipes.RAINBOW_APPLE::get;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = ModRecipes.ENCHANTED_RAINBOW_APPLE::get;
         ModRegistries.BANANA                       = BANANA;
         ModRegistries.CUP_ITEM                     = CUP_ITEM;
         ModRegistries.SHAKE_ITEM                   = SHAKE_ITEM;
@@ -629,6 +662,8 @@ public final class ultimate_apple_modForge {
 
         // ── Block + BlockEntity + Menu ────────────────────────────────────────
         ModRegistries.MIXER_BLOCK_ENTITY = beSupplier;
+        ModRegistries.PUDDLE              = ModBlocks.PUDDLE;
+        ModRegistries.PUDDLE_BLOCK_ENTITY = PUDDLE_BLOCK_ENTITY::get;
         ModRegistries.MIXER_MENU_TYPE    = menuSupplier;
         ModRegistries.MIXER              = ModBlocks.MIXER;
         ModRegistries.MIXER_ITEM         = ModBlocks.MIXER_ITEM;

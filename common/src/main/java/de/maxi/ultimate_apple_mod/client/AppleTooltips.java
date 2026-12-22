@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.client;
 
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
@@ -53,12 +54,15 @@ public final class AppleTooltips {
         } else {
             addDescription(id.getPath(), lines);
             addFoodEffects(stack, lines);
+            if (RainbowAppleItem.isIngredient(stack.getItem())) {
+                lines.add(Component.translatable(KEY + "rainbow_apple.ingredient").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
         }
     }
 
     /** Lines of the items that have no tooltip of their own. */
     private static void addDescription(String item, List<Component> lines) {
-        int count = item.equals("banana") ? 1 : item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
+        int count = item.equals("magnet_apple") ? 3 : item.equals("banana") || item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
         for (int i = 1; i <= count; i++) {
             lines.add(Component.translatable(KEY + item + ".line" + i)
                 .withStyle(i == 1 ? ChatFormatting.GOLD : ChatFormatting.GRAY));

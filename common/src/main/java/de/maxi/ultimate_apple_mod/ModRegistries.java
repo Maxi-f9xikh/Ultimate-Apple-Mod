@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -23,6 +24,7 @@ public class ModRegistries {
     public static Supplier<Holder<MobEffect>> LIFESTEAL;
     public static Supplier<Holder<MobEffect>> TOTEM_PROTECTION;
     public static Supplier<Holder<MobEffect>> TIME_FREEZE;
+    public static Supplier<Holder<MobEffect>> MAGNET;
 
     // ── Items ─────────────────────────────────────────────────────────────────
     public static Supplier<Item> DIAMOND_APPLE;
@@ -63,13 +65,19 @@ public class ModRegistries {
     public static Supplier<Item> QUANTUM_APPLE;
     public static Supplier<Item> VOID_APPLE;
     public static Supplier<Item> TIME_FREEZE_APPLE;
+    public static Supplier<Item> MAGNET_APPLE;
     public static Supplier<Item> LONGEVITY_APPLE;
     public static Supplier<Item> PRISM_APPLE;
+    public static Supplier<Item> RAINBOW_APPLE;
+    public static Supplier<Item> ENCHANTED_RAINBOW_APPLE;
     public static Supplier<Item> BANANA;
     public static Supplier<Item> BANANA_PEEL_ITEM;
     public static Supplier<Item> SHAKE_BOOK;
     public static Supplier<Item> CUP_ITEM;
     public static Supplier<Item> SHAKE_ITEM;
+
+    public static Supplier<RecipeSerializer<? extends net.minecraft.world.item.crafting.CustomRecipe>> RAINBOW_APPLE_RECIPE;
+    public static Supplier<RecipeSerializer<? extends net.minecraft.world.item.crafting.CustomRecipe>> ENCHANTED_RAINBOW_APPLE_RECIPE;
 
     // ── Entity types ──────────────────────────────────────────────────────────
     public static Supplier<EntityType<AppleBombEntity>>    APPLE_BOMB_ENTITY;
@@ -81,5 +89,7 @@ public class ModRegistries {
     public static Supplier<Block>              MIXER;
     public static Supplier<Item>               MIXER_ITEM;
     public static Supplier<BlockEntityType<?>> MIXER_BLOCK_ENTITY;
+    public static Supplier<Block>              PUDDLE;
+    public static Supplier<BlockEntityType<?>> PUDDLE_BLOCK_ENTITY;
     public static Supplier<MenuType<?>>        MIXER_MENU_TYPE;
 }
