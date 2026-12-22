@@ -495,6 +495,10 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         CompoundTag tag = new CompoundTag();
         tag.merge(look());
         tag.putInt("Progress", progress);
+        // In 1.16 liest BlockEntity.load die Position aus dem Tag; ohne x/y/z springt die Block-Entity auf 0/0/0
+        tag.putInt("x", worldPosition.getX());
+        tag.putInt("y", worldPosition.getY());
+        tag.putInt("z", worldPosition.getZ());
         return tag;
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {

@@ -12,6 +12,12 @@ import net.minecraft.world.phys.EntityHitResult;
 
 public class TntAppleEntity extends ThrowableItemProjectile {
 
+    /** In 1.16 kennt der Client nur die Spawn-Pakete der Vanilla-Arten; Architectury baut das passende Paket fuer Fabric und Forge. */
+    @Override
+    public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+        return me.shedaniel.architectury.networking.NetworkManager.createAddEntityPacket(this);
+    }
+
     public TntAppleEntity(EntityType<? extends TntAppleEntity> type, Level level) {
         super(type, level);
     }
