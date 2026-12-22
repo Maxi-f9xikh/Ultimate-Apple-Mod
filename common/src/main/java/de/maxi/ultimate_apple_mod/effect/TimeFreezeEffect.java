@@ -7,7 +7,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -67,7 +66,8 @@ public class TimeFreezeEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity caster, int amplifier) {
-        if (caster.level().isClientSide()) return;
+        if (caster.level().isClientSide() || caster.isDeadOrDying()) return;
+        FrozenMobCache.keepActive(caster.getServer(), caster.getUUID());
 
         List<LivingEntity> targets = caster.level().getEntitiesOfClass(
             LivingEntity.class,
@@ -103,15 +103,5 @@ public class TimeFreezeEffect extends MobEffect {
                     false, false, false));
             }
         }
-    }
-
-    /**
-     * removeAttributeModifiers() lost its entity parameter in MC 1.20.4, so we
-     * cannot unfreeze mobs here.  Cleanup is handled by the platform tick handlers
-     * (Forge PlayerTickEvent / Fabric ServerTickEvents) instead.
-     */
-    @Override
-    public void removeAttributeModifiers(AttributeMap attributeMap) {
-        super.removeAttributeModifiers(attributeMap);
     }
 }
