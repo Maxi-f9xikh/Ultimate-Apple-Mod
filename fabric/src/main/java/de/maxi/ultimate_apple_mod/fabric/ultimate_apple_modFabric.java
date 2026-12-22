@@ -28,8 +28,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
-import net.fabricmc.fabric.api.registry.FuelValueEvents;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.function.Function;
@@ -328,52 +326,11 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.MIXER_BLOCK_ENTITY           = () -> mixerBE;
         ModRegistries.MIXER_MENU_TYPE              = () -> mixerMenu;
 
-        // ── 6. Composter values ───────────────────────────────────────────────
-        ComposterBlock.COMPOSTABLES.put(rottenApple,        0.30f);
-        ComposterBlock.COMPOSTABLES.put(burntApple,         0.30f);
-        ComposterBlock.COMPOSTABLES.put(dirtApple,          0.30f);
-        ComposterBlock.COMPOSTABLES.put(tntApple,           0.30f);
-        ComposterBlock.COMPOSTABLES.put(coalApple,          0.30f);
-        ComposterBlock.COMPOSTABLES.put(bakedApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(roastedApple,       0.65f);
-        ComposterBlock.COMPOSTABLES.put(birne,              0.65f);
-        ComposterBlock.COMPOSTABLES.put(banana,             0.65f);
-        ComposterBlock.COMPOSTABLES.put(ModBlocks.BANANA_PEEL_ITEM, 0.30f);
-        ComposterBlock.COMPOSTABLES.put(blazeApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(honeyApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(moonApple,          0.65f);
-        ComposterBlock.COMPOSTABLES.put(ironApple,          0.65f);
-        ComposterBlock.COMPOSTABLES.put(copperApple,        0.65f);
-        ComposterBlock.COMPOSTABLES.put(exposedCopperApple, 0.65f);
-        ComposterBlock.COMPOSTABLES.put(weatheredCopperApple, 0.65f);
-        ComposterBlock.COMPOSTABLES.put(oxidizedCopperApple,  0.65f);
-        ComposterBlock.COMPOSTABLES.put(waxedCopperApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(waxedExposedCopperApple,  0.65f);
-        ComposterBlock.COMPOSTABLES.put(waxedWeatheredCopperApple,0.65f);
-        ComposterBlock.COMPOSTABLES.put(waxedOxidizedCopperApple, 0.65f);
-        ComposterBlock.COMPOSTABLES.put(lapislazuliApple,   0.65f);
-        ComposterBlock.COMPOSTABLES.put(redstoneApple,      0.65f);
-        ComposterBlock.COMPOSTABLES.put(emeraldApple,       0.65f);
-        ComposterBlock.COMPOSTABLES.put(diamondApple,       0.65f);
-        ComposterBlock.COMPOSTABLES.put(netheriteApple,     0.65f);
-        ComposterBlock.COMPOSTABLES.put(prismApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(timeFreezeApple,    0.65f);
-        ComposterBlock.COMPOSTABLES.put(voidApple,          0.65f);
-        ComposterBlock.COMPOSTABLES.put(enderPearlApple,    0.65f);
-        ComposterBlock.COMPOSTABLES.put(echoApple,          0.65f);
-        ComposterBlock.COMPOSTABLES.put(rewindApple,        0.65f);
-        ComposterBlock.COMPOSTABLES.put(longevityApple,     0.65f);
-        ComposterBlock.COMPOSTABLES.put(quantumApple,       0.65f);
-        ComposterBlock.COMPOSTABLES.put(witherApple,        0.65f);
-        ComposterBlock.COMPOSTABLES.put(dragonApple,        0.65f);
-        ComposterBlock.COMPOSTABLES.put(totemApple,         0.65f);
-        ComposterBlock.COMPOSTABLES.put(orchardApple,       0.85f);
+        // ── 6. Composter values: now item component "compostable", set in AppleProperties ───────────────────────────────────────────────
 
         // ── 7. Fuel values ────────────────────────────────────────────────────
-        // Coal Apple: registers as furnace fuel (Fabric doesn't call IForgeItem.getBurnTime).
-        FuelValueEvents.BUILD.register((fuels, context) -> fuels.add(coalApple, CoalAppleItem.BURN_TIME));
-        // Coal-infused shakes (isCoalFuel NBT tag) are handled by FurnaceFuelMixin
-        // so that only coal-mixed shakes are accepted as fuel, not all shakes.
+        // Fuel (Coal Apple, coal shakes): 26.3 uses the item component cooking_fuel,
+        // set in CoalAppleItem and ShakeItem.syncFuel - no registration needed.
 
         // ── 8. Creative tab ───────────────────────────────────────────────────
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, rl("ultimate_tab"),

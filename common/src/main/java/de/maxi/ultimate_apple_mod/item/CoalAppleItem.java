@@ -8,7 +8,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.FuelValues;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -43,17 +46,20 @@ public class CoalAppleItem extends Item {
      */
     public static final int MAX_BURN_TIME = 32_000;
 
+    /** Furnace fuel component with a fixed burn time and normal speed. */
+    public static CookingFuel fuel(int burnTime) {
+        return new CookingFuel(new ResolvableInt.Constant(burnTime), new ResolvableFloat.Constant(1.0f));
+    }
+
     public CoalAppleItem(Properties properties) {
-        super(properties);
+        // 26.3: furnace fuel is the item component cooking_fuel (no more getBurnTime hook / FuelValues)
+        super(properties.component(DataComponents.COOKING_FUEL, fuel(BURN_TIME)));
     }
 
     // ── Furnace fuel ─────────────────────────────────────────────────────────
     // Note: Forge calls this hook via its own extension; the @Override annotation is omitted
     // because vanilla Item does not declare this method.
 
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
-        return BURN_TIME;
-    }
 
     // ── Tooltip ──────────────────────────────────────────────────────────────
 

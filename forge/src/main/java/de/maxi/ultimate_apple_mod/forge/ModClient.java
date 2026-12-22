@@ -23,7 +23,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import de.maxi.ultimate_apple_mod.forge.block.ModBlocks;
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -46,14 +45,14 @@ public class ModClient {
     public static final KeyMapping FIRE_DRAGON_BREATH_KEY = new KeyMapping(
         "key.ultimate_apple_mod.fire_dragon_breath",
         InputConstants.Type.MOUSE,
-        GLFW.GLFW_MOUSE_BUTTON_LEFT,   // = 0  (left click)
+        InputConstants.MOUSE_BUTTON_LEFT,   // = 0  (left click)
         KEY_CATEGORY
     );
 
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
     public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
         "key.ultimate_apple_mod.open_settings",
-        GLFW.GLFW_KEY_UNKNOWN,
+        InputConstants.UNKNOWN.getValue(),
         KEY_CATEGORY
     );
 

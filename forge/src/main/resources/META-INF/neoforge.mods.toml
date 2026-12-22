@@ -1,11 +1,11 @@
-modLoader="javafml"
+﻿modLoader="javafml"
 loaderVersion = "[2,)"
 #issueTrackerURL = ""
 license = "Internet Systems Consortium (ISC) License"
 
 [[mods]]
 modId = "ultimate_apple_mod"
-version = "26.1.2_1.0.0"
+version = "26.3_1.0.0"
 displayName = "Ultimate Apples (UAM)"
 authors = "Maxi"
 description = """
@@ -21,21 +21,21 @@ logoBlur=false
 [[dependencies.ultimate_apple_mod]]
 modId = "neoforge"
 mandatory = true
-versionRange = "[26.1.2,)"
+versionRange = "[26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.ultimate_apple_mod]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.1.2,26.1.3)"
+versionRange = "[26.3,26.4)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.ultimate_apple_mod]]
 modId = "architectury"
 mandatory = true
-versionRange = "[20,)"
+versionRange = "[22,)"
 ordering = "AFTER"
 side = "BOTH"
 

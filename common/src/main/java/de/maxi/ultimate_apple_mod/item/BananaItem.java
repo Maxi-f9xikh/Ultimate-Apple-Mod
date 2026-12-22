@@ -21,7 +21,7 @@ public class BananaItem extends Item {
 
         ItemStack peel = new ItemStack(ModRegistries.BANANA_PEEL_ITEM.get());
         if (rest.isEmpty()) return peel;
-        if (!level.isClientSide() && !player.getInventory().add(peel)) player.drop(peel, false);
+        if (!level.isClientSide() && !player.getInventory().add(peel)) player.drop(peel, false, net.minecraft.util.Prediction.PREDICTED);
         return rest;
     }
 }

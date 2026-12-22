@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import org.lwjgl.glfw.GLFW;
 
 public class FabricModClient implements ClientModInitializer {
 
@@ -39,11 +38,11 @@ public class FabricModClient implements ClientModInitializer {
         FIRE_DRAGON_BREATH_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.fire_dragon_breath",
             InputConstants.Type.MOUSE,
-            GLFW.GLFW_MOUSE_BUTTON_LEFT,
+            InputConstants.MOUSE_BUTTON_LEFT,
             KEY_CATEGORY));
         OPEN_SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.open_settings",
-            GLFW.GLFW_KEY_UNKNOWN,
+            InputConstants.UNKNOWN.getValue(),
             KEY_CATEGORY));
 
         // ── Entity renderers ──────────────────────────────────────────────────

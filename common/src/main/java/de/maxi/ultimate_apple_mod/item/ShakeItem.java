@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
@@ -35,9 +36,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,13 +67,16 @@ public class ShakeItem extends Item {
     // ── Furnace fuel (coal-infused shake) ────────────────────────────────────
 
     /**
-     * A shake made with a Coal Apple can be used as furnace fuel.
-     * Burn time: {@value CoalAppleItem#SHAKE_BURN_TIME} ticks (100 items).
-     * Note: Forge calls this hook via its own extension; the @Override annotation is omitted
-     * because vanilla Item does not declare this method.
+     * A shake made with a Coal Apple can be used as furnace fuel. 26.3 has no getBurnTime hook any more:
+     * fuel is the item component cooking_fuel, set by {@link #syncFuel} from the tag (burn time: {@value CoalAppleItem#SHAKE_BURN_TIME}).
      */
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
-        return burnTimeOf(NbtCompat.getTag(stack));
+    public static void syncFuel(ItemStack stack) {
+        int burnTime = burnTimeOf(NbtCompat.getTag(stack));
+        if (burnTime > 0) {
+            if (!stack.has(DataComponents.COOKING_FUEL)) stack.set(DataComponents.COOKING_FUEL, CoalAppleItem.fuel(burnTime));
+        } else if (stack.has(DataComponents.COOKING_FUEL)) {
+            stack.remove(DataComponents.COOKING_FUEL);
+        }
     }
 
     /** Burn time in ticks stored in a shake's tag, 0 when the shake is no fuel. */
@@ -124,6 +127,7 @@ public class ShakeItem extends Item {
     /** Writes the shake down for the Shake Book, no matter how the player got it. */
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!stack.has(DataComponents.COOKING_FUEL)) syncFuel(stack); // shakes from older versions
         if (entity instanceof ServerPlayer player && level.getGameTime() % 10 == 0) {
             ShakeBook.discover(player, NbtCompat.getTag(stack));
         }
@@ -250,7 +254,7 @@ public class ShakeItem extends Item {
             ShakeBombEntity.performEnderTeleport(player, range);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                     && level.getRandom().nextFloat() < 0.003f) {
-                Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
+                Endermite endermite = new Endermite(EntityTypes.ENDERMITE, serverLevel);
                 endermite.snapTo(player.getX(), player.getY(), player.getZ(),
                     level.getRandom().nextFloat() * 360.0f, 0.0f);
                 serverLevel.addFreshEntity(endermite);

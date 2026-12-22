@@ -121,6 +121,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
                 ItemStack shake = new ItemStack(ModRegistries.SHAKE_ITEM.get());
                 NbtCompat.setTag(shake, be.pendingShakeTag.copy());
+                de.maxi.ultimate_apple_mod.item.ShakeItem.syncFuel(shake);
                 be.items.set(SLOT_OUTPUT, shake);
                 be.pendingShakeTag = null;
                 be.progress = 0;

@@ -1,6 +1,5 @@
 package de.maxi.ultimate_apple_mod.fabric.block;
 
-import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.item.AppleProperties;
@@ -30,11 +29,6 @@ public class ModBlocks {
                 @Override
                 public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
                     return new de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity(pos, state);
-                }
-
-                @Override
-                protected MapCodec<? extends BaseEntityBlock> codec() {
-                    throw new UnsupportedOperationException("MixerBlock codec not supported");
                 }
             });
         MIXER_ITEM = Registry.register(BuiltInRegistries.ITEM, mixer,

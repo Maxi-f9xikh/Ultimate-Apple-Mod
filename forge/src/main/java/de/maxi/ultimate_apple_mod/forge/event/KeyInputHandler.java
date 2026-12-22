@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,7 +15,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, value = Dist.CLIENT)
 public class KeyInputHandler {
@@ -28,7 +26,7 @@ public class KeyInputHandler {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (ModClient.OPEN_SETTINGS_KEY.consumeClick()) mc.setScreen(new ModConfigScreen(null));
+        if (ModClient.OPEN_SETTINGS_KEY.consumeClick()) mc.setScreenAndShow(new ModConfigScreen(null));
 
         // GLFW direct polling — bypasses KeyMapping.MAP entirely.
         // Both consumeClick() and isDown() are routed through MAP.get(key) and only
@@ -42,26 +40,14 @@ public class KeyInputHandler {
         // key.attack). matchesMouse(btn) checks the CURRENT user binding, so
         // rebinding to a different mouse button is also handled correctly.
         // Keyboard bindings have no MAP conflict → isDown() works fine there.
-        long window = Minecraft.getInstance().getWindow().handle();
-        boolean isFireDown = false;
-        boolean isBoundToMouse = false;
-        for (int btn = 0; btn <= 7; btn++) {
-            if (ModClient.FIRE_DRAGON_BREATH_KEY.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(btn, 0)))) {
-                isFireDown = GLFW.glfwGetMouseButton(window, btn) == GLFW.GLFW_PRESS;
-                isBoundToMouse = true;
-                break;
-            }
-        }
-        if (!isBoundToMouse) {
-            isFireDown = ModClient.FIRE_DRAGON_BREATH_KEY.isDown();
-        }
+        boolean isFireDown = de.maxi.ultimate_apple_mod.client.RawKey.isDown(ModClient.FIRE_DRAGON_BREATH_KEY);
         // The raw mouse state also reports clicks inside inventories and menus
-        if (isFireDown && !prevFireBreathDown && mc.screen == null) {
+        if (isFireDown && !prevFireBreathDown && mc.gui.screen() == null) {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
             var mainHand = mc.player.getMainHandItem();
             boolean holdingMeleeWeapon = mainHand.is(ItemTags.SWORDS)
-                || mainHand.getItem() instanceof AxeItem;
+                || mainHand.is(ItemTags.AXES);
 
             if (!(aimingAtEntity && holdingMeleeWeapon)) {
                 ClientPacketDistributor.sendToServer(new FireDragonBreathPayload());

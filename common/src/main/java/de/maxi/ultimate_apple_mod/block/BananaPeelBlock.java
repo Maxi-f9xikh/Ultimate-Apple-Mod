@@ -49,7 +49,7 @@ public class BananaPeelBlock extends Block {
 
     public BananaPeelBlock(Identifier id) {
         super(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id)).mapColor(MapColor.COLOR_YELLOW)
-            .noCollision().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
+            .noCollision().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.POPPED));
         registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
@@ -101,7 +101,7 @@ public class BananaPeelBlock extends Block {
         level.destroyBlock(pos, false);
         level.playSound(null, pos, SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, 1.0f, 1.5f);
         victim.setDeltaMovement(x / speed * SLIDE, HOP, z / speed * SLIDE);
-        victim.hurtMarked = true; // also sends the new speed to a player
+        victim.syncVelocity = true; // also sends the new speed to a player
         if (victim instanceof ServerPlayer player) {
             TntAppleItem.grantAdvancement(player, "slip_yourself");
         } else {

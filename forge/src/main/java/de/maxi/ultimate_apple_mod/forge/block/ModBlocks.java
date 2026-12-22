@@ -3,7 +3,6 @@ import java.util.function.Supplier;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 
-import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.item.AppleProperties;
@@ -33,12 +32,6 @@ public class ModBlocks {
             @Override
             public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
                 return new MixerBlockEntity(pos, state);
-            }
-
-            @Override
-            protected MapCodec<? extends BaseEntityBlock> codec() {
-                // Codec not needed for this modded block; serialization uses the registry key.
-                throw new UnsupportedOperationException("MixerBlock codec not supported");
             }
         });
 
