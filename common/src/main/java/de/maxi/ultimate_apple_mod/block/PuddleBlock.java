@@ -66,7 +66,7 @@ public class PuddleBlock extends Block implements EntityBlock {
         String other = otherIngredient(shake.getString(ShakeBook.INGREDIENTS));
         if (other == null) return;
         ServerLevel level = player.serverLevel();
-        BlockPos pos = findPlace(level, player);
+        BlockPos pos = findPlace(level, player, ModRegistries.PUDDLE.get().defaultBlockState());
         if (pos == null) return;
 
         level.setBlock(pos, ModRegistries.PUDDLE.get().defaultBlockState()
@@ -83,14 +83,14 @@ public class PuddleBlock extends Block implements EntityBlock {
         return ids[0].equals(BANANA) ? ids[1] : ids[1].equals(BANANA) ? ids[0] : null;
     }
 
-    /** The ground below the player, or right next to it if there is something in the way. */
+    /** Where the block fits on the ground below the player, or right next to it if there is something in the way. */
     @Nullable
-    private static BlockPos findPlace(ServerLevel level, ServerPlayer player) {
+    static BlockPos findPlace(ServerLevel level, ServerPlayer player, BlockState state) {
         for (BlockPos start : BlockPos.withinManhattan(player.blockPosition(), 1, 0, 1)) {
             for (int down = 0; down <= MAX_DROP; down++) {
                 BlockPos pos = start.below(down);
                 if (!level.isEmptyBlock(pos)) break;
-                if (isGround(level, pos.below())) {
+                if (state.canSurvive(level, pos)) {
                     if (level.mayInteract(player, pos)) return pos;
                     break;
                 }
