@@ -5,7 +5,7 @@ license = "Internet Systems Consortium (ISC) License"
 
 [[mods]]
 modId = "ultimate_apple_mod"
-version = "1.21.1_1.0.0"
+version = "1.21.1_1.1.0"
 displayName = "Ultimate Apples (UAM)"
 authors = "Maxi"
 description = """
