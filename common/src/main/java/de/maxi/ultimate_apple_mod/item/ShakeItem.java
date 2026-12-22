@@ -120,6 +120,11 @@ public class ShakeItem extends Item {
     /** Writes the shake down for the Shake Book, no matter how the player got it. */
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        // Coal shakes from older versions have no cooking_fuel component yet
+        if (!stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL)) {
+            int burn = burnTimeOf(NbtCompat.getTag(stack));
+            if (burn > 0) stack.set(net.minecraft.core.component.DataComponents.COOKING_FUEL, CoalAppleItem.fuel(burn));
+        }
         if (entity instanceof ServerPlayer player && level.getGameTime() % 10 == 0) {
             ShakeBook.discover(player, NbtCompat.getTag(stack));
         }
