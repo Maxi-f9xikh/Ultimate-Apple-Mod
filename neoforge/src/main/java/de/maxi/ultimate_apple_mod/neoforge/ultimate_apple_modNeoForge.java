@@ -3,15 +3,18 @@ package de.maxi.ultimate_apple_mod.neoforge;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
+import de.maxi.ultimate_apple_mod.effect.MagnetEffect;
 import de.maxi.ultimate_apple_mod.effect.TimeFreezeEffect;
 import de.maxi.ultimate_apple_mod.effect.TotemProtectionEffect;
 import de.maxi.ultimate_apple_mod.item.LapislazuliAppleItem;
 import de.maxi.ultimate_apple_mod.item.PrismAppleItem;
 import de.maxi.ultimate_apple_mod.item.QuantumAppleItem;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.TotemAppleItem;
 import de.maxi.ultimate_apple_mod.item.VoidAppleItem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.neoforge.block.MixerBlockEntity;
 import de.maxi.ultimate_apple_mod.neoforge.block.ModBlocks;
 import de.maxi.ultimate_apple_mod.neoforge.network.NetworkHandler;
@@ -98,6 +101,9 @@ public final class ultimate_apple_modNeoForge {
     public static final DeferredHolder<MobEffect, MobEffect> TIME_FREEZE_EFFECT =
         EFFECTS.register("time_freeze", TimeFreezeEffect::new);
 
+    public static final DeferredHolder<MobEffect, MobEffect> MAGNET_EFFECT =
+        EFFECTS.register("magnet", MagnetEffect::new);
+
     // ── Menu Types ────────────────────────────────────────────────────────────
 
     public static final DeferredHolder<MenuType<?>, MenuType<MixerMenu>> MIXER_MENU_TYPE =
@@ -108,6 +114,11 @@ public final class ultimate_apple_modNeoForge {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MixerBlockEntity>> MIXER_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("mixer", () -> BlockEntityType.Builder
             .of(MixerBlockEntity::new, ModBlocks.MIXER.get())
+            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PuddleBlockEntity>> PUDDLE_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("puddle", () -> BlockEntityType.Builder
+            .of(PuddleBlockEntity::new, ModBlocks.PUDDLE.get())
             .build(null));
 
     // ── Entity Types ─────────────────────────────────────────────────────────
@@ -485,6 +496,14 @@ public final class ultimate_apple_modNeoForge {
                 .build())
             .stacksTo(64)));
 
+    public static final DeferredHolder<Item, Item> MAGNET_APPLE = ITEMS.register("magnet_apple", () ->
+        new Item(new Item.Properties()
+            .food(new FoodProperties.Builder()
+                .nutrition(4).saturationMod(0.4f).alwaysEat()
+                .effect(() -> new MobEffectInstance(MAGNET_EFFECT.get(), 20 * 300, 0), 1.0f)
+                .build())
+            .stacksTo(64)));
+
     // ── Longevity Apple ───────────────────────────────────────────────────────
 
     public static final DeferredHolder<Item, Item> LONGEVITY_APPLE = ITEMS.register("longevity_apple", () ->
@@ -502,6 +521,14 @@ public final class ultimate_apple_modNeoForge {
 
     public static final DeferredHolder<Item, Item> PRISM_APPLE =
         ITEMS.register("prism_apple", PrismAppleItem::new);
+
+    // ── Rainbow Apples ───────────────────────────────────────────────────────
+
+    public static final DeferredHolder<Item, Item> RAINBOW_APPLE =
+        ITEMS.register("rainbow_apple", () -> new RainbowAppleItem(false));
+
+    public static final DeferredHolder<Item, Item> ENCHANTED_RAINBOW_APPLE =
+        ITEMS.register("enchanted_rainbow_apple", () -> new RainbowAppleItem(true));
 
     // ── Banana ───────────────────────────────────────────────────────────────
 
@@ -569,8 +596,11 @@ public final class ultimate_apple_modNeoForge {
                 output.accept(QUANTUM_APPLE.get());
                 output.accept(VOID_APPLE.get());
                 output.accept(TIME_FREEZE_APPLE.get());
+                output.accept(MAGNET_APPLE.get());
                 output.accept(LONGEVITY_APPLE.get());
                 output.accept(PRISM_APPLE.get());
+                output.accept(RAINBOW_APPLE.get());
+                output.accept(ENCHANTED_RAINBOW_APPLE.get());
                 output.accept(BANANA.get());
                 output.accept(ModBlocks.BANANA_PEEL_ITEM.get());
                 output.accept(CUP_ITEM.get());
@@ -608,6 +638,7 @@ public final class ultimate_apple_modNeoForge {
         ModRegistries.LIFESTEAL          = LIFESTEAL_EFFECT;
         ModRegistries.TOTEM_PROTECTION   = TOTEM_PROTECTION_EFFECT;
         ModRegistries.TIME_FREEZE        = TIME_FREEZE_EFFECT;
+        ModRegistries.MAGNET             = MAGNET_EFFECT;
 
         // ── Items ─────────────────────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = DIAMOND_APPLE;
@@ -648,8 +679,13 @@ public final class ultimate_apple_modNeoForge {
         ModRegistries.QUANTUM_APPLE                = QUANTUM_APPLE;
         ModRegistries.VOID_APPLE                   = VOID_APPLE;
         ModRegistries.TIME_FREEZE_APPLE            = TIME_FREEZE_APPLE;
+        ModRegistries.MAGNET_APPLE                 = MAGNET_APPLE;
         ModRegistries.LONGEVITY_APPLE              = LONGEVITY_APPLE;
         ModRegistries.PRISM_APPLE                  = PRISM_APPLE;
+        ModRegistries.RAINBOW_APPLE                = RAINBOW_APPLE;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE      = ENCHANTED_RAINBOW_APPLE;
+        ModRegistries.RAINBOW_APPLE_RECIPE         = ModRecipes.RAINBOW_APPLE::get;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = ModRecipes.ENCHANTED_RAINBOW_APPLE::get;
         ModRegistries.BANANA                       = BANANA;
         ModRegistries.CUP_ITEM                     = CUP_ITEM;
         ModRegistries.SHAKE_ITEM                   = SHAKE_ITEM;
@@ -664,6 +700,8 @@ public final class ultimate_apple_modNeoForge {
 
         // ── Block + BlockEntity + Menu ────────────────────────────────────────
         ModRegistries.MIXER_BLOCK_ENTITY = beSupplier;
+        ModRegistries.PUDDLE              = ModBlocks.PUDDLE;
+        ModRegistries.PUDDLE_BLOCK_ENTITY = PUDDLE_BLOCK_ENTITY::get;
         ModRegistries.MIXER_MENU_TYPE    = menuSupplier;
         ModRegistries.MIXER              = ModBlocks.MIXER;
         ModRegistries.MIXER_ITEM         = ModBlocks.MIXER_ITEM;
@@ -720,6 +758,9 @@ public final class ultimate_apple_modNeoForge {
             ComposterBlock.COMPOSTABLES.put(NETHERITE_APPLE.get(),    0.65f);
             ComposterBlock.COMPOSTABLES.put(PRISM_APPLE.get(),        0.65f);
             ComposterBlock.COMPOSTABLES.put(TIME_FREEZE_APPLE.get(),  0.65f);
+            ComposterBlock.COMPOSTABLES.put(MAGNET_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(RAINBOW_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(ENCHANTED_RAINBOW_APPLE.get(), 0.65f);
             ComposterBlock.COMPOSTABLES.put(VOID_APPLE.get(),         0.65f);
             ComposterBlock.COMPOSTABLES.put(ENDER_PEARL_APPLE.get(),  0.65f);
             ComposterBlock.COMPOSTABLES.put(ECHO_APPLE.get(),         0.65f);
