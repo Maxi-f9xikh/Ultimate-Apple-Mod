@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import de.maxi.ultimate_apple_mod.item.TntAppleItem;
@@ -84,7 +84,7 @@ public class EnderPearlAppleItem extends Item {
                     // 5 % Chance eine Endermite am Zielort zu spawnen (wie bei vanilla Enderperle)
                     if (level instanceof ServerLevel serverLevel
                             && level.getRandom().nextFloat() < 0.05f) {
-                        Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
+                        Endermite endermite = new Endermite(EntityTypes.ENDERMITE, serverLevel);
                         endermite.snapTo(
                             teleportPos.getX() + 0.5,
                             teleportPos.getY(),

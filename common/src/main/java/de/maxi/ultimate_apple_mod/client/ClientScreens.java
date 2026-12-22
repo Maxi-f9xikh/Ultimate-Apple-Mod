@@ -7,7 +7,7 @@ import net.minecraft.world.InteractionHand;
 public final class ClientScreens {
 
     public static void openShakeBook(InteractionHand hand) {
-        Minecraft.getInstance().setScreen(new ShakeBookScreen(hand));
+        Minecraft.getInstance().setScreenAndShow(new ShakeBookScreen(hand));
     }
 
     private ClientScreens() {}

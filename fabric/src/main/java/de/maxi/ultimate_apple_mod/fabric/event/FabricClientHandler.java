@@ -30,7 +30,7 @@ public class FabricClientHandler {
 
         // ── Client tick: keybind polling + CurseOfRotten pose fix ────────────
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.setScreen(new ModConfigScreen(null));
+            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.setScreenAndShow(new ModConfigScreen(null));
             if (client.player == null) return;
             Player player = client.player;
 
@@ -49,7 +49,7 @@ public class FabricClientHandler {
                 isFireDown = FabricModClient.FIRE_DRAGON_BREATH_KEY.isDown();
             }
             // The raw mouse state also reports clicks inside inventories and menus
-            if (isFireDown && !prevFireBreathDown && client.screen == null) {
+            if (isFireDown && !prevFireBreathDown && client.gui.screen() == null) {
                 boolean aimingAtEntity = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult;
                 var mainHand = player.getMainHandItem();
                 boolean holdingMelee = mainHand.is(net.minecraft.tags.ItemTags.SWORDS)

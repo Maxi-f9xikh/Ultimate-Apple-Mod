@@ -25,7 +25,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
@@ -250,7 +250,7 @@ public class ShakeItem extends Item {
             ShakeBombEntity.performEnderTeleport(player, range);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                     && level.getRandom().nextFloat() < 0.003f) {
-                Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
+                Endermite endermite = new Endermite(EntityTypes.ENDERMITE, serverLevel);
                 endermite.snapTo(player.getX(), player.getY(), player.getZ(),
                     level.getRandom().nextFloat() * 360.0f, 0.0f);
                 serverLevel.addFreshEntity(endermite);

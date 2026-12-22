@@ -28,7 +28,7 @@ public class KeyInputHandler {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (ModClient.OPEN_SETTINGS_KEY.consumeClick()) mc.setScreen(new ModConfigScreen(null));
+        if (ModClient.OPEN_SETTINGS_KEY.consumeClick()) mc.setScreenAndShow(new ModConfigScreen(null));
 
         // GLFW direct polling — bypasses KeyMapping.MAP entirely.
         // Both consumeClick() and isDown() are routed through MAP.get(key) and only
@@ -56,7 +56,7 @@ public class KeyInputHandler {
             isFireDown = ModClient.FIRE_DRAGON_BREATH_KEY.isDown();
         }
         // The raw mouse state also reports clicks inside inventories and menus
-        if (isFireDown && !prevFireBreathDown && mc.screen == null) {
+        if (isFireDown && !prevFireBreathDown && mc.gui.screen() == null) {
             // Rising edge: key was just pressed this tick
             boolean aimingAtEntity = mc.hitResult instanceof EntityHitResult;
             var mainHand = mc.player.getMainHandItem();
