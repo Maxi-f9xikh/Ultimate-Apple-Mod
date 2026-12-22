@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
+import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.config.ModOption;
@@ -263,6 +264,9 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
 
         CompoundTag tag = getShakeTag();
         boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
+        boolean isMagnet = Magnet.isIn(tag);
+        // First what lies there already, an explosion would destroy it
+        if (isMagnet) Magnet.shakeLanded(this, getOwner(), 0);
 
         if (isTntExplosion) {
             // Real TNT explosion — power from NBT (4.8 standard, 8.0 with Longevity).
@@ -270,6 +274,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             float power = (tag != null && tag.contains("tntExplosionPower"))
                 ? tag.getFloat("tntExplosionPower") : 4.8f;
             level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
+            if (isMagnet) Magnet.shakeLanded(this, getOwner(), power);
+            else Magnet.exploded(this, getOwner(), power);
         } else {
             // Normal shake bomb splash VFX
             sl.sendParticles(ParticleTypes.SPLASH,

@@ -93,6 +93,9 @@
     "ultimate_apple_mod:time_freeze_apple": {
       "chance": 0.65
     },
+    "ultimate_apple_mod:magnet_apple": {
+      "chance": 0.65
+    },
     "ultimate_apple_mod:void_apple": {
       "chance": 0.65
     },

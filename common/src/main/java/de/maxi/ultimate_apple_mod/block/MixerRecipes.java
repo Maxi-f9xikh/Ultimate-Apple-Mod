@@ -299,6 +299,11 @@ public final class MixerRecipes {
             new EffectData(mod("time_freeze"), 20 * 30, 0) // Time Freeze, 30s base
         ), 0, false, false);
 
+        // Thrown, it also collects items at the impact (see Magnet)
+        register("magnet_apple", List.of(
+            new EffectData(mod("magnet"), 20 * 300, 0)
+        ), 0, false, false);
+
         // Quantum Apple is intentionally not added to the Mixer — its whole point
         // is unpredictability, which doesn't map to a deterministic shake contribution.
 

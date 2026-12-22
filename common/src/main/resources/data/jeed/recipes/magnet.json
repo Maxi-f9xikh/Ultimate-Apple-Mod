@@ -1,0 +1,7 @@
+{
+  "type": "jeed:effect_provider",
+  "effect": "ultimate_apple_mod:magnet",
+  "providers": [
+    { "item": "ultimate_apple_mod:magnet_apple" }
+  ]
+}

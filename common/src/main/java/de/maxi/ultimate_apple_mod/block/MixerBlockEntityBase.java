@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -102,7 +103,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MixerBlockEntityBase be) {
         if (be.pendingShakeTag != null) {
-            boolean cupPresent  = be.items.get(SLOT_CUP).getItem() instanceof CupItem;
+            boolean cupPresent  = be.hasCup();
             boolean ing1Present = !be.items.get(SLOT_ING1).isEmpty();
             boolean ing2Present = !be.items.get(SLOT_ING2).isEmpty();
             if (!cupPresent || !ing1Present || !ing2Present) {
@@ -128,7 +129,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             }
             be.setChanged();
         } else {
-            if (state.getValue(MixerBlock.MIXING)) be.stateDirty = true;
+            if (state.getValue(MixerBlock.MIXING) || state.getValue(MixerBlock.HAS_JAR) != be.hasCup()) be.stateDirty = true;
             if (be.canStartMix()) {
                 be.pendingShakeTag = mix(be.items.get(SLOT_ING1), be.items.get(SLOT_ING2), level.getRandom());
                 be.progress = 0;
@@ -152,13 +153,6 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
         if (be.mixTime > 0 && !be.humming) MixerSounds.start(be);
         be.humming = be.mixTime > 0;
-
-        // The liquid belongs to the block model, a rainbow only moves if that is built again
-        if ((ShakeColors.isRainbow(be.liquidTop) || ShakeColors.isRainbow(be.liquidBottom))
-                && state.getValue(MixerBlock.HAS_SHAKE) && ModOption.MIXER_ANIMATION.isOn()
-                && level.getGameTime() % 4 == 0) {
-            level.sendBlockUpdated(pos, state, state, 0);
-        }
     }
 
     public boolean isMixing()         { return mixTime > 0; }
@@ -166,20 +160,30 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     public int getTicksSinceMixing()  { return ticksSinceMixing; }
     public ItemStack getShownFirst()  { return shownFirst; }
     public ItemStack getShownSecond() { return shownSecond; }
-    public int getLiquidTop()         { return ShakeColors.now(liquidTop); }
-    public int getLiquidBottom()      { return ShakeColors.now(liquidBottom); }
+    public int getLiquidTop()         { return ShakeColors.plain(liquidTop); }
+    public boolean isTopRainbow()     { return ShakeColors.isRainbow(liquidTop); }
+    public boolean isBottomRainbow()  { return ShakeColors.isRainbow(liquidBottom); }
+    public int getLiquidBottom()      { return ShakeColors.plain(liquidBottom); }
 
     public MixerMotion motion(float partialTick) {
         return new MixerMotion(Math.min(progress + partialTick, mixTime), mixTime);
     }
 
+    private boolean hasCup() {
+        return hasCup(this);
+    }
+
+    /** Without a cup there is nothing the ingredients could be put into. */
+    static boolean hasCup(Container mixer) {
+        return mixer.getItem(SLOT_CUP).getItem() instanceof CupItem;
+    }
+
     private boolean canStartMix() {
         if (pendingShakeTag != null) return false;
         if (!items.get(SLOT_OUTPUT).isEmpty()) return false;
-        ItemStack cup  = items.get(SLOT_CUP);
         ItemStack ing1 = items.get(SLOT_ING1);
         ItemStack ing2 = items.get(SLOT_ING2);
-        if (!(cup.getItem() instanceof CupItem)) return false;
+        if (!hasCup()) return false;
         if (ing1.isEmpty() || ing2.isEmpty()) return false;
         if (ing1.getItem() == ing2.getItem()) return false;
         if (MixerRecipes.areIncompatible(ing1, ing2)) return false;
@@ -343,8 +347,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     }
 
     private void syncBlockState(Level level, BlockPos pos, BlockState state) {
-        boolean hasJar   = (pendingShakeTag != null) || !items.get(SLOT_CUP).isEmpty()
-                         || !items.get(SLOT_ING1).isEmpty() || !items.get(SLOT_ING2).isEmpty();
+        boolean hasJar   = hasCup();
         boolean hasShake = !items.get(SLOT_OUTPUT).isEmpty();
         BlockState newState = state
                 .setValue(MixerBlock.HAS_JAR,   hasJar)
@@ -446,12 +449,12 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             case SLOT_CUP    -> stack.getItem() instanceof CupItem && items.get(SLOT_CUP).isEmpty()
                              && items.get(SLOT_OUTPUT).isEmpty() && pendingShakeTag == null;
             case SLOT_ING1   -> {
-                if (MixerRecipes.getContribution(stack).isEmpty()) yield false;
+                if (!hasCup() || MixerRecipes.getContribution(stack).isEmpty()) yield false;
                 ItemStack ing2 = items.get(SLOT_ING2);
                 yield ing2.isEmpty() || (ing2.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing2));
             }
             case SLOT_ING2   -> {
-                if (MixerRecipes.getContribution(stack).isEmpty()) yield false;
+                if (!hasCup() || MixerRecipes.getContribution(stack).isEmpty()) yield false;
                 ItemStack ing1 = items.get(SLOT_ING1);
                 yield ing1.isEmpty() || (ing1.getItem() != stack.getItem() && !MixerRecipes.areIncompatible(stack, ing1));
             }

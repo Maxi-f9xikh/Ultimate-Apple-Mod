@@ -24,12 +24,9 @@ public final class ShakeColors {
     public static final int DEFAULT_TOP    = 0xA0D737;
     public static final int DEFAULT_BOTTOM = 0x78B928;
 
-    /** Not colours but marks (above 24 bits): this layer runs through all colours, see {@link #now}. */
+    /** White with a mark above the 24 bits: this layer shows all colours of the rainbow. White is always on top. */
     private static final int RAINBOW           = 0x1FFFFFF;
     private static final int ENCHANTED_RAINBOW = 0x2FFFFFF;
-
-    /** Milliseconds a rainbow takes for all colours, as long as the texture of the apple. */
-    private static final int RAINBOW_TIME = 4800;
 
     private static final Map<String, Integer> COLORS = new HashMap<>();
 
@@ -76,6 +73,7 @@ public final class ShakeColors {
         put("quantum_apple",     0xE0509C);
         put("void_apple",        0x451068);
         put("time_freeze_apple", 0x9FD2F6);
+        put("magnet_apple",      0xB8323E);
         put("longevity_apple",   0xA9C22C);
         put("prism_apple",       0x66CDB6);
         put("rainbow_apple",           RAINBOW);
@@ -109,12 +107,20 @@ public final class ShakeColors {
         return color >>> 24 != 0;
     }
 
-    /** The colour a layer has at this moment; only a rainbow changes. */
-    public static int now(int color) {
-        if (!isRainbow(color)) return color;
-        float hue = System.currentTimeMillis() % RAINBOW_TIME / (float) RAINBOW_TIME;
-        if (color == ENCHANTED_RAINBOW) hue = (hue + 0.5f) % 1; // so that both together are two colours
-        return Mth.hsvToRgb(hue, 0.65f, 1) & 0xFFFFFF;
+    /** The colour to tint a layer with. A rainbow has all colours in its texture, white leaves them as they are. */
+    public static int plain(int color) {
+        return color & 0xFFFFFF;
+    }
+
+    /** Colour of a rainbow at a place, 0 to 1 is once through all colours. */
+    public static int rainbow(float place) {
+        return Mth.hsvToRgb(Mth.frac(place), 0.62f, 1) & 0xFFFFFF;
+    }
+
+    /** For the item model: 0 = normal shake, 0.5 = the upper layer is a rainbow, 1 = both are. */
+    public static float rainbowLayers(ItemStack shake) {
+        CompoundTag tag = NbtCompat.getTag(shake);
+        return !isRainbow(top(tag)) ? 0 : isRainbow(bottom(tag)) ? 1 : 0.5f;
     }
 
     public static int top(@Nullable CompoundTag shakeTag) {
@@ -129,8 +135,8 @@ public final class ShakeColors {
     public static int itemTint(ItemStack shake, int layer) {
         if (layer < 1 || layer > 3) return -1;
         CompoundTag tag = NbtCompat.getTag(shake);
-        int top = now(top(tag));
-        int bottom = now(bottom(tag));
+        int top = plain(top(tag));
+        int bottom = plain(bottom(tag));
         int color = switch (layer) {
             case 1  -> foam(top, bottom);
             case 2  -> top;

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
+import de.maxi.ultimate_apple_mod.effect.MagnetEffect;
 import de.maxi.ultimate_apple_mod.effect.TimeFreezeEffect;
 import de.maxi.ultimate_apple_mod.effect.TotemProtectionEffect;
 import de.maxi.ultimate_apple_mod.item.LapislazuliAppleItem;
@@ -96,6 +97,9 @@ public final class ultimate_apple_modForge {
 
     public static final DeferredHolder<MobEffect, MobEffect> TIME_FREEZE_EFFECT =
         EFFECTS.register("time_freeze", TimeFreezeEffect::new);
+
+    public static final DeferredHolder<MobEffect, MobEffect> MAGNET_EFFECT =
+        EFFECTS.register("magnet", MagnetEffect::new);
 
     // ── Menu Types ────────────────────────────────────────────────────────────
 
@@ -484,6 +488,14 @@ public final class ultimate_apple_modForge {
                 .build())
             .stacksTo(64)));
 
+    public static final Supplier<Item> MAGNET_APPLE = ITEMS.register("magnet_apple", () ->
+        new Item(new Item.Properties()
+            .food(new FoodProperties.Builder()
+                .nutrition(4).saturationModifier(0.4f).alwaysEdible()
+                .effect(new MobEffectInstance(MAGNET_EFFECT, 20 * 300, 0), 1.0f)
+                .build())
+            .stacksTo(64)));
+
     // ── Longevity Apple ───────────────────────────────────────────────────────
 
     public static final Supplier<Item> LONGEVITY_APPLE = ITEMS.register("longevity_apple", () ->
@@ -576,6 +588,7 @@ public final class ultimate_apple_modForge {
                 output.accept(QUANTUM_APPLE.get());
                 output.accept(VOID_APPLE.get());
                 output.accept(TIME_FREEZE_APPLE.get());
+                output.accept(MAGNET_APPLE.get());
                 output.accept(LONGEVITY_APPLE.get());
                 output.accept(PRISM_APPLE.get());
                 output.accept(RAINBOW_APPLE.get());
@@ -616,6 +629,7 @@ public final class ultimate_apple_modForge {
         ModRegistries.LIFESTEAL          = () -> LIFESTEAL_EFFECT;
         ModRegistries.TOTEM_PROTECTION   = () -> TOTEM_PROTECTION_EFFECT;
         ModRegistries.TIME_FREEZE        = () -> TIME_FREEZE_EFFECT;
+        ModRegistries.MAGNET             = () -> MAGNET_EFFECT;
 
         // ── Items ─────────────────────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = DIAMOND_APPLE;
@@ -656,6 +670,7 @@ public final class ultimate_apple_modForge {
         ModRegistries.QUANTUM_APPLE                = QUANTUM_APPLE;
         ModRegistries.VOID_APPLE                   = VOID_APPLE;
         ModRegistries.TIME_FREEZE_APPLE            = TIME_FREEZE_APPLE;
+        ModRegistries.MAGNET_APPLE                 = MAGNET_APPLE;
         ModRegistries.LONGEVITY_APPLE              = LONGEVITY_APPLE;
         ModRegistries.PRISM_APPLE                  = PRISM_APPLE;
         ModRegistries.RAINBOW_APPLE                = RAINBOW_APPLE;

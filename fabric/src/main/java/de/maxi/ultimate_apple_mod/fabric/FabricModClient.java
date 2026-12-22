@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -59,6 +61,8 @@ public class FabricModClient implements ClientModInitializer {
             net.minecraft.client.renderer.RenderType.cutoutMipped());
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
+        ItemProperties.register(ModRegistries.SHAKE_ITEM.get(), ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "rainbow"),
+            (stack, level, entity, seed) -> ShakeColors.rainbowLayers(stack));
         ColorProviderRegistry.ITEM.register(ShakeColors::itemTint, ModRegistries.SHAKE_ITEM.get());
         ColorProviderRegistry.BLOCK.register(
             (state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),

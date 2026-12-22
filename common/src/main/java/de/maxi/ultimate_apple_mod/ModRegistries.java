@@ -24,6 +24,7 @@ public class ModRegistries {
     public static Supplier<Holder<MobEffect>> LIFESTEAL;
     public static Supplier<Holder<MobEffect>> TOTEM_PROTECTION;
     public static Supplier<Holder<MobEffect>> TIME_FREEZE;
+    public static Supplier<Holder<MobEffect>> MAGNET;
 
     // ── Items ─────────────────────────────────────────────────────────────────
     public static Supplier<Item> DIAMOND_APPLE;
@@ -64,6 +65,7 @@ public class ModRegistries {
     public static Supplier<Item> QUANTUM_APPLE;
     public static Supplier<Item> VOID_APPLE;
     public static Supplier<Item> TIME_FREEZE_APPLE;
+    public static Supplier<Item> MAGNET_APPLE;
     public static Supplier<Item> LONGEVITY_APPLE;
     public static Supplier<Item> PRISM_APPLE;
     public static Supplier<Item> RAINBOW_APPLE;

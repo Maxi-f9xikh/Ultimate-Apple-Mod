@@ -10,6 +10,8 @@ import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -106,6 +108,9 @@ public class ModClient {
         event.enqueueWork(() -> {
             // Mixer uses custom transparent glass textures → needs cutout render type
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIXER.get(), RenderType.cutoutMipped());
+            // Shakes with a rainbow use another model
+            ItemProperties.register(ultimate_apple_modForge.SHAKE_ITEM.get(), ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "rainbow"),
+                (stack, level, entity, seed) -> ShakeColors.rainbowLayers(stack));
         });
     }
 }
