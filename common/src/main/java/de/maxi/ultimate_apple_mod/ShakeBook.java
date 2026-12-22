@@ -133,7 +133,7 @@ public final class ShakeBook {
     public static void onJoin(ServerPlayer player) {
         if (!ModOption.START_BOOK.isOn() || !PlayerAppleData.get().markBookGiven(player.getUUID())) return;
         ItemStack book = new ItemStack(ModRegistries.SHAKE_BOOK.get());
-        if (!player.getInventory().add(book)) player.drop(book, false);
+        if (!player.getInventory().add(book)) player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 
     // ── Book ───────────────────────────────────────────────────────────────

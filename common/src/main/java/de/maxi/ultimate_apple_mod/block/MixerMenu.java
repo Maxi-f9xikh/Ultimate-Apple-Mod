@@ -33,7 +33,7 @@ public class MixerMenu extends AbstractContainerMenu {
         // ── Mixer slots ─────────────────────────────────────────────────────
 
         // Slot 0 – Cup (accepts only CupItem)
-        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_CUP, 26, 35) {
+        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_CUP, 26, 35, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof CupItem;
@@ -41,7 +41,7 @@ public class MixerMenu extends AbstractContainerMenu {
         });
 
         // Slot 1 – Ingredient 1 (accepts any mixable item)
-        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING1, 62, 17) {
+        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING1, 62, 17, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return MixerRecipes.getContribution(stack).isPresent();
@@ -49,7 +49,7 @@ public class MixerMenu extends AbstractContainerMenu {
         });
 
         // Slot 2 – Ingredient 2
-        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING2, 62, 53) {
+        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING2, 62, 53, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return MixerRecipes.getContribution(stack).isPresent();
@@ -57,27 +57,15 @@ public class MixerMenu extends AbstractContainerMenu {
         });
 
         // Slot 3 – Output (extract only) — position matches MixerScreen.OUT_X/OUT_Y
-        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_OUTPUT, MixerScreen.OUT_X, MixerScreen.OUT_Y) {
+        addSlot(new Slot(container, MixerBlockEntityBase.SLOT_OUTPUT, MixerScreen.OUT_X, MixerScreen.OUT_Y, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
 
-        // ── Player inventory (3 rows × 9) ───────────────────────────────────
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInv,
-                    col + row * 9 + 9,
-                    8 + col * 18,
-                    84 + row * 18));
-            }
-        }
-
-        // ── Player hotbar (9 slots) ──────────────────────────────────────────
-        for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
-        }
+        // ── Player inventory (3 rows × 9) and hotbar ─────────────────────────
+        addStandardInventorySlots(playerInv, 8, 84);
     }
 
     // ── Client-side constructor (called via IForgeMenuType) ───────────────

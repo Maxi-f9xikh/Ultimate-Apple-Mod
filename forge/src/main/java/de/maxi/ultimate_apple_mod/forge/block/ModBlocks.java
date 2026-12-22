@@ -35,11 +35,6 @@ public class ModBlocks {
                 return new MixerBlockEntity(pos, state);
             }
 
-            @Override
-            protected MapCodec<? extends BaseEntityBlock> codec() {
-                // Codec not needed for this modded block; serialization uses the registry key.
-                throw new UnsupportedOperationException("MixerBlock codec not supported");
-            }
         });
 
     /** Block item that places the mixer — goes in all item registries. */

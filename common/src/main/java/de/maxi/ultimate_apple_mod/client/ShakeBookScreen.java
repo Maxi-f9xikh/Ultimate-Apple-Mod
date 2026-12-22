@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -89,14 +89,15 @@ public class ShakeBookScreen extends Screen {
     // ── Drawing ────────────────────────────────────────────────────────────
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         readBook();
         Item chosen = ingredients.get(selected);
 
@@ -155,7 +156,7 @@ public class ShakeBookScreen extends Screen {
     /** Items cannot be drawn in another colour, so this draws the layers of the shake one by one. */
     private static void drawUnknownShake(GuiGraphicsExtractor graphics, int x, int y) {
         for (int layer = 0; layer < SHAKE_LAYERS.size(); layer++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SHAKE_LAYERS.get(layer), x, y, 0, 0, 16, 16, 16, 16,
+            graphics.blit(GuiPipeline.TEXTURED, SHAKE_LAYERS.get(layer), x, y, 0, 0, 16, 16, 16, 16,
                 ARGB.multiply(ShakeColors.itemTint(ItemStack.EMPTY, layer), UNKNOWN));
         }
     }
@@ -242,7 +243,7 @@ public class ShakeBookScreen extends Screen {
         int cell = Math.max(cellAt(event.x(), event.y(), LEFT_PAGE), cellAt(event.x(), event.y(), RIGHT_PAGE));
         if (cell >= 0 && cell != selected) {
             selected = cell;
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN));
             return true;
         }
         return super.mouseClicked(event, doubleClick);

@@ -27,10 +27,10 @@
     "ultimate_apple_mod.fabric.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "26.1.2",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
     "java": ">=25",
-    "architectury": ">=20.2.19",
+    "architectury": ">=23.2.3",
     "fabric-api": "*"
   }
 }

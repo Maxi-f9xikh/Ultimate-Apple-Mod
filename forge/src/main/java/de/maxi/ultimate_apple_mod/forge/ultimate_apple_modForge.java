@@ -100,38 +100,38 @@ public final class ultimate_apple_modForge {
 
     // ── Menu Types ────────────────────────────────────────────────────────────
 
-    public static final Supplier<MenuType<MixerMenu>> MIXER_MENU_TYPE =
+    public static final DeferredHolder<MenuType<?>, MenuType<MixerMenu>> MIXER_MENU_TYPE =
         MENUS.register("mixer", () -> IMenuTypeExtension.create(MixerMenu::new));
 
     // ── Block Entity Types ────────────────────────────────────────────────────
 
-    public static final Supplier<BlockEntityType<MixerBlockEntity>> MIXER_BLOCK_ENTITY =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MixerBlockEntity>> MIXER_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("mixer", () -> new BlockEntityType<>(MixerBlockEntity::new, ModBlocks.MIXER.get()));
 
     // ── Entity Types ─────────────────────────────────────────────────────────
 
-    public static final Supplier<EntityType<AppleBombEntity>> APPLE_BOMB_ENTITY =
+    public static final DeferredHolder<EntityType<?>, EntityType<AppleBombEntity>> APPLE_BOMB_ENTITY =
         ENTITY_TYPES.register("apple_bomb",
             id -> EntityType.Builder.<AppleBombEntity>of(AppleBombEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f)
                 .clientTrackingRange(4)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static final Supplier<EntityType<ShakeBombEntity>> SHAKE_BOMB_ENTITY =
+    public static final DeferredHolder<EntityType<?>, EntityType<ShakeBombEntity>> SHAKE_BOMB_ENTITY =
         ENTITY_TYPES.register("shake_bomb",
             id -> EntityType.Builder.<ShakeBombEntity>of(ShakeBombEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f)
                 .clientTrackingRange(4)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static final Supplier<EntityType<TntAppleEntity>> TNT_APPLE_ENTITY =
+    public static final DeferredHolder<EntityType<?>, EntityType<TntAppleEntity>> TNT_APPLE_ENTITY =
         ENTITY_TYPES.register("tnt_apple",
             id -> EntityType.Builder.<TntAppleEntity>of(TntAppleEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f)
                 .clientTrackingRange(4)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
-    public static final Supplier<EntityType<NuclearAppleEntity>> NUCLEAR_APPLE_ENTITY =
+    public static final DeferredHolder<EntityType<?>, EntityType<NuclearAppleEntity>> NUCLEAR_APPLE_ENTITY =
         ENTITY_TYPES.register("nuclear_apple",
             id -> EntityType.Builder.<NuclearAppleEntity>of(NuclearAppleEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f)
@@ -559,6 +559,7 @@ public final class ultimate_apple_modForge {
         ModBlocks.register(modEventBus);
         ModRecipes.register(modEventBus);
         modEventBus.addListener(NetworkHandler::onRegisterPayloads);
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) ModClient.registerClientRegistries(modEventBus);
 
         // ── Wire ModRegistries so common code can access platform registrations ──
         @SuppressWarnings("unchecked")

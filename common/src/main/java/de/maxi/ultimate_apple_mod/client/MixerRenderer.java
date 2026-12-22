@@ -177,8 +177,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     private static void shake(PoseStack pose, MixerMotion motion) {
         float strength = 0.9f * motion.speed();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose(Axis.XP.rotationDegrees(strength * Mth.sin(motion.time() * 2.7f)));
-        pose.mulPose(Axis.ZP.rotationDegrees(strength * Mth.cos(motion.time() * 3.4f)));
+        pose.rotateDegrees(Axis.XP, strength * Mth.sin(motion.time() * 2.7f));
+        pose.rotateDegrees(Axis.ZP, strength * Mth.cos(motion.time() * 3.4f));
         pose.translate(-0.5, 0, -0.5);
     }
 
@@ -193,10 +193,10 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
 
         pose.pushPose();
         pose.translate(0.5, Math.min(y, 18) / 16, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-turn));
+        pose.rotateDegrees(Axis.YP, -turn);
         pose.translate(x / 16, 0, z / 16);
-        pose.mulPose(Axis.YP.rotationDegrees(angle - turn * 0.7f));
-        pose.mulPose(Axis.ZP.rotationDegrees(18 + turn * 0.4f));
+        pose.rotateDegrees(Axis.YP, angle - turn * 0.7f);
+        pose.rotateDegrees(Axis.ZP, 18 + turn * 0.4f);
         pose.scale(size, size, size);
         item.submit(pose, nodes, light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
@@ -208,7 +208,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     }
 
     private static float smooth(float value) {
-        float x = Mth.clamp(value, 0, 1);
+        float x = Math.clamp(value, 0, 1);
         return x * x * (3 - 2 * x);
     }
 
@@ -251,7 +251,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
                     float wave = 2.2f * distance * Mth.sin(Mth.TWO_PI * (angle - 2 * turns)) - 3 * (1 - distance);
                     angles[x][z] = angle;
                     distances[x][z] = distance;
-                    heights[x][z] = height < 0.5f ? 0 : Mth.clamp(Math.round(height + swing * wave), 1, ROWS + 1);
+                    heights[x][z] = height < 0.5f ? 0 : Math.clamp(Math.round(height + swing * wave), 1, ROWS + 1);
                 }
             }
         }

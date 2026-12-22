@@ -16,14 +16,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import de.maxi.ultimate_apple_mod.forge.block.ModBlocks;
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -31,6 +29,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.bus.api.IEventBus;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class ModClient {
@@ -46,14 +51,14 @@ public class ModClient {
     public static final KeyMapping FIRE_DRAGON_BREATH_KEY = new KeyMapping(
         "key.ultimate_apple_mod.fire_dragon_breath",
         InputConstants.Type.MOUSE,
-        GLFW.GLFW_MOUSE_BUTTON_LEFT,   // = 0  (left click)
+        InputConstants.MOUSE_BUTTON_LEFT,   // = 1  (left click)
         KEY_CATEGORY
     );
 
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
     public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
         "key.ultimate_apple_mod.open_settings",
-        GLFW.GLFW_KEY_UNKNOWN,
+        InputConstants.UNKNOWN.getValue(),
         KEY_CATEGORY
     );
 
@@ -64,41 +69,46 @@ public class ModClient {
         event.register(OPEN_SETTINGS_KEY);
     }
 
-    /** Colours of the two layers in a shake. */
-    @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(ShakeTint.ID, ShakeTint.CODEC);
-    }
-
     /** Colours of the liquid in the Mixer's jar. */
     @SubscribeEvent
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(MixerTint.SOURCES, ModBlocks.MIXER.get());
     }
 
-    @SubscribeEvent
-    public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ultimate_apple_modForge.APPLE_BOMB_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.SHAKE_BOMB_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.TNT_APPLE_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerEntityRenderer(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY.get(),
-            ThrownItemRenderer::new);
-        event.registerBlockEntityRenderer((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
-            context -> new MixerRenderer(context) {
+    // ── Client registries (plain registries since 26.4) ─────────────────────
+
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
+        DependentDeferredRegister.createEntityRenderers(MOD_ID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+        DependentDeferredRegister.createBlockEntityRenderers(MOD_ID);
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
+        DependentDeferredRegister.createMenuScreens(MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
+        DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, MOD_ID);
+
+    /** Called from the mod constructor on the client only. */
+    public static void registerClientRegistries(IEventBus modEventBus) {
+        // Colours of the two layers in a shake
+        ITEM_TINT_SOURCES.register(ShakeTint.ID.getPath(), () -> ShakeTint.CODEC);
+
+        ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.APPLE_BOMB_ENTITY, ThrownItemRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.SHAKE_BOMB_ENTITY, ThrownItemRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.TNT_APPLE_ENTITY, ThrownItemRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY, ThrownItemRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.MIXER_BLOCK_ENTITY,
+            (BlockEntityRendererProvider<MixerBlockEntityBase, MixerRenderer.State>) context -> new MixerRenderer(context) {
                 // NeoForge takes one block by default, but the jar is taller
                 @Override
                 public AABB getRenderBoundingBox(MixerBlockEntityBase mixer) {
                     return AABB.encapsulatingFullBlocks(mixer.getBlockPos(), mixer.getBlockPos().above());
                 }
             });
-    }
+        MENU_SCREENS.registerScreen(ultimate_apple_modForge.MIXER_MENU_TYPE, MixerScreen::new);
 
-    @SubscribeEvent
-    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ultimate_apple_modForge.MIXER_MENU_TYPE.get(), MixerScreen::new);
+        ITEM_TINT_SOURCES.register(modEventBus);
+        ENTITY_RENDERERS.register(modEventBus);
+        BLOCK_ENTITY_RENDERERS.register(modEventBus);
+        MENU_SCREENS.register(modEventBus);
     }
 
     @SubscribeEvent

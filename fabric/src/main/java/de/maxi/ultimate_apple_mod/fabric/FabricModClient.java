@@ -11,17 +11,21 @@ import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import org.lwjgl.glfw.GLFW;
 
 public class FabricModClient implements ClientModInitializer {
 
@@ -39,31 +43,39 @@ public class FabricModClient implements ClientModInitializer {
         FIRE_DRAGON_BREATH_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.fire_dragon_breath",
             InputConstants.Type.MOUSE,
-            GLFW.GLFW_MOUSE_BUTTON_LEFT,
+            InputConstants.MOUSE_BUTTON_LEFT,
             KEY_CATEGORY));
         OPEN_SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ultimate_apple_mod.open_settings",
-            GLFW.GLFW_KEY_UNKNOWN,
+            InputConstants.UNKNOWN.getValue(),
             KEY_CATEGORY));
 
         // ── Entity renderers ──────────────────────────────────────────────────
-        EntityRendererRegistry.register(ModRegistries.APPLE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.SHAKE_BOMB_ENTITY.get(),    ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.TNT_APPLE_ENTITY.get(),     ThrownItemRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.NUCLEAR_APPLE_ENTITY.get(), ThrownItemRenderer::new);
+        thrown(ModRegistries.APPLE_BOMB_ENTITY.get());
+        thrown(ModRegistries.SHAKE_BOMB_ENTITY.get());
+        thrown(ModRegistries.TNT_APPLE_ENTITY.get());
+        thrown(ModRegistries.NUCLEAR_APPLE_ENTITY.get());
 
-        BlockEntityRenderers.register((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(), MixerRenderer::new);
+        BlockEntityType<?> mixerType = ModRegistries.MIXER_BLOCK_ENTITY.get();
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(mixerType),
+            (BlockEntityRendererProvider<MixerBlockEntityBase, MixerRenderer.State>) MixerRenderer::new);
 
         // ── Screen registration ───────────────────────────────────────────────
-        MenuScreens.register(
-            (MenuType<MixerMenu>) ModRegistries.MIXER_MENU_TYPE.get(),
-            MixerScreen::new);
+        MenuType<?> mixerMenu = ModRegistries.MIXER_MENU_TYPE.get();
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(mixerMenu),
+            (MenuScreens.ScreenConstructor<MixerMenu, MixerScreen>) MixerScreen::new);
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
-        ItemTintSources.ID_MAPPER.put(ShakeTint.ID, ShakeTint.CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, ShakeTint.ID, ShakeTint.CODEC);
         BlockColorRegistry.register(MixerTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();
+    }
+
+    /** Client registries are plain registries since 26.4: the renderer is keyed by the entity's id. */
+    private static <E extends Entity & ItemSupplier> void thrown(EntityType<E> type) {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type),
+            (EntityRendererProvider<E>) ThrownItemRenderer::new);
     }
 }

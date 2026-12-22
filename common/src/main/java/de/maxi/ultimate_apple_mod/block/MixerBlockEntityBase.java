@@ -474,7 +474,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     // ── Client sync: what can be seen in the jar ───────────────────────────
 
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.merge(look());
         tag.putInt("Progress", progress);

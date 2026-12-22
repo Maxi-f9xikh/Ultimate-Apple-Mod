@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 
@@ -30,17 +29,16 @@ public class FabricClientHandler {
 
         // ── Client tick: keybind polling + CurseOfRotten pose fix ────────────
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.setScreen(new ModConfigScreen(null));
+            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.setScreenAndShow(new ModConfigScreen(null));
             if (client.player == null) return;
             Player player = client.player;
 
             // Dragon breath keybind — GLFW direct polling for mouse buttons.
-            long window = Minecraft.getInstance().getWindow().handle();
-            boolean isFireDown = false;
+                boolean isFireDown = false;
             boolean isBoundToMouse = false;
-            for (int btn = 0; btn <= 7; btn++) {
+            for (int btn = 1; btn <= 8; btn++) {
                 if (FabricModClient.FIRE_DRAGON_BREATH_KEY.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(btn, 0)))) {
-                    isFireDown = GLFW.glfwGetMouseButton(window, btn) == GLFW.GLFW_PRESS;
+                    isFireDown = de.maxi.ultimate_apple_mod.client.MouseState.isDown(btn);
                     isBoundToMouse = true;
                     break;
                 }
@@ -49,11 +47,11 @@ public class FabricClientHandler {
                 isFireDown = FabricModClient.FIRE_DRAGON_BREATH_KEY.isDown();
             }
             // The raw mouse state also reports clicks inside inventories and menus
-            if (isFireDown && !prevFireBreathDown && client.screen == null) {
+            if (isFireDown && !prevFireBreathDown && client.gui.screen() == null) {
                 boolean aimingAtEntity = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult;
                 var mainHand = player.getMainHandItem();
                 boolean holdingMelee = mainHand.is(net.minecraft.tags.ItemTags.SWORDS)
-                    || mainHand.getItem() instanceof net.minecraft.world.item.AxeItem;
+                    || mainHand.is(net.minecraft.tags.ItemTags.AXES);
                 if (!(aimingAtEntity && holdingMelee)) {
                     ClientPlayNetworking.send(new FabricFireDragonBreathPayload());
                 }

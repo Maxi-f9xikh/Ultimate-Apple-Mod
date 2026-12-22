@@ -60,8 +60,8 @@ public class ModConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, topOfButtons() - 28, 0xFFFFFFFF);
         // On someone else's server these settings have no effect
         if (minecraft != null && minecraft.level != null && !minecraft.hasSingleplayerServer()) {
@@ -73,6 +73,6 @@ public class ModConfigScreen extends Screen {
     @Override
     public void onClose() {
         ModConfig.save();
-        minecraft.setScreen(parent);
+        minecraft.setScreenAndShow(parent);
     }
 }

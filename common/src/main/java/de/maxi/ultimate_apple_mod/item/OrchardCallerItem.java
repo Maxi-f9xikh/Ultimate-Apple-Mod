@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
@@ -77,7 +77,7 @@ public class OrchardCallerItem extends Item {
      *   <li>everything else          → Oak (100 %)</li>
      * </ul>
      */
-    private static ResourceKey<ConfiguredFeature<?, ?>> treeTypeForBiome(
+    private static ResourceKey<Feature> treeTypeForBiome(
             ServerLevel level, BlockPos pos, RandomSource rng) {
         Holder<Biome> biomeHolder = level.getBiome(pos);
         String biome = biomeHolder.unwrapKey()
@@ -140,15 +140,15 @@ public class OrchardCallerItem extends Item {
 
                 // Pick the tree type fresh for each tree so mixed biomes (jungle,
                 // dark_forest, forest) produce visible variety in a single eating.
-                ResourceKey<ConfiguredFeature<?, ?>> treeType =
+                ResourceKey<Feature> treeType =
                     treeTypeForBiome(serverLevel, treePos, rng);
                 var featureOpt = serverLevel.registryAccess()
-                    .lookup(Registries.CONFIGURED_FEATURE)
+                    .lookup(Registries.FEATURE)
                     .flatMap(reg -> reg.get(treeType));
                 // Fall back to oak if the biome-specific feature isn't registered
                 if (featureOpt.isEmpty()) {
                     featureOpt = serverLevel.registryAccess()
-                        .lookup(Registries.CONFIGURED_FEATURE)
+                        .lookup(Registries.FEATURE)
                         .flatMap(reg -> reg.get(TreeFeatures.OAK));
                 }
                 if (featureOpt.isEmpty()) continue;

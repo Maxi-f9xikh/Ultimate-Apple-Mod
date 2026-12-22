@@ -71,8 +71,9 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     // ── Render ─────────────────────────────────────────────────────────────
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         int x = leftPos;
         int y = topPos;
 
@@ -140,7 +141,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         // Title — centred
         int titleX = (imageWidth - font.width(title)) / 2;
         g.text(font, title, titleX, 6, TEXT_COLOR, false);
@@ -167,7 +168,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
 
         for (int row = 0; row < ARROW_H; row++) {
             float slosh = moving ? 1.3f * Mth.sin(row * 0.7f + time * 0.4f) : 0;
-            int end = Mth.clamp(Math.round(time * ARROW_W / maxTime + slosh), 0, ARROW_W);
+            int end = Math.clamp(Math.round(time * ARROW_W / maxTime + slosh), 0, ARROW_W);
             if (time >= maxTime) end = ARROW_W;
             float light = row < 2 ? 1.2f : row >= ARROW_H - 2 ? 0.8f : 1.0f;
             for (int from = 0, to; from < end; from = to) {

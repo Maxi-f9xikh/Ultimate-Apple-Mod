@@ -106,7 +106,7 @@ public class CopperAppleItem extends Item {
                 // …then hand the player a single next-stage apple.
                 ItemStack nextStack = new ItemStack(nextItem, 1);
                 if (!player.getInventory().add(nextStack)) {
-                    player.drop(nextStack, false);
+                    player.drop(nextStack, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 player.sendOverlayMessage(
                     Component.translatable(OXIDATION_MESSAGES[stage]));

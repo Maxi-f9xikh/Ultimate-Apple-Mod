@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
@@ -37,7 +38,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,10 +72,6 @@ public class ShakeItem extends Item {
      * Note: Forge calls this hook via its own extension; the @Override annotation is omitted
      * because vanilla Item does not declare this method.
      */
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
-        return burnTimeOf(NbtCompat.getTag(stack));
-    }
-
     /** Burn time in ticks stored in a shake's tag, 0 when the shake is no fuel. */
     public static int burnTimeOf(@Nullable CompoundTag tag) {
         if (tag == null || !tag.getBooleanOr("isCoalFuel", false)) return 0;
@@ -250,7 +246,7 @@ public class ShakeItem extends Item {
             ShakeBombEntity.performEnderTeleport(player, range);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                     && level.getRandom().nextFloat() < 0.003f) {
-                Endermite endermite = new Endermite(EntityType.ENDERMITE, serverLevel);
+                Endermite endermite = new Endermite(EntityTypes.ENDERMITE, serverLevel);
                 endermite.snapTo(player.getX(), player.getY(), player.getZ(),
                     level.getRandom().nextFloat() * 360.0f, 0.0f);
                 serverLevel.addFreshEntity(endermite);

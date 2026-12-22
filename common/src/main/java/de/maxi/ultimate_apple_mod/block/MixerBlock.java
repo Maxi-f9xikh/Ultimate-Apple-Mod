@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -49,7 +49,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
             .setId(ResourceKey.create(Registries.BLOCK, id))
             .mapColor(MapColor.METAL)
             .strength(3.5f, 6.0f)   // destroyTime=3.5 (like iron block), blastResistance=6
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion()
             .requiresCorrectToolForDrops());
         registerDefaultState(stateDefinition.any()

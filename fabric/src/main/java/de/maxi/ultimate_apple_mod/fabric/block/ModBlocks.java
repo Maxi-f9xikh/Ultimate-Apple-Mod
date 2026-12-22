@@ -32,10 +32,6 @@ public class ModBlocks {
                     return new de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity(pos, state);
                 }
 
-                @Override
-                protected MapCodec<? extends BaseEntityBlock> codec() {
-                    throw new UnsupportedOperationException("MixerBlock codec not supported");
-                }
             });
         MIXER_ITEM = Registry.register(BuiltInRegistries.ITEM, mixer,
             new BlockItem(MIXER, new AppleProperties(mixer).useBlockDescriptionPrefix()));
