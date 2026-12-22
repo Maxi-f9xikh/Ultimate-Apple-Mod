@@ -1,0 +1,565 @@
+{
+  "display": {
+    "icon": {
+      "item": "ultimate_apple_mod:dragon_apple"
+    },
+    "title": {
+      "translate": "advancements.ultimate_apple_mod.root.title"
+    },
+    "description": {
+      "translate": "advancements.ultimate_apple_mod.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/blocks/mossy_cobblestone.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_apple_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:apple"
+          }
+        ]
+      }
+    },
+    "has_apple_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:golden_apple",
+            "data": 0
+          }
+        ]
+      }
+    },
+    "has_apple_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:golden_apple",
+            "data": 1
+          }
+        ]
+      }
+    },
+    "has_apple_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:apple_bomb"
+          }
+        ]
+      }
+    },
+    "has_apple_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:baked_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:banana"
+          }
+        ]
+      }
+    },
+    "has_apple_6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:banana_peel"
+          }
+        ]
+      }
+    },
+    "has_apple_7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:blaze_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:burnt_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_9": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:coal_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_10": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_11": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:cup"
+          }
+        ]
+      }
+    },
+    "has_apple_12": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:diamond_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_13": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:dirt_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_14": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:dragon_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_15": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:echo_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_16": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:emerald_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_17": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:ender_pearl_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_18": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:exposed_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_19": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:honey_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_20": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:iron_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_21": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:lapislazuli_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_22": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:longevity_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_23": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:mixer"
+          }
+        ]
+      }
+    },
+    "has_apple_24": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:moon_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_25": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:nether_star_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_26": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:netherite_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_27": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:nuclear_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_28": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:orchard_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_29": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:oxidized_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_30": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:pear_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_31": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:prism_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_32": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:quantum_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_33": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:redstone_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_34": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:rewind_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_35": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:roasted_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_36": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:rotten_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_37": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:shake"
+          }
+        ]
+      }
+    },
+    "has_apple_38": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:shake_book"
+          }
+        ]
+      }
+    },
+    "has_apple_39": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:time_freeze_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_40": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:tnt_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_41": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:totem_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_42": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:void_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_43": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:waxed_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_44": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:waxed_exposed_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_45": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:waxed_oxidized_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_46": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:waxed_weathered_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_47": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:weathered_copper_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_48": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:wither_apple"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_apple_0",
+      "has_apple_1",
+      "has_apple_2",
+      "has_apple_3",
+      "has_apple_4",
+      "has_apple_5",
+      "has_apple_6",
+      "has_apple_7",
+      "has_apple_8",
+      "has_apple_9",
+      "has_apple_10",
+      "has_apple_11",
+      "has_apple_12",
+      "has_apple_13",
+      "has_apple_14",
+      "has_apple_15",
+      "has_apple_16",
+      "has_apple_17",
+      "has_apple_18",
+      "has_apple_19",
+      "has_apple_20",
+      "has_apple_21",
+      "has_apple_22",
+      "has_apple_23",
+      "has_apple_24",
+      "has_apple_25",
+      "has_apple_26",
+      "has_apple_27",
+      "has_apple_28",
+      "has_apple_29",
+      "has_apple_30",
+      "has_apple_31",
+      "has_apple_32",
+      "has_apple_33",
+      "has_apple_34",
+      "has_apple_35",
+      "has_apple_36",
+      "has_apple_37",
+      "has_apple_38",
+      "has_apple_39",
+      "has_apple_40",
+      "has_apple_41",
+      "has_apple_42",
+      "has_apple_43",
+      "has_apple_44",
+      "has_apple_45",
+      "has_apple_46",
+      "has_apple_47",
+      "has_apple_48"
+    ]
+  ]
+}

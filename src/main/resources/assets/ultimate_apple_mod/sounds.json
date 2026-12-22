@@ -1,0 +1,10 @@
+{
+  "block.mixer.mixing": {
+    "subtitle": "subtitles.ultimate_apple_mod.mixer_mixing",
+    "sounds": [ { "name": "minecraft:random/fizz" } ]
+  },
+  "block.mixer.finished": {
+    "subtitle": "subtitles.ultimate_apple_mod.mixer_finished",
+    "sounds": [ { "name": "minecraft:note/bell" } ]
+  }
+}

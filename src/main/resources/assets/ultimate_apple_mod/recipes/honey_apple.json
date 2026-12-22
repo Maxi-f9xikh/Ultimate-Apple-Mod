@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "HAH",
+    " H "
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:slime_ball"
+    },
+    "A": {
+      "item": "minecraft:apple"
+    }
+  },
+  "result": {
+    "item": "ultimate_apple_mod:honey_apple"
+  }
+}
