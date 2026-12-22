@@ -6,8 +6,6 @@ import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,7 +33,6 @@ import java.util.stream.Stream;
  * the chosen ingredient, the second ingredient small in the corner. Shakes the
  * player never had are only a dark shape.
  */
-@Environment(EnvType.CLIENT)
 public class ShakeBookScreen extends Screen {
 
     private static final Identifier TEXTURE =

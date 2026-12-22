@@ -9,6 +9,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -62,7 +67,28 @@ public class PlayerAppleData extends SavedData {
     }
 
     public static void onServerStarted(MinecraftServer server) {
+        // 1.21.11 wrote <world>/data/ultimate_apple_mod_players.dat; 26.1 keeps it there but looks in
+        // <world>/dimensions/minecraft/overworld/data/ultimate_apple_mod/players.dat. Take over the old file once.
+        Path root = server.getWorldPath(LevelResource.ROOT);
+        Path newFile = root.resolve("dimensions/minecraft/overworld/data/ultimate_apple_mod/players.dat");
+        Path oldFile = root.resolve("data/ultimate_apple_mod_players.dat");
+        PlayerAppleData old = null;
+        if (!Files.exists(newFile) && Files.isRegularFile(oldFile)) {
+            try {
+                CompoundTag saved = NbtIo.readCompressed(oldFile, NbtAccounter.unlimitedHeap());
+                old = load(saved.getCompoundOrEmpty("data"));
+            } catch (Exception e) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not read the old player data {}", oldFile, e);
+            }
+        }
         current = server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        if (old != null) {
+            current.dragonCharges.putAll(old.dragonCharges);
+            current.echoPoints.putAll(old.echoPoints);
+            old.shakes.forEach((id, set) -> set.forEach(pair -> current.addShake(id, pair)));
+            current.bookGiven.addAll(old.bookGiven);
+            current.setDirty();
+        }
     }
 
     public static void onServerStopped(MinecraftServer server) {

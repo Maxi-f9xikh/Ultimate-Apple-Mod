@@ -2,14 +2,11 @@ package de.maxi.ultimate_apple_mod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.maxi.ultimate_apple_mod.ModRegistries;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.player.Player;
 
 /** Draws a player with the Curse of Rotten as small as its hitbox. */
-@Environment(EnvType.CLIENT)
 public final class RottenPlayer {
 
     /** Called before the player is drawn. The render state knows no effects, but the player's id. */

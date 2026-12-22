@@ -2,8 +2,6 @@ package de.maxi.ultimate_apple_mod.client;
 
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.config.ModOption;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -14,7 +12,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
 /** The hum of a running Mixer and the bell at the end. Every player plays them on their own. */
-@Environment(EnvType.CLIENT)
 public final class MixerSounds {
 
     private static final SoundEvent MIXING   = sound("block.mixer.mixing");

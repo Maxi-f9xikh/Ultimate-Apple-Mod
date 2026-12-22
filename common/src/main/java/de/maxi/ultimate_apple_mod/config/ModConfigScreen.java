@@ -1,7 +1,5 @@
 package de.maxi.ultimate_apple_mod.config;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -12,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /** Settings screen: one button per {@link ModOption}, a click switches to the next value. */
-@Environment(EnvType.CLIENT)
 public class ModConfigScreen extends Screen {
 
     private static final int ROW_HEIGHT = 24;

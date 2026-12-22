@@ -4,8 +4,6 @@ import de.maxi.ultimate_apple_mod.event.DecayHelper;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Minecraft;
@@ -28,7 +26,6 @@ import java.util.List;
  *  2. Items of this mod: a hint while Shift is up; with Shift held the item's own
  *     description plus the effects of the food.
  */
-@Environment(EnvType.CLIENT)
 public final class AppleTooltips {
 
     private static final String KEY = "tooltip.ultimate_apple_mod.";

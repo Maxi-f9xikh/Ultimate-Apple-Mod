@@ -4,8 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
@@ -14,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /** Colour of one layer of the shake, named in {@code assets/ultimate_apple_mod/items/shake.json}. */
-@Environment(EnvType.CLIENT)
 public record ShakeTint(int layer) implements ItemTintSource {
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "shake");

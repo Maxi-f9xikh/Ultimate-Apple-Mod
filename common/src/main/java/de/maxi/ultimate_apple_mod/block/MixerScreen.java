@@ -2,8 +2,6 @@ package de.maxi.ultimate_apple_mod.block;
 
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +28,6 @@ import net.minecraft.world.entity.player.Inventory;
  *   │  [  ][  ][  ][  ][  ][  ][  ][  ][  ]           │  y=142 (hotbar)
  *   └──────────────────────────────────────────────────┘
  */
-@Environment(EnvType.CLIENT)
 public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
 
     // ── Colours (ARGB) ─────────────────────────────────────────────────────

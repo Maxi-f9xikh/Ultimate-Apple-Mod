@@ -9,8 +9,6 @@ import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMotion;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -46,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
  * The liquid is made of the pixels of its texture: the jar is {@value #SIZE}
  * pixels wide and the shake {@value #ROWS} pixels high, a pixel is half a unit.
  */
-@Environment(EnvType.CLIENT)
 public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, MixerRenderer.State> {
 
     private static final int SIZE = 14, ROWS = 16;
