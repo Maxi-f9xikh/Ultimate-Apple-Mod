@@ -76,6 +76,11 @@ public class FabricModClient implements ClientModInitializer {
     /** Client registries are plain registries since 26.4: the renderer is keyed by the entity's id. */
     private static <E extends Entity & ItemSupplier> void thrown(EntityType<E> type) {
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type),
-            (EntityRendererProvider<E>) ThrownItemRenderer::new);
+            new EntityRendererProvider<E>() {
+                // a new object per entity type: registries reject the same value twice (a method reference would be shared)
+                @Override public net.minecraft.client.renderer.entity.EntityRenderer<E, ?> create(EntityRendererProvider.Context context) {
+                    return new ThrownItemRenderer<E>(context);
+                }
+            });
     }
 }
