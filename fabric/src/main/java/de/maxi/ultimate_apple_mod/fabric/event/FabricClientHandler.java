@@ -29,7 +29,7 @@ public class FabricClientHandler {
 
         // ── Client tick: keybind polling + CurseOfRotten pose fix ────────────
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.setScreenAndShow(new ModConfigScreen(null));
+            if (FabricModClient.OPEN_SETTINGS_KEY.consumeClick()) client.gui.setScreen(new ModConfigScreen(null));
             if (client.player == null) return;
             Player player = client.player;
 

@@ -73,6 +73,6 @@ public class ModConfigScreen extends Screen {
     @Override
     public void onClose() {
         ModConfig.save();
-        minecraft.setScreenAndShow(parent);
+        minecraft.gui.setScreen(parent);
     }
 }
