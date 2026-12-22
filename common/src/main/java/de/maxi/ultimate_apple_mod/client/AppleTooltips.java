@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.client;
 
 import de.maxi.ultimate_apple_mod.event.DecayHelper;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
@@ -50,6 +51,9 @@ public final class AppleTooltips {
         } else {
             addDescription(id.getPath(), lines);
             addFoodEffects(stack, lines);
+            if (RainbowAppleItem.isIngredient(stack.getItem())) {
+                lines.add(Component.translatable(KEY + "rainbow_apple.ingredient").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
         }
     }
 

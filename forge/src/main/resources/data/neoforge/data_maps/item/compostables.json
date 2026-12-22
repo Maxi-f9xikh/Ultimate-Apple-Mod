@@ -81,6 +81,12 @@
     "ultimate_apple_mod:netherite_apple": {
       "chance": 0.65
     },
+    "ultimate_apple_mod:rainbow_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:enchanted_rainbow_apple": {
+      "chance": 0.65
+    },
     "ultimate_apple_mod:prism_apple": {
       "chance": 0.65
     },

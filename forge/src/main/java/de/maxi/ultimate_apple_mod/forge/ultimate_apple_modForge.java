@@ -9,6 +9,7 @@ import de.maxi.ultimate_apple_mod.effect.TotemProtectionEffect;
 import de.maxi.ultimate_apple_mod.item.LapislazuliAppleItem;
 import de.maxi.ultimate_apple_mod.item.PrismAppleItem;
 import de.maxi.ultimate_apple_mod.item.QuantumAppleItem;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.TotemAppleItem;
 import de.maxi.ultimate_apple_mod.item.VoidAppleItem;
 import de.maxi.ultimate_apple_mod.ModRegistries;
@@ -501,6 +502,14 @@ public final class ultimate_apple_modForge {
     public static final Supplier<Item> PRISM_APPLE =
         ITEMS.register("prism_apple", PrismAppleItem::new);
 
+    // ── Rainbow Apples ───────────────────────────────────────────────────────
+
+    public static final Supplier<Item> RAINBOW_APPLE =
+        ITEMS.register("rainbow_apple", () -> new RainbowAppleItem(false));
+
+    public static final Supplier<Item> ENCHANTED_RAINBOW_APPLE =
+        ITEMS.register("enchanted_rainbow_apple", () -> new RainbowAppleItem(true));
+
     // ── Banana ───────────────────────────────────────────────────────────────
 
     public static final Supplier<Item> BANANA = ITEMS.register("banana", () ->
@@ -569,6 +578,8 @@ public final class ultimate_apple_modForge {
                 output.accept(TIME_FREEZE_APPLE.get());
                 output.accept(LONGEVITY_APPLE.get());
                 output.accept(PRISM_APPLE.get());
+                output.accept(RAINBOW_APPLE.get());
+                output.accept(ENCHANTED_RAINBOW_APPLE.get());
                 output.accept(BANANA.get());
                 output.accept(ModBlocks.BANANA_PEEL_ITEM.get());
                 output.accept(CUP_ITEM.get());
@@ -647,6 +658,10 @@ public final class ultimate_apple_modForge {
         ModRegistries.TIME_FREEZE_APPLE            = TIME_FREEZE_APPLE;
         ModRegistries.LONGEVITY_APPLE              = LONGEVITY_APPLE;
         ModRegistries.PRISM_APPLE                  = PRISM_APPLE;
+        ModRegistries.RAINBOW_APPLE                = RAINBOW_APPLE;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE      = ENCHANTED_RAINBOW_APPLE;
+        ModRegistries.RAINBOW_APPLE_RECIPE         = ModRecipes.RAINBOW_APPLE::get;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = ModRecipes.ENCHANTED_RAINBOW_APPLE::get;
         ModRegistries.BANANA                       = BANANA;
         ModRegistries.CUP_ITEM                     = CUP_ITEM;
         ModRegistries.SHAKE_ITEM                   = SHAKE_ITEM;

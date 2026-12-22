@@ -32,7 +32,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Lies flat on the ground. Whoever walks over it slips once, then the peel is gone. */
 public class BananaPeelBlock extends Block {
 
+    /** What a foot has to touch to slip. */
     private static final VoxelShape SHAPE = box(2, 0, 2, 14, 2, 14);
+    private static final VoxelShape OUTLINE = box(2, 0, 2, 14, 7, 14);
 
     /** Slower movement (blocks per tick) does not slip. */
     private static final double MIN_SPEED = 0.03;
@@ -59,7 +61,7 @@ public class BananaPeelBlock extends Block {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return OUTLINE;
     }
 
     @Override

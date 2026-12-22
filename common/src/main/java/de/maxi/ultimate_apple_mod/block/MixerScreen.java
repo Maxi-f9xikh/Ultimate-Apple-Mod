@@ -171,7 +171,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         CompoundTag colors = new CompoundTag();
         ShakeColors.store(colors, menu.getSlot(MixerBlockEntityBase.SLOT_ING1).getItem(),
             menu.getSlot(MixerBlockEntityBase.SLOT_ING2).getItem());
-        int top = ShakeColors.top(colors), bottom = ShakeColors.bottom(colors);
+        int top = ShakeColors.now(ShakeColors.top(colors)), bottom = ShakeColors.now(ShakeColors.bottom(colors));
         boolean moving = ModOption.MIXER_ANIMATION.isOn();
         float flow = moving ? time * 0.05f : 0;
 

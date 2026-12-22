@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +23,13 @@ public final class ShakeColors {
     /** Classic green for shakes without stored colours (creative tab, older worlds). */
     public static final int DEFAULT_TOP    = 0xA0D737;
     public static final int DEFAULT_BOTTOM = 0x78B928;
+
+    /** Not colours but marks (above 24 bits): this layer runs through all colours, see {@link #now}. */
+    private static final int RAINBOW           = 0x1FFFFFF;
+    private static final int ENCHANTED_RAINBOW = 0x2FFFFFF;
+
+    /** Milliseconds a rainbow takes for all colours, as long as the texture of the apple. */
+    private static final int RAINBOW_TIME = 4800;
 
     private static final Map<String, Integer> COLORS = new HashMap<>();
 
@@ -70,6 +78,8 @@ public final class ShakeColors {
         put("time_freeze_apple", 0x9FD2F6);
         put("longevity_apple",   0xA9C22C);
         put("prism_apple",       0x66CDB6);
+        put("rainbow_apple",           RAINBOW);
+        put("enchanted_rainbow_apple", ENCHANTED_RAINBOW);
         // Explosives
         put("apple_bomb", 0x565656);
         put("tnt_apple",  0xD0302A);
@@ -95,6 +105,18 @@ public final class ShakeColors {
         shakeTag.putInt(BOTTOM, firstOnTop ? b : a);
     }
 
+    public static boolean isRainbow(int color) {
+        return color >>> 24 != 0;
+    }
+
+    /** The colour a layer has at this moment; only a rainbow changes. */
+    public static int now(int color) {
+        if (!isRainbow(color)) return color;
+        float hue = System.currentTimeMillis() % RAINBOW_TIME / (float) RAINBOW_TIME;
+        if (color == ENCHANTED_RAINBOW) hue = (hue + 0.5f) % 1; // so that both together are two colours
+        return Mth.hsvToRgb(hue, 0.65f, 1) & 0xFFFFFF;
+    }
+
     public static int top(@Nullable CompoundTag shakeTag) {
         return shakeTag != null && shakeTag.contains(TOP) ? shakeTag.getInt(TOP) : DEFAULT_TOP;
     }
@@ -107,8 +129,8 @@ public final class ShakeColors {
     public static int itemTint(ItemStack shake, int layer) {
         if (layer < 1 || layer > 3) return -1;
         CompoundTag tag = NbtCompat.getTag(shake);
-        int top = top(tag);
-        int bottom = bottom(tag);
+        int top = now(top(tag));
+        int bottom = now(bottom(tag));
         int color = switch (layer) {
             case 1  -> foam(top, bottom);
             case 2  -> top;

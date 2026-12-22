@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -409,15 +410,23 @@ public final class MixerRecipes {
 
     public static Optional<ShakeContribution> getContribution(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
+        // Every Rainbow Apple has its own effects, so it is not in the registry
+        if (stack.getItem() instanceof RainbowAppleItem rainbow) return Optional.of(contributionOf(rainbow.effects(stack)));
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
     }
 
     public static Optional<ShakeContribution> getContribution(Item item) {
+        if (item instanceof RainbowAppleItem) return getContribution(new ItemStack(item));
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return Optional.empty();
         return Optional.ofNullable(REGISTRY.get(id));
+    }
+
+    /** Nothing but effects. */
+    static ShakeContribution contributionOf(List<EffectData> effects) {
+        return new ShakeContribution(effects, 0, false, false, false, 1.0, false, false, false, false, false, false);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────

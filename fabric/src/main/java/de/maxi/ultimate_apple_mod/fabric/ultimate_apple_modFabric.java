@@ -27,6 +27,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -230,12 +232,19 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*15, 0), 1f).build())
             .stacksTo(64)));
         Item prismApple  = reg("prism_apple",  new PrismAppleItem());
+        Item rainbowApple = reg("rainbow_apple", new RainbowAppleItem(false));
+        Item enchantedRainbowApple = reg("enchanted_rainbow_apple", new RainbowAppleItem(true));
         Item banana = reg("banana", new BananaItem(new Item.Properties()
             .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).build())
             .stacksTo(64)));
         Item cupItem   = reg("cup",   new CupItem());
         Item shakeItem = reg("shake", new ShakeItem(cupItem));
         Item shakeBook = reg("shake_book", new ShakeBookItem());
+
+        RecipeSerializer<RainbowAppleRecipe> rainbowRecipe = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+            rl("rainbow_apple"), new SimpleCraftingRecipeSerializer<>(RainbowAppleRecipe::normal));
+        RecipeSerializer<RainbowAppleRecipe> enchantedRainbowRecipe = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+            rl("enchanted_rainbow_apple"), new SimpleCraftingRecipeSerializer<>(RainbowAppleRecipe::enchanted));
 
         // ── 3. Entity types ───────────────────────────────────────────────────
         EntityType<AppleBombEntity> appleBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
@@ -311,6 +320,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.TIME_FREEZE_APPLE            = () -> timeFreezeApple;
         ModRegistries.LONGEVITY_APPLE              = () -> longevityApple;
         ModRegistries.PRISM_APPLE                  = () -> prismApple;
+        ModRegistries.RAINBOW_APPLE                = () -> rainbowApple;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE      = () -> enchantedRainbowApple;
+        ModRegistries.RAINBOW_APPLE_RECIPE         = () -> rainbowRecipe;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = () -> enchantedRainbowRecipe;
         ModRegistries.BANANA                       = () -> banana;
         ModRegistries.CUP_ITEM                     = () -> cupItem;
         ModRegistries.SHAKE_ITEM                   = () -> shakeItem;
@@ -354,6 +367,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ComposterBlock.COMPOSTABLES.put(diamondApple,       0.65f);
         ComposterBlock.COMPOSTABLES.put(netheriteApple,     0.65f);
         ComposterBlock.COMPOSTABLES.put(prismApple,         0.65f);
+        ComposterBlock.COMPOSTABLES.put(rainbowApple,       0.65f);
+        ComposterBlock.COMPOSTABLES.put(enchantedRainbowApple, 0.65f);
         ComposterBlock.COMPOSTABLES.put(timeFreezeApple,    0.65f);
         ComposterBlock.COMPOSTABLES.put(voidApple,          0.65f);
         ComposterBlock.COMPOSTABLES.put(enderPearlApple,    0.65f);
@@ -393,6 +408,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                     output.accept(dragonApple); output.accept(netherStarApple); output.accept(dirtApple);
                     output.accept(totemApple); output.accept(quantumApple); output.accept(voidApple);
                     output.accept(timeFreezeApple); output.accept(longevityApple); output.accept(prismApple);
+                    output.accept(rainbowApple); output.accept(enchantedRainbowApple);
                     output.accept(banana); output.accept(ModBlocks.BANANA_PEEL_ITEM);
                     output.accept(cupItem); output.accept(shakeItem);
                     output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);

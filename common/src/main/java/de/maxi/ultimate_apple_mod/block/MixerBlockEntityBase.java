@@ -6,6 +6,7 @@ import de.maxi.ultimate_apple_mod.client.MixerSounds;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CupItem;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.core.BlockPos;
@@ -151,6 +152,13 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
         if (be.mixTime > 0 && !be.humming) MixerSounds.start(be);
         be.humming = be.mixTime > 0;
+
+        // The liquid belongs to the block model, a rainbow only moves if that is built again
+        if ((ShakeColors.isRainbow(be.liquidTop) || ShakeColors.isRainbow(be.liquidBottom))
+                && state.getValue(MixerBlock.HAS_SHAKE) && ModOption.MIXER_ANIMATION.isOn()
+                && level.getGameTime() % 4 == 0) {
+            level.sendBlockUpdated(pos, state, state, 0);
+        }
     }
 
     public boolean isMixing()         { return mixTime > 0; }
@@ -158,8 +166,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     public int getTicksSinceMixing()  { return ticksSinceMixing; }
     public ItemStack getShownFirst()  { return shownFirst; }
     public ItemStack getShownSecond() { return shownSecond; }
-    public int getLiquidTop()         { return liquidTop; }
-    public int getLiquidBottom()      { return liquidBottom; }
+    public int getLiquidTop()         { return ShakeColors.now(liquidTop); }
+    public int getLiquidBottom()      { return ShakeColors.now(liquidBottom); }
 
     public MixerMotion motion(float partialTick) {
         return new MixerMotion(Math.min(progress + partialTick, mixTime), mixTime);
@@ -181,7 +189,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
 
     /**
      * The tag of the shake made of two mixable items. Without {@code random} the
-     * effect a Quantum Apple would add stays out (preview in the Shake Book).
+     * effects a Quantum or Rainbow Apple would add stay out (preview in the Shake Book).
      */
     public static CompoundTag mix(ItemStack first, ItemStack second, @Nullable RandomSource random) {
         MixerRecipes.ShakeContribution c1 =
@@ -196,6 +204,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
             c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
         if (quantumId.equals(BuiltInRegistries.ITEM.getKey(second.getItem())))
             c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
+        if (random == null && first.getItem()  instanceof RainbowAppleItem) c1 = emptyContribution();
+        if (random == null && second.getItem() instanceof RainbowAppleItem) c2 = emptyContribution();
 
         ResourceLocation COAL_ID = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "coal_apple");
         ResourceLocation TNT_ID  = ResourceLocation.fromNamespaceAndPath("ultimate_apple_mod", "tnt_apple");
@@ -301,9 +311,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     }
 
     private static MixerRecipes.ShakeContribution emptyContribution() {
-        return new MixerRecipes.ShakeContribution(
-                List.of(), 0, false, false, false, 1.0,
-                false, false, false, false, false, false);
+        return MixerRecipes.contributionOf(List.of());
     }
 
     private static MixerRecipes.ShakeContribution withDoubledDuration(MixerRecipes.ShakeContribution c) {
@@ -393,8 +401,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         MixerBlockEntityBase mixer = level != null && pos != null
                 && level.getBlockEntity(pos) instanceof MixerBlockEntityBase be ? be : null;
         int color = tintIndex == 1
-                ? (mixer != null ? mixer.liquidTop    : ShakeColors.DEFAULT_TOP)
-                : (mixer != null ? mixer.liquidBottom : ShakeColors.DEFAULT_BOTTOM);
+                ? (mixer != null ? mixer.getLiquidTop()    : ShakeColors.DEFAULT_TOP)
+                : (mixer != null ? mixer.getLiquidBottom() : ShakeColors.DEFAULT_BOTTOM);
         return 0xFF000000 | color;
     }
 
