@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -313,6 +314,11 @@ public final class MixerRecipes {
             new EffectData(mod("time_freeze"), 20 * 30, 0) // Time Freeze, 30s base
         ), 0, false, false);
 
+        // Thrown, it also collects items at the impact (see Magnet)
+        register("magnet_apple", Collections.singletonList(
+            new EffectData(mod("magnet"), 20 * 300, 0)
+        ), 0, false, false);
+
         // Quantum Apple is intentionally not added to the Mixer — its whole point
         // is unpredictability, which doesn't map to a deterministic shake contribution.
 
@@ -431,7 +437,7 @@ public final class MixerRecipes {
         for (Item item : ForgeRegistries.ITEMS) {
             ResourceLocation id = item.getRegistryName();
             if (id == null) continue;
-            if (REGISTRY.containsKey(id)) ids.add(id);
+            if (REGISTRY.containsKey(id) || item instanceof RainbowAppleItem) ids.add(id);
             if (item == Items.GOLDEN_APPLE) ids.add(new ResourceLocation("minecraft", "enchanted_golden_apple"));
         }
         return ids;
@@ -444,11 +450,20 @@ public final class MixerRecipes {
 
     public static Optional<ShakeContribution> getContribution(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
+        // Every Rainbow Apple has its own effects, so it is not in the registry
+        if (stack.getItem() instanceof RainbowAppleItem) {
+            return Optional.of(contributionOf(((RainbowAppleItem) stack.getItem()).effects(stack)));
+        }
         return Optional.ofNullable(REGISTRY.get(key(stack)));
     }
 
     public static Optional<ShakeContribution> getContribution(ResourceLocation id) {
-        return Optional.ofNullable(REGISTRY.get(id));
+        return getContribution(stackOf(id));
+    }
+
+    /** Nothing but effects. */
+    static ShakeContribution contributionOf(List<EffectData> effects) {
+        return new ShakeContribution(effects, 0, false, false, false, 1.0, false, false, false, false, false, false);
     }
 
     // -- Helpers -------------------------------------------------------------

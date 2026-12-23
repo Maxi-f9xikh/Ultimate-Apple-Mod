@@ -1,0 +1,106 @@
+{
+  "variants": {
+    "rainbow=false,uses=1": [
+      {
+        "model": "ultimate_apple_mod:puddle_1"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_1",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_1",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_1",
+        "y": 270
+      }
+    ],
+    "rainbow=false,uses=2": [
+      {
+        "model": "ultimate_apple_mod:puddle_2"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_2",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_2",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_2",
+        "y": 270
+      }
+    ],
+    "rainbow=false,uses=3": [
+      {
+        "model": "ultimate_apple_mod:puddle_3"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_3",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_3",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_3",
+        "y": 270
+      }
+    ],
+    "rainbow=true,uses=1": [
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_1"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_1",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_1",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_1",
+        "y": 270
+      }
+    ],
+    "rainbow=true,uses=2": [
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_2"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_2",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_2",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_2",
+        "y": 270
+      }
+    ],
+    "rainbow=true,uses=3": [
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_3"
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_3",
+        "y": 90
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_3",
+        "y": 180
+      },
+      {
+        "model": "ultimate_apple_mod:puddle_rainbow_3",
+        "y": 270
+      }
+    ]
+  }
+}

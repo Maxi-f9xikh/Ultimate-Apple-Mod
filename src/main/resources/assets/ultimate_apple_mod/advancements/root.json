@@ -507,6 +507,36 @@
           }
         ]
       }
+    },
+    "has_apple_49": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:magnet_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_50": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:rainbow_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_51": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:enchanted_rainbow_apple"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -559,7 +589,10 @@
       "has_apple_45",
       "has_apple_46",
       "has_apple_47",
-      "has_apple_48"
+      "has_apple_48",
+      "has_apple_49",
+      "has_apple_50",
+      "has_apple_51"
     ]
   ]
 }

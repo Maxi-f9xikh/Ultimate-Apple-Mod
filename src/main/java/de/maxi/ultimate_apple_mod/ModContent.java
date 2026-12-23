@@ -2,9 +2,12 @@ package de.maxi.ultimate_apple_mod;
 
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
+import de.maxi.ultimate_apple_mod.block.PuddleBlock;
+import de.maxi.ultimate_apple_mod.block.PuddleTileEntity;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.DolphinsGraceEffect;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
+import de.maxi.ultimate_apple_mod.effect.MagnetEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
 import de.maxi.ultimate_apple_mod.effect.SlowFallingEffect;
 import de.maxi.ultimate_apple_mod.effect.TimeFreezeEffect;
@@ -15,6 +18,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.SoundEvent;
 import de.maxi.ultimate_apple_mod.block.MixerTileEntity;
@@ -70,12 +74,14 @@ public final class ModContent {
         POTIONS.add(new LifestealEffect().setRegistryName("lifesteal"));
         POTIONS.add(new TotemProtectionEffect().setRegistryName("totem_protection"));
         POTIONS.add(new TimeFreezeEffect().setRegistryName("time_freeze"));
+        POTIONS.add(new MagnetEffect().setRegistryName("magnet"));
         POTIONS.add(new SlowFallingEffect().setRegistryName("slow_falling"));
         POTIONS.add(new DolphinsGraceEffect().setRegistryName("dolphins_grace"));
 
         // -- Blocks ----------------------------------------------------------------
         BLOCKS.add(new MixerBlock());
         BLOCKS.add(new BananaPeelBlock());
+        BLOCKS.add(new PuddleBlock());
 
         // -- Foods with effects -----------------------------------------------------
         food("diamond_apple", 8, 0.9f, true,
@@ -142,10 +148,13 @@ public final class ModContent {
         add(new QuantumAppleItem());
         add(new VoidAppleItem());
         food("time_freeze_apple", 4, 0.4f, true, eff(ModRegistries.TIME_FREEZE, 20 * 30, 0));
+        food("magnet_apple", 4, 0.4f, true, eff(ModRegistries.MAGNET, 20 * 300, 0));
         food("longevity_apple", 6, 0.6f, true,
             eff(MobEffects.ABSORPTION, 20 * 120, 3), eff(MobEffects.HEALTH_BOOST, 20 * 60, 0),
             eff(MobEffects.REGENERATION, 20 * 15, 0));
         add(new PrismAppleItem());
+        add(new RainbowAppleItem(false));
+        add(new RainbowAppleItem(true));
         add(new BananaItem());
         add(new CupItem());
         add(new ShakeItem());
@@ -153,6 +162,7 @@ public final class ModContent {
 
         // -- Block items ---------------------------------------------------------------
         for (Block block : BLOCKS) {
+            if (block instanceof PuddleBlock) continue;
             ItemBlock item = new ItemBlock(block);
             item.setRegistryName(block.getRegistryName());
             ITEMS.add(item);
@@ -178,6 +188,12 @@ public final class ModContent {
     }
 
     @SubscribeEvent
+    public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
+        event.getRegistry().register(new RainbowAppleRecipe(false));
+        event.getRegistry().register(new RainbowAppleRecipe(true));
+    }
+
+    @SubscribeEvent
     public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
         event.getRegistry().register(ModSounds.MIXING);
         event.getRegistry().register(ModSounds.FINISHED);
@@ -185,6 +201,7 @@ public final class ModContent {
 
     static void registerTile() {
         GameRegistry.registerTileEntity(MixerTileEntity.class, new ResourceLocation(ultimate_apple_mod.MOD_ID, "mixer"));
+        GameRegistry.registerTileEntity(PuddleTileEntity.class, new ResourceLocation(ultimate_apple_mod.MOD_ID, "puddle"));
     }
 
     @SubscribeEvent

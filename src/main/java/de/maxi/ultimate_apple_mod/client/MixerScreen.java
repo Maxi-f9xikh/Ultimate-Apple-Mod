@@ -109,9 +109,14 @@ public class MixerScreen extends GuiContainer {
             int from = 0;
             while (from < end) {
                 boolean upper = isUpperStripe(from, row, flow);
+                int color = upper ? top : bottom;
                 int to = from + 1;
-                while (to < end && isUpperStripe(to, row, flow) == upper) to++;
-                drawRect(x + from, y + row, x + to, y + row + 1, shade(upper ? top : bottom, light));
+                if (ShakeColors.isRainbow(color)) { // every pixel has its own colour
+                    color = ShakeColors.rainbow((from + row * 0.6f) / ARROW_W - flow * 0.15f);
+                } else {
+                    while (to < end && isUpperStripe(to, row, flow) == upper) to++;
+                }
+                drawRect(x + from, y + row, x + to, y + row + 1, shade(color, light));
                 from = to;
             }
             for (int bubble = 0; moving && bubble < 4; bubble++) {

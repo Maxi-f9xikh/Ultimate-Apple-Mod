@@ -13,8 +13,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Which mobs are frozen by the Time Freeze effect. Mobs are kept per player, so that the AI of
- * exactly these mobs comes back when the effect ends.
+ * Which mobs are frozen by the Time Freeze effect. Mobs are kept per caster, so that the AI of
+ * exactly these mobs comes back when the effect ends. A caster is not always a player: mobs get
+ * the effect too, from puddles and thrown shakes.
  */
 public class FrozenMobCache {
     /**
@@ -25,6 +26,25 @@ public class FrozenMobCache {
 
     private static final Set<UUID> frozenMobs = Collections.synchronizedSet(new HashSet<UUID>());
     private static final Map<UUID, Set<UUID>> byPlayer = new ConcurrentHashMap<>();
+    /** Caster -> server tick in which the effect last ran on them. */
+    private static final Map<UUID, Integer> lastActive = new ConcurrentHashMap<>();
+
+    /** The effect is running on this caster. Called by the effect on every tick. */
+    public static void keepActive(MinecraftServer server, UUID casterId) {
+        lastActive.put(casterId, server.getTickCounter());
+    }
+
+    /**
+     * Gives back the mobs of every caster on whom the effect did not run in this tick: it has
+     * expired, or the caster has died, left or been unloaded. Called at the end of every server tick.
+     */
+    public static void tick(MinecraftServer server) {
+        if (lastActive.isEmpty()) return;
+        int now = server.getTickCounter();
+        for (Map.Entry<UUID, Integer> entry : lastActive.entrySet()) {
+            if (entry.getValue() != now) releaseAll(server, entry.getKey());
+        }
+    }
 
     public static void freeze(UUID playerId, UUID mobId) {
         frozenMobs.add(mobId);
@@ -51,6 +71,7 @@ public class FrozenMobCache {
      * dimensions, so this works wherever the player went, and also after a logout.
      */
     public static void releaseAll(MinecraftServer server, UUID playerId) {
+        lastActive.remove(playerId);
         Set<UUID> mobs = byPlayer.remove(playerId);
         if (mobs == null || mobs.isEmpty()) return;
         frozenMobs.removeAll(mobs);
@@ -73,10 +94,5 @@ public class FrozenMobCache {
     public static Set<UUID> getFrozenMobsForPlayer(UUID playerId) {
         Set<UUID> set = byPlayer.get(playerId);
         return set == null ? Collections.<UUID>emptySet() : set;
-    }
-
-    public static boolean hasFrozenMobs(UUID playerId) {
-        Set<UUID> s = byPlayer.get(playerId);
-        return s != null && !s.isEmpty();
     }
 }

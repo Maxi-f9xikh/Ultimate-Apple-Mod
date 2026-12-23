@@ -11,7 +11,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
-@Mod(modid = ultimate_apple_mod.MOD_ID, name = "Ultimate Apples (UAM)", version = "1.12.2-1.0.0",
+@Mod(modid = ultimate_apple_mod.MOD_ID, name = "Ultimate Apples (UAM)", version = "1.12.2-1.1.0",
     acceptedMinecraftVersions = "[1.12.2]", guiFactory = "de.maxi.ultimate_apple_mod.client.ModGuiFactory")
 public final class ultimate_apple_mod {
     public static final String MOD_ID = "ultimate_apple_mod";

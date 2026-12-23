@@ -22,6 +22,7 @@ public class ModRegistries {
     public static Supplier<Potion> LIFESTEAL        = lazy(ForgeRegistries.POTIONS, "lifesteal");
     public static Supplier<Potion> TOTEM_PROTECTION = lazy(ForgeRegistries.POTIONS, "totem_protection");
     public static Supplier<Potion> TIME_FREEZE      = lazy(ForgeRegistries.POTIONS, "time_freeze");
+    public static Supplier<Potion> MAGNET           = lazy(ForgeRegistries.POTIONS, "magnet");
     /** Replacement: Slow Falling does not exist in 1.12.2. */
     public static Supplier<Potion> SLOW_FALLING     = lazy(ForgeRegistries.POTIONS, "slow_falling");
     /** Replacement: Dolphin's Grace does not exist in 1.12.2. */
@@ -66,8 +67,11 @@ public class ModRegistries {
     public static Supplier<Item> QUANTUM_APPLE = lazy(ForgeRegistries.ITEMS, "quantum_apple");
     public static Supplier<Item> VOID_APPLE = lazy(ForgeRegistries.ITEMS, "void_apple");
     public static Supplier<Item> TIME_FREEZE_APPLE = lazy(ForgeRegistries.ITEMS, "time_freeze_apple");
+    public static Supplier<Item> MAGNET_APPLE = lazy(ForgeRegistries.ITEMS, "magnet_apple");
     public static Supplier<Item> LONGEVITY_APPLE = lazy(ForgeRegistries.ITEMS, "longevity_apple");
     public static Supplier<Item> PRISM_APPLE = lazy(ForgeRegistries.ITEMS, "prism_apple");
+    public static Supplier<Item> RAINBOW_APPLE = lazy(ForgeRegistries.ITEMS, "rainbow_apple");
+    public static Supplier<Item> ENCHANTED_RAINBOW_APPLE = lazy(ForgeRegistries.ITEMS, "enchanted_rainbow_apple");
     public static Supplier<Item> BANANA = lazy(ForgeRegistries.ITEMS, "banana");
     public static Supplier<Item> CUP_ITEM = lazy(ForgeRegistries.ITEMS, "cup");
     public static Supplier<Item> SHAKE_ITEM = lazy(ForgeRegistries.ITEMS, "shake");
@@ -76,6 +80,7 @@ public class ModRegistries {
     // -- Blocks -----------------------------------------------------------------
     public static Supplier<Block> MIXER             = lazy(ForgeRegistries.BLOCKS, "mixer");
     public static Supplier<Item>  MIXER_ITEM        = lazy(ForgeRegistries.ITEMS, "mixer");
+    public static Supplier<Block> PUDDLE            = lazy(ForgeRegistries.BLOCKS, "puddle");
     public static Supplier<Block> BANANA_PEEL       = lazy(ForgeRegistries.BLOCKS, "banana_peel");
     public static Supplier<Item>  BANANA_PEEL_ITEM  = lazy(ForgeRegistries.ITEMS, "banana_peel");
 

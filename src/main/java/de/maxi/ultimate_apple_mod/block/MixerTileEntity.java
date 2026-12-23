@@ -4,6 +4,7 @@ import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CupItem;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.client.MixerSounds;
@@ -46,6 +47,11 @@ public class MixerTileEntity extends TileEntity implements ITickable {
             super(4);
         }
 
+        /** Without a cup there is nothing the ingredients could be put into. */
+        boolean hasCup() {
+            return getStackInSlot(SLOT_CUP).getItem() instanceof CupItem;
+        }
+
         public boolean canPlace(int slot, ItemStack stack) {
             switch (slot) {
                 case SLOT_CUP:
@@ -61,7 +67,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         }
 
         private boolean canPlaceIngredient(ItemStack stack, ItemStack other) {
-            if (!MixerRecipes.getContribution(stack).isPresent()) return false;
+            if (!hasCup() || !MixerRecipes.getContribution(stack).isPresent()) return false;
             return other.isEmpty() || (!MixerRecipes.key(other).equals(MixerRecipes.key(stack))
                 && !MixerRecipes.areIncompatible(stack, other));
         }
@@ -144,9 +150,8 @@ public class MixerTileEntity extends TileEntity implements ITickable {
 
     private void serverTick() {
         if (pendingShakeTag != null) {
-            boolean cupPresent = items.getStackInSlot(SLOT_CUP).getItem() instanceof CupItem;
             boolean same = keyOf(SLOT_ING1).equals(pendingFirst) && keyOf(SLOT_ING2).equals(pendingSecond);
-            if (!cupPresent || !same || pendingFirst.isEmpty() || pendingSecond.isEmpty()) {
+            if (!items.hasCup() || !same || pendingFirst.isEmpty() || pendingSecond.isEmpty()) {
                 pendingShakeTag = null;
                 progress = 0;
                 stateDirty = true;
@@ -169,7 +174,8 @@ public class MixerTileEntity extends TileEntity implements ITickable {
             markDirty();
         } else {
             IBlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof MixerBlock && state.getValue(MixerBlock.MIXING)) stateDirty = true;
+            if (state.getBlock() instanceof MixerBlock && (state.getValue(MixerBlock.MIXING)
+                || state.getValue(MixerBlock.HAS_JAR) != items.hasCup())) stateDirty = true;
             if (canStartMix()) {
                 pendingShakeTag = mix(items.getStackInSlot(SLOT_ING1), items.getStackInSlot(SLOT_ING2), world.rand);
                 pendingFirst = keyOf(SLOT_ING1);
@@ -188,8 +194,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         stateDirty = false;
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof MixerBlock)) return;
-        boolean hasJar = pendingShakeTag != null || !items.getStackInSlot(SLOT_CUP).isEmpty()
-            || !items.getStackInSlot(SLOT_ING1).isEmpty() || !items.getStackInSlot(SLOT_ING2).isEmpty();
+        boolean hasJar = items.hasCup();
         boolean hasShake = !items.getStackInSlot(SLOT_OUTPUT).isEmpty();
         IBlockState newState = state.withProperty(MixerBlock.HAS_JAR, hasJar)
             .withProperty(MixerBlock.HAS_SHAKE, hasShake).withProperty(MixerBlock.MIXING, pendingShakeTag != null);
@@ -215,8 +220,10 @@ public class MixerTileEntity extends TileEntity implements ITickable {
     public int getTicksSinceMixing()  { return ticksSinceMixing; }
     public ItemStack getShownFirst()  { return shownFirst; }
     public ItemStack getShownSecond() { return shownSecond; }
-    public int getLiquidTop()         { return liquidTop; }
-    public int getLiquidBottom()      { return liquidBottom; }
+    public int getLiquidTop()         { return ShakeColors.plain(liquidTop); }
+    public int getLiquidBottom()      { return ShakeColors.plain(liquidBottom); }
+    public boolean isTopRainbow()     { return ShakeColors.isRainbow(liquidTop); }
+    public boolean isBottomRainbow()  { return ShakeColors.isRainbow(liquidBottom); }
     public int getProgress()          { return progress; }
 
     public MixerMotion motion(float partialTick) {
@@ -226,10 +233,9 @@ public class MixerTileEntity extends TileEntity implements ITickable {
     private boolean canStartMix() {
         if (pendingShakeTag != null) return false;
         if (!items.getStackInSlot(SLOT_OUTPUT).isEmpty()) return false;
-        ItemStack cup = items.getStackInSlot(SLOT_CUP);
         ItemStack ing1 = items.getStackInSlot(SLOT_ING1);
         ItemStack ing2 = items.getStackInSlot(SLOT_ING2);
-        if (!(cup.getItem() instanceof CupItem)) return false;
+        if (!items.hasCup()) return false;
         if (ing1.isEmpty() || ing2.isEmpty()) return false;
         if (MixerRecipes.key(ing1).equals(MixerRecipes.key(ing2))) return false;
         if (MixerRecipes.areIncompatible(ing1, ing2)) return false;
@@ -238,7 +244,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
 
     /**
      * The tag of the shake made of two mixable items. Without {@code random} the
-     * effect a Quantum Apple would add stays out (preview in the Shake Book).
+     * effects a Quantum or Rainbow Apple would add stay out (preview in the Shake Book).
      */
     public static NBTTagCompound mix(ItemStack first, ItemStack second, @Nullable Random random) {
         MixerRecipes.ShakeContribution c1 = MixerRecipes.getContribution(first).get();
@@ -251,6 +257,9 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         ResourceLocation id2 = MixerRecipes.key(second);
         if (quantumId.equals(id1)) c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
         if (quantumId.equals(id2)) c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
+
+        if (random == null && first.getItem() instanceof RainbowAppleItem) c1 = emptyContribution();
+        if (random == null && second.getItem() instanceof RainbowAppleItem) c2 = emptyContribution();
 
         ResourceLocation coal = new ResourceLocation("ultimate_apple_mod", "coal_apple");
         ResourceLocation tnt = new ResourceLocation("ultimate_apple_mod", "tnt_apple");
@@ -339,8 +348,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
     }
 
     private static MixerRecipes.ShakeContribution emptyContribution() {
-        return new MixerRecipes.ShakeContribution(Collections.<MixerRecipes.EffectData>emptyList(), 0, false, false, false,
-            1.0, false, false, false, false, false, false);
+        return MixerRecipes.contributionOf(Collections.<MixerRecipes.EffectData>emptyList());
     }
 
     private static MixerRecipes.ShakeContribution withDoubledDuration(MixerRecipes.ShakeContribution c) {

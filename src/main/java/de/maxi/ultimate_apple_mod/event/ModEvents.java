@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.event;
 
 import de.maxi.ultimate_apple_mod.DecayHelper;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
+import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.ShakeBook;
@@ -34,6 +35,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -93,13 +95,6 @@ public class ModEvents {
 
         // Decay of the vanilla apples in the inventory, once per second
         if (player.world.getTotalWorldTime() % 20 == 0) decay(player);
-
-        // Time Freeze: when the effect has gone, mobs get their AI back
-        if (FrozenMobCache.hasFrozenMobs(player.getUniqueID())
-                && !player.isPotionActive(ModRegistries.TIME_FREEZE.get())) {
-            MinecraftServer server = player.getServer();
-            if (server != null) FrozenMobCache.releaseAll(server, player.getUniqueID());
-        }
     }
 
     private void decay(EntityPlayer player) {
@@ -130,10 +125,19 @@ public class ModEvents {
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (++tickCounter % 20 != 0) return;
+        Magnet.collectMined();
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         if (server == null) return;
+        // Time Freeze: when the effect has gone, mobs get their AI back
+        FrozenMobCache.tick(server);
+        if (++tickCounter % 20 != 0) return;
         for (WorldServer level : server.worlds) RewindPositionCache.recordAll(level.playerEntities);
+    }
+
+    /** Magnet Apple: the drops of a mined block go straight into the inventory. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.getPlayer() instanceof EntityPlayerMP) Magnet.breaking((EntityPlayerMP) event.getPlayer(), event.getPos());
     }
 
     @SubscribeEvent

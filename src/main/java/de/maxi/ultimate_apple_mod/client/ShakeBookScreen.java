@@ -4,6 +4,7 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
 import de.maxi.ultimate_apple_mod.block.MixerTileEntity;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -33,8 +34,8 @@ import java.util.Map;
 public class ShakeBookScreen extends GuiScreen {
     private static final ResourceLocation TEXTURE = new ResourceLocation("ultimate_apple_mod", "textures/gui/shake_book.png");
     private static final String KEY = "book.ultimate_apple_mod.";
-    private static final int WIDTH = 304, HEIGHT = 188;
-    private static final int COLUMNS = 7, CELL = 18;
+    private static final int WIDTH = 304, HEIGHT = 206;
+    private static final int COLUMNS = 7, ROWS = 7, CELL = 18;
     private static final int LEFT_PAGE = 15, RIGHT_PAGE = 163, GRID_TOP = 32, PAGE_WIDTH = COLUMNS * CELL;
     private static final int INK = 0x4A2F18, FADED_INK = 0x8A6A48;
     /** Stays chosen while the game runs. */
@@ -170,7 +171,7 @@ public class ShakeBookScreen extends GuiScreen {
 
     /** Number of shakes with a bar below the grid. */
     private void count(String text, int value, int maximum, int page) {
-        int x = left + page, y = top + GRID_TOP + 6 * CELL + 7;
+        int x = left + page, y = top + GRID_TOP + ROWS * CELL + 7;
         fontRenderer.drawString(text, x + (PAGE_WIDTH - fontRenderer.getStringWidth(text)) / 2, y, FADED_INK);
         Gui.drawRect(x, y + 11, x + PAGE_WIDTH, y + 14, 0x508A6A48);
         if (value > 0 && maximum > 0) Gui.drawRect(x, y + 11, x + Math.max(1, PAGE_WIDTH * value / maximum), y + 14, 0xFF7DA02C);
@@ -207,6 +208,9 @@ public class ShakeBookScreen extends GuiScreen {
             ResourceLocation quantum = new ResourceLocation("ultimate_apple_mod", "quantum_apple");
             if (a.equals(quantum) || b.equals(quantum)) {
                 lines.add(TextFormatting.LIGHT_PURPLE + I18n.format("tooltip.ultimate_apple_mod.quantum_apple.line1"));
+            }
+            if (MixerRecipes.stackOf(a).getItem() instanceof RainbowAppleItem || MixerRecipes.stackOf(b).getItem() instanceof RainbowAppleItem) {
+                lines.add(TextFormatting.LIGHT_PURPLE + I18n.format("tooltip.ultimate_apple_mod.rainbow_apple.line1"));
             }
             return lines;
         }

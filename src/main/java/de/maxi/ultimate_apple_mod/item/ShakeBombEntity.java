@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
+import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.entity.Entity;
@@ -24,10 +25,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
-/** A thrown shake: the whole stack, with its tag, is kept in the entity. */
+/**
+ * A thrown shake: the whole stack, with its tag, is kept in the entity.
+ *
+ * A shake with a Magnet Apple stays where it landed for a moment and pulls the items around
+ * it there. The Magnet effect itself is only for those who drink such a shake.
+ */
 public class ShakeBombEntity extends EntityThrowable {
     private static final DataParameter<ItemStack> STACK = EntityDataManager.createKey(ShakeBombEntity.class, DataSerializers.ITEM_STACK);
+
+    private static final int MAGNET_TICKS = 60;
+    private static final int MAX_DROP = 16;
+
+    /** Above 0: it has landed and pulls items. On the client such a shake only has no gravity. */
+    private int magnetTicks = 0;
 
     public ShakeBombEntity(World world) {
         super(world);
@@ -59,12 +73,40 @@ public class ShakeBombEntity extends EntityThrowable {
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setTag("Shake", getItem().writeToNBT(new NBTTagCompound()));
+        tag.setInteger("MagnetTicks", magnetTicks);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         if (tag.hasKey("Shake")) setItem(new ItemStack(tag.getCompoundTag("Shake")));
+        magnetTicks = tag.getInteger("MagnetTicks");
+    }
+
+    // -- Magnet on the ground ---------------------------------------------------
+
+    @Override
+    public void onUpdate() {
+        if (!hasNoGravity()) {
+            super.onUpdate();
+        } else if (!world.isRemote) {
+            Magnet.pullTo(world, getPositionVector(), getThrower());
+            if (--magnetTicks <= 0) setDead();
+        }
+    }
+
+    /** Puts the shake on the ground below the impact, which may be a crater by now. */
+    private void becomeMagnet(Vec3d impact) {
+        Vec3d start = impact.add(0, 0.1, 0);
+        RayTraceResult ground = world.rayTraceBlocks(start, start.add(0, -MAX_DROP, 0), false, true, false);
+        Vec3d place = ground != null && ground.typeOfHit == RayTraceResult.Type.BLOCK ? ground.hitVec : start;
+        setNoGravity(true);
+        motionX = 0;
+        motionY = 0;
+        motionZ = 0;
+        setPosition(place.x, place.y + 0.1, place.z);
+        isAirBorne = true;
+        magnetTicks = MAGNET_TICKS;
     }
 
     @Override
@@ -80,12 +122,12 @@ public class ShakeBombEntity extends EntityThrowable {
             }
             applyOnImpact(tag, result.hitVec);
         }
-        explode(tag);
+        explode(tag, result.hitVec);
     }
 
     private void applyToTarget(EntityLivingBase target, @Nullable NBTTagCompound tag) {
         if (tag == null) return;
-        ShakeEffects.applyPotionEffects(tag, target);
+        ShakeEffects.applyPotionEffects(tag, target, Magnet.ID);
         if (tag.getBoolean("witherCurse")) target.addPotionEffect(new PotionEffect(MobEffects.WITHER, 20 * 30, 1));
         if (tag.getBoolean("voidLaunch")) VoidAppleItem.launch(target, 20 * 15, true);
         if (target instanceof EntityPlayerMP) {
@@ -113,18 +155,25 @@ public class ShakeBombEntity extends EntityThrowable {
         }
     }
 
-    private void explode(@Nullable NBTTagCompound tag) {
+    private void explode(@Nullable NBTTagCompound tag, Vec3d impact) {
         if (!(world instanceof WorldServer)) return;
         WorldServer sl = (WorldServer) world;
+        boolean isMagnet = Magnet.isIn(tag);
         if (tag != null && tag.getBoolean("isTntExplosion")) {
             float power = tag.hasKey("tntExplosionPower") ? tag.getFloat("tntExplosionPower") : 4.8f;
+            // What lies there already is attracted as well, so the explosion must not destroy it
+            List<Entity> attracted = isMagnet ? Magnet.around(world, impact, getThrower()) : new ArrayList<>();
+            attracted.removeIf(Entity::getIsInvulnerable);
+            for (Entity entity : attracted) entity.setEntityInvulnerable(true);
             world.createExplosion(this, posX, posY, posZ, power, ModOption.TNT_BLOCK_DAMAGE.isOn());
+            for (Entity entity : attracted) entity.setEntityInvulnerable(false);
         } else {
             sl.spawnParticle(EnumParticleTypes.WATER_SPLASH, posX, posY, posZ, 40, 0.5, 0.5, 0.5, 0.15);
             sl.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, posX, posY, posZ, 12, 0.4, 0.4, 0.4, 0.08);
             world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_SPLASH_POTION_BREAK, SoundCategory.PLAYERS, 1.0f, 1.0f);
         }
-        setDead();
+        if (isMagnet) becomeMagnet(impact);
+        else setDead();
     }
 
     @Nullable

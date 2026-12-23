@@ -4,6 +4,7 @@ import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.ShakeBook;
+import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
@@ -102,6 +103,7 @@ public class ShakeItem extends ItemFood {
 
     private void applyShakeEffects(@Nullable NBTTagCompound tag, EntityPlayerMP player, World world) {
         if (tag == null) return;
+        PuddleBlock.spill(player, tag);
         ShakeEffects.applyPotionEffects(tag, player);
 
         int dragonCharges = tag.getInteger("dragonCharges");

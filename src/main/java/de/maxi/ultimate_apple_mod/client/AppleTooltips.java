@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.client;
 
 import de.maxi.ultimate_apple_mod.DecayHelper;
 import de.maxi.ultimate_apple_mod.item.AppleFood;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import de.maxi.ultimate_apple_mod.util.EffectText;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,7 @@ public final class AppleTooltips {
         } else if (path.equals("mixer")) {
             for (int i = 1; i <= 5; i++) lines.add((i <= 3 ? TextFormatting.GRAY : TextFormatting.DARK_GREEN) + I18n.format(KEY + "mixer.line" + i));
         } else {
-            int count = path.equals("banana") ? 1 : path.equals("banana_peel") || path.equals("shake_book") ? 2 : 0;
+            int count = path.equals("magnet_apple") ? 3 : path.equals("banana") || path.equals("banana_peel") || path.equals("shake_book") ? 2 : 0;
             for (int i = 1; i <= count; i++) {
                 lines.add((i == 1 ? TextFormatting.GOLD : TextFormatting.GRAY) + I18n.format(KEY + path + ".line" + i));
             }
@@ -41,6 +42,9 @@ public final class AppleTooltips {
                     lines.add(TextFormatting.GOLD + I18n.format(KEY + "shake.effects"));
                     for (PotionEffect e : effects) lines.add(EffectText.line(e.getPotion(), e.getAmplifier(), e.getDuration()));
                 }
+            }
+            if (RainbowAppleItem.isIngredient(stack.getItem())) {
+                lines.add(TextFormatting.LIGHT_PURPLE + I18n.format(KEY + "rainbow_apple.ingredient"));
             }
         }
     }

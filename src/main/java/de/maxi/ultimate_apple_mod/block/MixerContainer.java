@@ -39,7 +39,7 @@ public class MixerContainer extends Container {
             // The client has no running mix to ask; the server decides anyway
             if (client) {
                 return getSlotIndex() == MixerTileEntity.SLOT_CUP
-                    ? stack.getItem() instanceof CupItem : MixerRecipes.getContribution(stack).isPresent();
+                    ? stack.getItem() instanceof CupItem : handler.hasCup() && MixerRecipes.getContribution(stack).isPresent();
             }
             return handler.canPlace(getSlotIndex(), stack);
         }
@@ -116,7 +116,7 @@ public class MixerContainer extends Container {
             if (!mergeItemStack(slotStack, 4, inventorySlots.size(), true)) return ItemStack.EMPTY;
         } else if (slotStack.getItem() instanceof CupItem) {
             if (!mergeItemStack(slotStack, 0, 1, false)) return ItemStack.EMPTY;
-        } else if (!mergeItemStack(slotStack, 1, 3, false)) {
+        } else if (!handler.hasCup() || !mergeItemStack(slotStack, 1, 3, false)) {
             return ItemStack.EMPTY;
         }
         if (slotStack.isEmpty()) slot.putStack(ItemStack.EMPTY); else slot.onSlotChanged();

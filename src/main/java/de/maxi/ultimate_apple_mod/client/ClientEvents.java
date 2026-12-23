@@ -1,8 +1,10 @@
 package de.maxi.ultimate_apple_mod.client;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.MixerTileEntity;
+import de.maxi.ultimate_apple_mod.block.PuddleTileEntity;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
@@ -18,12 +20,14 @@ import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -75,6 +79,10 @@ public class ClientEvents {
                 return liquidTint(world, pos, tintIndex);
             }
         }, ModRegistries.MIXER.get());
+        Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler(
+            (state, world, pos, tintIndex) -> PuddleTileEntity.tint(world, pos, tintIndex), ModRegistries.PUDDLE.get());
+        ModRegistries.SHAKE_ITEM.get().addPropertyOverride(new ResourceLocation(ultimate_apple_mod.MOD_ID, "rainbow"),
+            (stack, world, entity) -> ShakeColors.rainbowLayers(stack));
     }
 
     /** Tint index 1 is the upper layer, 2 the lower one. */
@@ -112,6 +120,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onModels(ModelRegistryEvent event) {
+        ModelLoader.setCustomStateMapper(ModRegistries.BANANA_PEEL.get(), new StateMap.Builder().ignore(BananaPeelBlock.FRESH).build());
         for (Item item : ForgeRegistries.ITEMS) {
             if (item.getRegistryName() != null && item.getRegistryName().getNamespace().equals(ultimate_apple_mod.MOD_ID)) {
                 ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
@@ -121,7 +130,9 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onStitch(TextureStitchEvent.Pre event) {
-        event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(MixerRenderer.FOAM));
+        event.getMap().registerSprite(new ResourceLocation(MixerRenderer.FOAM));
+        event.getMap().registerSprite(new ResourceLocation(MixerRenderer.RAINBOW));
+        event.getMap().registerSprite(new ResourceLocation(MixerRenderer.RAINBOW_UPPER));
     }
 
     @SubscribeEvent

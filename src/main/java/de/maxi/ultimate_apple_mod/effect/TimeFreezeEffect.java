@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Time Freeze: the caster moves at 3x speed while everything in 40 blocks stops. Mobs lose their
  * AI (NoAI) and are tracked per caster in {@link FrozenMobCache}; players get maximum Slowness.
- * The AI comes back when the effect has gone (PlayerTick handler) or the player logs out.
+ * The AI comes back when the effect has gone (server tick handler) or the player logs out.
  */
 public class TimeFreezeEffect extends UamPotion {
     private static final double RADIUS = 40.0;
@@ -31,7 +31,8 @@ public class TimeFreezeEffect extends UamPotion {
 
     @Override
     public void performEffect(EntityLivingBase caster, int amplifier) {
-        if (caster.world.isRemote) return;
+        if (caster.world.isRemote || !caster.isEntityAlive()) return;
+        FrozenMobCache.keepActive(caster.getServer(), caster.getUniqueID());
         List<EntityLivingBase> targets = caster.world.getEntitiesWithinAABB(EntityLivingBase.class,
             caster.getEntityBoundingBox().grow(RADIUS), e -> e != caster);
         for (EntityLivingBase target : targets) {
