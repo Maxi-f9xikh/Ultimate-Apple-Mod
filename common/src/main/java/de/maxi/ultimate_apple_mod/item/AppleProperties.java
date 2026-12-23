@@ -21,7 +21,7 @@ public class AppleProperties extends Item.Properties {
         "iron_apple", "copper_apple", "exposed_copper_apple", "weathered_copper_apple", "oxidized_copper_apple",
         "waxed_copper_apple", "waxed_exposed_copper_apple", "waxed_weathered_copper_apple",
         "waxed_oxidized_copper_apple", "lapislazuli_apple", "redstone_apple", "emerald_apple", "diamond_apple",
-        "netherite_apple", "prism_apple", "time_freeze_apple", "void_apple", "ender_pearl_apple", "echo_apple",
+        "netherite_apple", "prism_apple", "rainbow_apple", "enchanted_rainbow_apple", "magnet_apple", "time_freeze_apple", "void_apple", "ender_pearl_apple", "echo_apple",
         "rewind_apple", "longevity_apple", "quantum_apple", "wither_apple", "dragon_apple", "totem_apple");
 
     public AppleProperties(Identifier id) {
