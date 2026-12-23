@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -105,7 +106,7 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent
     public static void onServerPlayerTickEnd(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (!(player.level() instanceof ServerLevel serverLevel)) return;
+        if (!(player.level() instanceof ServerLevel)) return;
 
         // ── Rotten Apple: fix swimming pose ──────────────────────────────────
         try {
@@ -115,18 +116,14 @@ public class PlayerEffectEventHandler {
                 player.setPose(Pose.STANDING);
             }
         } catch (NullPointerException ignored) {}
+    }
 
-        // ── Time Freeze cleanup: restore mob AI when effect expires ───────────
-        // In MC 1.21.1 MobEffect.removeAttributeModifiers() lost its entity parameter,
-        // so we detect expiry here.  releaseAll() finds the mobs by UUID across all
-        // dimensions, so it works even when the player travelled far away.
-        if (!FrozenMobCache.hasFrozenMobs(player.getUUID())) return;
-        boolean hasFreeze;
-        try { hasFreeze = player.hasEffect(ultimate_apple_modForge.TIME_FREEZE_EFFECT); }
-        catch (NullPointerException e) { hasFreeze = false; }
-        if (!hasFreeze) {
-            FrozenMobCache.releaseAll(serverLevel.getServer(), player.getUUID());
-        }
+    // ── Time Freeze cleanup ───────────────────────────────────────────────────
+
+    /** Restores mob AI when the effect expires, whether a player or a mob had it. */
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        FrozenMobCache.tick(event.getServer());
     }
 
     // ── Disconnect cleanup ────────────────────────────────────────────────────

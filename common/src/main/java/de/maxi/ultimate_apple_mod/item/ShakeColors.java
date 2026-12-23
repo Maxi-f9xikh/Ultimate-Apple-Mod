@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.item;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +23,10 @@ public final class ShakeColors {
     /** Classic green for shakes without stored colours (creative tab, older worlds). */
     public static final int DEFAULT_TOP    = 0xA0D737;
     public static final int DEFAULT_BOTTOM = 0x78B928;
+
+    /** White with a mark above the 24 bits: this layer shows all colours of the rainbow. White is always on top. */
+    private static final int RAINBOW           = 0x1FFFFFF;
+    private static final int ENCHANTED_RAINBOW = 0x2FFFFFF;
 
     private static final Map<String, Integer> COLORS = new HashMap<>();
 
@@ -68,8 +73,11 @@ public final class ShakeColors {
         put("quantum_apple",     0xE0509C);
         put("void_apple",        0x451068);
         put("time_freeze_apple", 0x9FD2F6);
+        put("magnet_apple",      0xB8323E);
         put("longevity_apple",   0xA9C22C);
         put("prism_apple",       0x66CDB6);
+        put("rainbow_apple",           RAINBOW);
+        put("enchanted_rainbow_apple", ENCHANTED_RAINBOW);
         // Explosives
         put("apple_bomb", 0x565656);
         put("tnt_apple",  0xD0302A);
@@ -95,6 +103,26 @@ public final class ShakeColors {
         shakeTag.putInt(BOTTOM, firstOnTop ? b : a);
     }
 
+    public static boolean isRainbow(int color) {
+        return color >>> 24 != 0;
+    }
+
+    /** The colour to tint a layer with. A rainbow has all colours in its texture, white leaves them as they are. */
+    public static int plain(int color) {
+        return color & 0xFFFFFF;
+    }
+
+    /** Colour of a rainbow at a place, 0 to 1 is once through all colours. */
+    public static int rainbow(float place) {
+        return Mth.hsvToRgb(Mth.frac(place), 0.62f, 1) & 0xFFFFFF;
+    }
+
+    /** For the item model: 0 = normal shake, 0.5 = the upper layer is a rainbow, 1 = both are. */
+    public static float rainbowLayers(ItemStack shake) {
+        CompoundTag tag = NbtCompat.getTag(shake);
+        return !isRainbow(top(tag)) ? 0 : isRainbow(bottom(tag)) ? 1 : 0.5f;
+    }
+
     public static int top(@Nullable CompoundTag shakeTag) {
         return shakeTag != null ? shakeTag.getIntOr(TOP, DEFAULT_TOP) : DEFAULT_TOP;
     }
@@ -107,8 +135,8 @@ public final class ShakeColors {
     public static int itemTint(ItemStack shake, int layer) {
         if (layer < 1 || layer > 3) return -1;
         CompoundTag tag = NbtCompat.getTag(shake);
-        int top = top(tag);
-        int bottom = bottom(tag);
+        int top = plain(top(tag));
+        int bottom = plain(bottom(tag));
         int color = switch (layer) {
             case 1  -> foam(top, bottom);
             case 2  -> top;

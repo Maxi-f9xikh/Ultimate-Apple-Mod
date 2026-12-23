@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "R R",
+    "IAI",
+    "III"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:apple"
+  },
+  "result": {
+    "id": "ultimate_apple_mod:magnet_apple"
+  }
+}

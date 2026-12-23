@@ -61,6 +61,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
     private static final ResourceLocation LIQUID       = texture("mixer_liquid");
     private static final ResourceLocation LIQUID_UPPER = texture("mixer_liquid_upper");
     private static final ResourceLocation FOAM         = texture("mixer_foam");
+    private static final ResourceLocation RAINBOW       = texture("mixer_liquid_rainbow");
+    private static final ResourceLocation RAINBOW_UPPER = texture("mixer_liquid_upper_rainbow");
 
     private final BlockRenderDispatcher blocks;
     private final ItemModelResolver items;
@@ -89,6 +91,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
         /** Ticks since the Mixer stopped, with the part of the current tick. */
         private float stoppedFor;
         private int upperColor, lowerColor;
+        private boolean upperRainbow, lowerRainbow;
         private final ItemStackRenderState first = new ItemStackRenderState(), second = new ItemStackRenderState();
     }
 
@@ -115,6 +118,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
         state.stoppedFor = mixer.getTicksSinceMixing() + partialTick;
         state.upperColor = mixer.getLiquidTop();
         state.lowerColor = mixer.getLiquidBottom();
+        state.upperRainbow = mixer.isTopRainbow();
+        state.lowerRainbow = mixer.isBottomRainbow();
         if (state.details && block.getValue(MixerBlock.HAS_JAR) && !block.getValue(MixerBlock.HAS_SHAKE)) {
             items.updateForTopItem(state.first,  mixer.getShownFirst(),  ItemDisplayContext.FIXED, state.level, null, 0);
             items.updateForTopItem(state.second, mixer.getShownSecond(), ItemDisplayContext.FIXED, state.level, null, 0);
@@ -137,13 +142,16 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
             pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
             draw(state, pose, nodes, new Liquid(state, motion, smooth((motion.part() - 0.5f) / 0.4f), false)::draw);
         }
+        if (!state.mixing && state.upperRainbow && state.blockState.getValue(MixerBlock.HAS_SHAKE)) {
+            // The block model only knows tints, so the rainbow is drawn over its liquid
+            pose.pushPose();
+            enlarge(pose, 1.006f);
+            draw(state, pose, nodes, new Liquid(state, new MixerMotion(1, 1), 0, false)::draw);
+            pose.popPose();
+        }
         float foam = 1 - state.stoppedFor / FOAM_TIME;
         if (!state.mixing && state.details && foam > 0 && state.blockState.getValue(MixerBlock.HAS_SHAKE)) {
-            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
-            // A little bigger than the liquid of the block model, so it lies on top of it
-            pose.translate(8, 15, 8);
-            pose.scale(1.015f, 1.015f, 1.015f);
-            pose.translate(-8, -15, -8);
+            enlarge(pose, 1.015f);
             draw(state, pose, nodes, new Liquid(state, new MixerMotion(1, 1), foam, true)::draw);
         }
         pose.popPose();
@@ -167,6 +175,14 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
         blocks.getModelRenderer().tesselateBlock(state.level,
             blocks.getBlockModel(shown).collectParts(RandomSource.create(shown.getSeed(state.blockPos))), shown,
             state.blockPos, pose, consumer, false, OverlayTexture.NO_OVERLAY);
+    }
+
+    /** To the units of a block model, a little bigger than the liquid there, so it lies on top of it. */
+    private static void enlarge(PoseStack pose, float size) {
+        pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        pose.translate(8, 15, 8);
+        pose.scale(size, size, size);
+        pose.translate(-8, -15, -8);
     }
 
     /** Rattles on the spot, stronger the faster the Mixer turns. */
@@ -219,13 +235,16 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
         private final boolean onlyFoam;
         private final int[][] heights = new int[SIZE][SIZE];
         private final float[][] angles = new float[SIZE][SIZE], distances = new float[SIZE][SIZE];
-        private final TextureAtlasSprite liquid = sprite(LIQUID), upper = sprite(LIQUID_UPPER), bubbles = sprite(FOAM);
+        private final TextureAtlasSprite lowerLiquid, upperLiquid, upperLayer, bubbles = sprite(FOAM);
 
         Liquid(State state, MixerMotion motion, float foam, boolean onlyFoam) {
             this.level = state.level;
             this.light = state.lightCoords;
             this.upperColor = state.upperColor;
             this.lowerColor = state.lowerColor;
+            this.lowerLiquid = sprite(state.lowerRainbow ? RAINBOW : LIQUID);
+            this.upperLiquid = sprite(state.upperRainbow ? RAINBOW : LIQUID);
+            this.upperLayer  = sprite(state.upperRainbow ? RAINBOW_UPPER : LIQUID_UPPER);
             this.foamColor = ShakeColors.foam(upperColor, lowerColor);
             this.foam = foam;
             this.onlyFoam = onlyFoam;
@@ -376,10 +395,11 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase, 
             if (look == FOAMY) {
                 layer(side, bubbles, foamColor, a, b, c, d, u0, v0, u1, v1);
             } else if (look == FINISHED) { // the same two layers as in the block model
-                layer(side, liquid, lowerColor, a, b, c, d, u0, v0, u1, v1);
-                layer(side, upper,  upperColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, lowerLiquid, lowerColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, upperLayer,  upperColor, a, b, c, d, u0, v0, u1, v1);
             } else {
-                layer(side, liquid, look == UPPER ? upperColor : lowerColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, look == UPPER ? upperLiquid : lowerLiquid, look == UPPER ? upperColor : lowerColor,
+                    a, b, c, d, u0, v0, u1, v1);
             }
         }
 
