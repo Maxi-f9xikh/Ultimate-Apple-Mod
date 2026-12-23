@@ -169,11 +169,11 @@ public class QuantumAppleItem extends Item {
             Vec3 motion = player.getDeltaMovement();
             boolean falling = VoidAppleItem.isFalling(player);
             if (falling) {
-                player.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
+                player.setDeltaMovement(motion.x * 0.2, 3.9, motion.z * 0.2);
             } else {
                 player.setDeltaMovement(motion.x, 2.5, motion.z);
             }
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 25, 0));
             player.connection.send(new ClientboundSetEntityMotionPacket(
                 player.getId(), player.getDeltaMovement()));
         }
