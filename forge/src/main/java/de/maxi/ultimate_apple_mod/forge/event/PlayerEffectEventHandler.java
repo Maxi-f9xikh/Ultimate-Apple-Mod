@@ -76,7 +76,7 @@ public class PlayerEffectEventHandler {
     public static void onServerPlayerTickEnd(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Player player = event.player;
-        if (!(player.level instanceof ServerLevel serverLevel)) return;
+        if (!(player.level instanceof ServerLevel)) return;
 
         // ── Rotten Apple: fix swimming pose ──────────────────────────────────
         try {
@@ -86,18 +86,14 @@ public class PlayerEffectEventHandler {
                 player.setPose(Pose.STANDING);
             }
         } catch (NullPointerException ignored) {}
+    }
 
-        // ── Time Freeze cleanup: restore mob AI when effect expires ───────────
-        // removeAttributeModifiers() lost its entity parameter in MC 1.20.4, so we
-        // detect expiry here.  releaseAll() finds the mobs by UUID across all
-        // dimensions, so it works even when the player travelled far away.
-        if (!FrozenMobCache.hasFrozenMobs(player.getUUID())) return;
-        boolean hasFreeze;
-        try { hasFreeze = player.hasEffect(ultimate_apple_modForge.TIME_FREEZE_EFFECT.get()); }
-        catch (NullPointerException e) { hasFreeze = false; }
-        if (!hasFreeze) {
-            FrozenMobCache.releaseAll(serverLevel.getServer(), player.getUUID());
-        }
+    // ── Time Freeze cleanup ───────────────────────────────────────────────────
+
+    /** Restores mob AI when the effect expires, whether a player or a mob had it. */
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) FrozenMobCache.tick(event.getServer());
     }
 
     // ── Disconnect cleanup ────────────────────────────────────────────────────

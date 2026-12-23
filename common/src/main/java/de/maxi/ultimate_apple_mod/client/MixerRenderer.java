@@ -56,6 +56,8 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
     private static final ResourceLocation LIQUID_UPPER = texture("mixer_liquid_upper");
     /** In no block model, so the loaders have to add it to the block textures (automatic since 1.19.3). */
     public  static final ResourceLocation FOAM         = texture("mixer_foam");
+    public  static final ResourceLocation RAINBOW       = texture("mixer_liquid_rainbow");
+    public  static final ResourceLocation RAINBOW_UPPER = texture("mixer_liquid_upper_rainbow");
 
     private final BlockRenderDispatcher blocks;
     private final ItemRenderer items;
@@ -105,17 +107,29 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             new Liquid(mixer, motion, smooth((motion.part() - 0.5f) / 0.4f), false, level, pose.last(),
                 buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
         }
+        if (!mixing && state.getValue(MixerBlock.HAS_SHAKE) && mixer.isTopRainbow()) {
+            // The block model only knows tints, so the rainbow is drawn over its liquid
+            pose.pushPose();
+            enlarge(pose, 1.006f);
+            new Liquid(mixer, new MixerMotion(1, 1), 0, false, level, pose.last(),
+                buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
+            pose.popPose();
+        }
         float foam = 1 - (mixer.getTicksSinceMixing() + partialTick) / FOAM_TIME;
         if (!mixing && details && foam > 0 && state.getValue(MixerBlock.HAS_SHAKE)) {
-            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
-            // A little bigger than the liquid of the block model, so it lies on top of it
-            pose.translate(8, 15, 8);
-            pose.scale(1.015f, 1.015f, 1.015f);
-            pose.translate(-8, -15, -8);
+            enlarge(pose, 1.015f);
             new Liquid(mixer, new MixerMotion(1, 1), foam, true, level, pose.last(),
                 buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
         }
         pose.popPose();
+    }
+
+    /** To the units of a block model, a little bigger than the liquid there, so it lies on top of it. */
+    private static void enlarge(PoseStack pose, float size) {
+        pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        pose.translate(8, 15, 8);
+        pose.scale(size, size, size);
+        pose.translate(-8, -15, -8);
     }
 
     /** Rattles on the spot, stronger the faster the Mixer turns. */
@@ -169,7 +183,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         private final boolean onlyFoam;
         private final int[][] heights = new int[SIZE][SIZE];
         private final float[][] angles = new float[SIZE][SIZE], distances = new float[SIZE][SIZE];
-        private final TextureAtlasSprite liquid = sprite(LIQUID), upper = sprite(LIQUID_UPPER), bubbles = sprite(FOAM);
+        private final TextureAtlasSprite lowerLiquid, upperLiquid, upperLayer, bubbles = sprite(FOAM);
 
         Liquid(MixerBlockEntityBase mixer, MixerMotion motion, float foam, boolean onlyFoam, Level level,
                PoseStack.Pose pose, VertexConsumer consumer, int light) {
@@ -179,6 +193,9 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             this.light = light;
             this.upperColor = mixer.getLiquidTop();
             this.lowerColor = mixer.getLiquidBottom();
+            this.lowerLiquid = sprite(mixer.isBottomRainbow() ? RAINBOW : LIQUID);
+            this.upperLiquid = sprite(mixer.isTopRainbow() ? RAINBOW : LIQUID);
+            this.upperLayer  = sprite(mixer.isTopRainbow() ? RAINBOW_UPPER : LIQUID_UPPER);
             this.foamColor = ShakeColors.foam(upperColor, lowerColor);
             this.foam = foam;
             this.onlyFoam = onlyFoam;
@@ -327,10 +344,11 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             if (look == FOAMY) {
                 layer(side, bubbles, foamColor, a, b, c, d, u0, v0, u1, v1);
             } else if (look == FINISHED) { // the same two layers as in the block model
-                layer(side, liquid, lowerColor, a, b, c, d, u0, v0, u1, v1);
-                layer(side, upper,  upperColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, lowerLiquid, lowerColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, upperLayer,  upperColor, a, b, c, d, u0, v0, u1, v1);
             } else {
-                layer(side, liquid, look == UPPER ? upperColor : lowerColor, a, b, c, d, u0, v0, u1, v1);
+                layer(side, look == UPPER ? upperLiquid : lowerLiquid, look == UPPER ? upperColor : lowerColor,
+                    a, b, c, d, u0, v0, u1, v1);
             }
         }
 
