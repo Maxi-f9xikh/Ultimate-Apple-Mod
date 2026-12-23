@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
+import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,8 +46,8 @@ public class ShakeBookScreen extends Screen {
         ResourceLocation.tryParse("ultimate_apple_mod:textures/gui/shake_book.png");
     private static final String KEY = "book.ultimate_apple_mod.";
 
-    private static final int WIDTH = 304, HEIGHT = 188;
-    private static final int COLUMNS = 7, CELL = 18;
+    private static final int WIDTH = 304, HEIGHT = 206;
+    private static final int COLUMNS = 7, ROWS = 7, CELL = 18;
     private static final int LEFT_PAGE = 15, RIGHT_PAGE = 163, GRID_TOP = 32, PAGE_WIDTH = COLUMNS * CELL;
     private static final int INK = 0x4A2F18, FADED_INK = 0x8A6A48;
 
@@ -202,7 +203,7 @@ public class ShakeBookScreen extends Screen {
 
     /** Number of shakes with a bar below the grid. */
     private void count(PoseStack pose, Component text, int value, int maximum, int page) {
-        int x = left + page, y = top + GRID_TOP + 6 * CELL + 7;
+        int x = left + page, y = top + GRID_TOP + ROWS * CELL + 7;
         font.draw(pose, text, x + (PAGE_WIDTH - font.width(text)) / 2, y, FADED_INK);
         fill(pose, x, y + 11, x + PAGE_WIDTH, y + 14, 0x508A6A48);
         if (value > 0) fill(pose, x, y + 11, x + Math.max(1, PAGE_WIDTH * value / maximum), y + 14, 0xFF7DA02C);
@@ -237,6 +238,10 @@ public class ShakeBookScreen extends Screen {
             List<Component> lines = new ArrayList<>(getTooltipFromItem(shake(a, b)));
             if (a == ModRegistries.QUANTUM_APPLE.get() || b == ModRegistries.QUANTUM_APPLE.get()) {
                 lines.add(new TranslatableComponent("tooltip.ultimate_apple_mod.quantum_apple.line1")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (a instanceof RainbowAppleItem || b instanceof RainbowAppleItem) {
+                lines.add(new TranslatableComponent("tooltip.ultimate_apple_mod.rainbow_apple.line1")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
             return lines;

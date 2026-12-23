@@ -184,8 +184,14 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
             float light = row < 2 ? 1.2f : row >= ARROW_H - 2 ? 0.8f : 1.0f;
             for (int from = 0, to; from < end; from = to) {
                 boolean upper = isUpperStripe(from, row, flow);
-                for (to = from + 1; to < end && isUpperStripe(to, row, flow) == upper; ) to++;
-                fill(pose, x + from, y + row, x + to, y + row + 1, shade(upper ? top : bottom, light));
+                int color = upper ? top : bottom;
+                to = from + 1;
+                if (ShakeColors.isRainbow(color)) { // every pixel has its own colour
+                    color = ShakeColors.rainbow((from + row * 0.6f) / ARROW_W - flow * 0.15f);
+                } else {
+                    while (to < end && isUpperStripe(to, row, flow) == upper) to++;
+                }
+                fill(pose, x + from, y + row, x + to, y + row + 1, shade(color, light));
             }
             // Small bubbles rising to the top
             for (int bubble = 0; moving && bubble < 4; bubble++) {

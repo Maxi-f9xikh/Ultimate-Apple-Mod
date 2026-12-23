@@ -5,5 +5,19 @@
     "layer1": "ultimate_apple_mod:item/shake_foam",
     "layer2": "ultimate_apple_mod:item/shake_top",
     "layer3": "ultimate_apple_mod:item/shake_bottom"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ultimate_apple_mod:rainbow": 0.5
+      },
+      "model": "ultimate_apple_mod:item/shake_rainbow_top"
+    },
+    {
+      "predicate": {
+        "ultimate_apple_mod:rainbow": 1
+      },
+      "model": "ultimate_apple_mod:item/shake_rainbow"
+    }
+  ]
 }

@@ -1,0 +1,76 @@
+package de.maxi.ultimate_apple_mod.item;
+
+import de.maxi.ultimate_apple_mod.ModRegistries;
+import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
+
+/**
+ * The recipe of the Rainbow Apple or of the enchanted one, see {@link RainbowAppleItem#craft}
+ * and {@link RainbowAppleItem#enchant}. It stays a special recipe, so the recipe
+ * book does not show it: that would fill the grid with nine equal apples.
+ */
+public class RainbowAppleRecipe extends CustomRecipe {
+
+    private final boolean enchanted;
+
+    private RainbowAppleRecipe(ResourceLocation id, boolean enchanted) {
+        super(id);
+        this.enchanted = enchanted;
+    }
+
+    public static RainbowAppleRecipe normal(ResourceLocation id) {
+        return new RainbowAppleRecipe(id, false);
+    }
+
+    public static RainbowAppleRecipe enchanted(ResourceLocation id) {
+        return new RainbowAppleRecipe(id, true);
+    }
+
+    private ItemStack craft(CraftingContainer input) {
+        NonNullList<ItemStack> grid = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
+        for (int slot = 0; slot < grid.size(); slot++) grid.set(slot, input.getItem(slot));
+        return enchanted ? RainbowAppleItem.enchant(grid) : RainbowAppleItem.craft(grid);
+    }
+
+    @Override
+    public boolean matches(CraftingContainer input, Level level) {
+        return !craft(input).isEmpty();
+    }
+
+    @Override
+    public ItemStack assemble(CraftingContainer input) {
+        return craft(input);
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width >= 3 && height >= 3;
+    }
+
+    // ── What recipe viewers show ─────────────────────────────────────────────
+
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        NonNullList<Ingredient> grid = NonNullList.withSize(9, Ingredient.EMPTY);
+        for (int slot = 0; slot < 9; slot++) {
+            grid.set(slot, Ingredient.of(RainbowAppleItem.shownIn(slot, enchanted).stream()));
+        }
+        return grid;
+    }
+
+    @Override
+    public ItemStack getResultItem() {
+        return new ItemStack((enchanted ? ModRegistries.ENCHANTED_RAINBOW_APPLE : ModRegistries.RAINBOW_APPLE).get());
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return (enchanted ? ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE : ModRegistries.RAINBOW_APPLE_RECIPE).get();
+    }
+}

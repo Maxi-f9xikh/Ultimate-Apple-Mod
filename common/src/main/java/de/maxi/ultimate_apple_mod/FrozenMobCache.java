@@ -14,9 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Platform-neutral store for tracking which mobs are currently frozen by TimeFreezeEffect.
  *
- * <p>Mobs are stored per caster UUID so that when the effect expires the platform
- * tick handlers (Fabric / Forge) can restore AI for exactly the mobs that were
- * frozen by a specific player.
+ * <p>Mobs are stored per caster UUID so that when the effect expires, AI is restored
+ * for exactly the mobs that were frozen by that caster. A caster is not always a player:
+ * mobs get the effect too, from puddles and thrown shakes.
  */
 public class FrozenMobCache {
 
@@ -35,6 +35,9 @@ public class FrozenMobCache {
     /** player UUID → set of mob UUIDs frozen by that player. */
     private static final Map<UUID, Set<UUID>> byPlayer = new ConcurrentHashMap<>();
 
+    /** caster UUID → server tick in which the effect last ran on them. */
+    private static final Map<UUID, Integer> lastActive = new ConcurrentHashMap<>();
+
     // ── Write ────────────────────────────────────────────────────────────────
 
     /**
@@ -44,6 +47,23 @@ public class FrozenMobCache {
     public static void freeze(UUID playerId, UUID mobId) {
         frozenMobs.add(mobId);
         byPlayer.computeIfAbsent(playerId, k -> ConcurrentHashMap.newKeySet()).add(mobId);
+    }
+
+    /** The effect is running on {@code casterId}. Called by the effect on every tick. */
+    public static void keepActive(MinecraftServer server, UUID casterId) {
+        lastActive.put(casterId, server.getTickCount());
+    }
+
+    /**
+     * Restore the mobs of every caster on whom the effect did not run in this tick: it has
+     * expired, or the caster has died, left or been unloaded. Called at the end of every server tick.
+     */
+    public static void tick(MinecraftServer server) {
+        if (lastActive.isEmpty()) return;
+        int now = server.getTickCount();
+        lastActive.forEach((casterId, tick) -> {
+            if (tick != now) releaseAll(server, casterId);
+        });
     }
 
     /**
@@ -71,10 +91,11 @@ public class FrozenMobCache {
      * Restore AI for every mob frozen by {@code playerId} and clear the tracking
      * entry.  Mobs are looked up by UUID across all dimensions, so this works no
      * matter how far the player travelled — or whether they disconnected — since
-     * freezing them.  Called on effect expiry (platform tick handlers) and on
+     * freezing them.  Called on effect expiry ({@link #tick}) and on
      * player logout.
      */
     public static void releaseAll(MinecraftServer server, UUID playerId) {
+        lastActive.remove(playerId);
         Set<UUID> mobs = byPlayer.remove(playerId);
         if (mobs == null || mobs.isEmpty()) return;
         frozenMobs.removeAll(mobs);
@@ -98,10 +119,5 @@ public class FrozenMobCache {
 
     public static Set<UUID> getFrozenMobsForPlayer(UUID playerId) {
         return byPlayer.getOrDefault(playerId, Collections.emptySet());
-    }
-
-    public static boolean hasFrozenMobs(UUID playerId) {
-        Set<UUID> s = byPlayer.get(playerId);
-        return s != null && !s.isEmpty();
     }
 }

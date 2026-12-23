@@ -93,6 +93,9 @@ public class FabricPlayerEffectHandler {
         // ── Combined per-tick handling: rewind history, Time Freeze cleanup, ──
         // ── CurseOfRotten dimensions/pose — one pass over all players/tick ────
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // Time Freeze cleanup: restore mob AI when the effect expires, whoever had it
+            FrozenMobCache.tick(server);
+
             boolean recordRewind = server.overworld().getGameTime() % 20 == 0;
             for (ServerLevel level : server.getAllLevels()) {
                 // Rewind position tracking: record player positions every second
@@ -101,19 +104,6 @@ public class FabricPlayerEffectHandler {
                 }
 
                 for (ServerPlayer player : level.players()) {
-                    // Time Freeze cleanup: restore mob AI when the effect expires.
-                    // removeAttributeModifiers() lost its entity parameter in MC
-                    // 1.20.4, so we detect expiry here.  releaseAll() finds the
-                    // mobs by UUID across all dimensions.
-                    if (FrozenMobCache.hasFrozenMobs(player.getUUID())) {
-                        boolean hasFreeze;
-                        try { hasFreeze = player.hasEffect(ModRegistries.TIME_FREEZE.get()); }
-                        catch (NullPointerException e) { hasFreeze = false; }
-                        if (!hasFreeze) {
-                            FrozenMobCache.releaseAll(server, player.getUUID());
-                        }
-                    }
-
                     // CurseOfRotten: refreshDimensions + pose fix (server-side)
                     boolean hasRotten;
                     try { hasRotten = player.hasEffect(ModRegistries.CURSE_OF_ROTTEN.get()); }

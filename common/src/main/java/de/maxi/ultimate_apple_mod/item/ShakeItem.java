@@ -7,6 +7,7 @@ import de.maxi.ultimate_apple_mod.util.EffectText;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
+import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -167,6 +168,8 @@ public class ShakeItem extends Item {
 
     private void applyShakeEffects(@Nullable CompoundTag tag, ServerPlayer player, Level level) {
         if (tag == null) return;
+
+        PuddleBlock.spill(player, tag);
 
         // Cleanse: remove all active effects first (Honey Apple behaviour)
         if (tag.getBoolean("clearsEffects")) {

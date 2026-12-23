@@ -177,7 +177,7 @@ public class QuantumAppleItem extends Item {
             } else {
                 player.setDeltaMovement(motion.x, 2.5, motion.z);
             }
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 25, 0));
             player.connection.send(new ClientboundSetEntityMotionPacket(
                 player.getId(), player.getDeltaMovement()));
         }
