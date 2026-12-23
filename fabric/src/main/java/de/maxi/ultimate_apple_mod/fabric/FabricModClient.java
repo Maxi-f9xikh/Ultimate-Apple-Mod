@@ -4,8 +4,11 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerTint;
+import de.maxi.ultimate_apple_mod.client.PuddleTint;
+import de.maxi.ultimate_apple_mod.client.ShakeRainbow;
 import de.maxi.ultimate_apple_mod.client.ShakeTint;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
@@ -67,7 +70,9 @@ public class FabricModClient implements ClientModInitializer {
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
         Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, ShakeTint.ID, ShakeTint.CODEC);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, ShakeRainbow.ID, ShakeRainbow.CODEC);
         BlockColorRegistry.register(MixerTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
+        BlockColorRegistry.register(PuddleTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.PUDDLE);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();

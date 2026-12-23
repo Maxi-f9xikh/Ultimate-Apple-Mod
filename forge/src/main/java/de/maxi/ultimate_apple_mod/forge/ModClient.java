@@ -3,14 +3,19 @@ package de.maxi.ultimate_apple_mod.forge;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerTint;
+import de.maxi.ultimate_apple_mod.client.PuddleTint;
+import de.maxi.ultimate_apple_mod.client.ShakeRainbow;
 import de.maxi.ultimate_apple_mod.client.ShakeTint;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModLoadingContext;
@@ -25,7 +30,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -73,6 +77,7 @@ public class ModClient {
     @SubscribeEvent
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(MixerTint.SOURCES, ModBlocks.MIXER.get());
+        event.register(PuddleTint.SOURCES, ModBlocks.PUDDLE.get());
     }
 
     // ── Client registries (plain registries since 26.4) ─────────────────────
@@ -85,11 +90,15 @@ public class ModClient {
         DependentDeferredRegister.createMenuScreens(MOD_ID);
     private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
         DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> ITEM_MODEL_PROPERTIES =
+        DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, MOD_ID);
 
     /** Called from the mod constructor on the client only. */
     public static void registerClientRegistries(IEventBus modEventBus) {
         // Colours of the two layers in a shake
         ITEM_TINT_SOURCES.register(ShakeTint.ID.getPath(), () -> ShakeTint.CODEC);
+        // Shakes with a rainbow use another model
+        ITEM_MODEL_PROPERTIES.register(ShakeRainbow.ID.getPath(), () -> ShakeRainbow.CODEC);
 
         ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.APPLE_BOMB_ENTITY, ThrownItemRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ultimate_apple_modForge.SHAKE_BOMB_ENTITY, ThrownItemRenderer::new);
@@ -106,6 +115,7 @@ public class ModClient {
         MENU_SCREENS.registerScreen(ultimate_apple_modForge.MIXER_MENU_TYPE, MixerScreen::new);
 
         ITEM_TINT_SOURCES.register(modEventBus);
+        ITEM_MODEL_PROPERTIES.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
         BLOCK_ENTITY_RENDERERS.register(modEventBus);
         MENU_SCREENS.register(modEventBus);
