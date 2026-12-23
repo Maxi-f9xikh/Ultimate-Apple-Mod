@@ -9,7 +9,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -69,6 +68,9 @@ public class TimeFreezeEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity caster, int amplifier) {
+        if (caster.isDeadOrDying()) return true;
+        FrozenMobCache.keepActive(level.getServer(), caster.getUUID());
+
         List<LivingEntity> targets = level.getEntitiesOfClass(
             LivingEntity.class,
             caster.getBoundingBox().inflate(RADIUS),
@@ -104,15 +106,5 @@ public class TimeFreezeEffect extends MobEffect {
             }
         }
         return true;
-    }
-
-    /**
-     * Restore AI to all mobs we froze when the effect expires naturally or is removed.
-     * Note: In 1.21.1 this method no longer has access to the entity, so we cannot unfreeze
-     * nearby mobs here — they remain frozen until the chunk is reloaded.
-     */
-    @Override
-    public void removeAttributeModifiers(AttributeMap attributeMap) {
-        super.removeAttributeModifiers(attributeMap);
     }
 }

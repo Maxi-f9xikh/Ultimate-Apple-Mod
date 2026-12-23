@@ -28,9 +28,9 @@
   ],
   "depends": {
     "fabricloader": ">=0.19.5",
-    "minecraft": "26.1.2",
+    "minecraft": ["26.1", "26.1.1", "26.1.2"],
     "java": ">=25",
-    "architectury": ">=20.2.19",
+    "architectury": ">=20.0.7",
     "fabric-api": "*"
   }
 }

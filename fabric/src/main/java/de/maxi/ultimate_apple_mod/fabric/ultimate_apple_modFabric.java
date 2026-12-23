@@ -2,9 +2,11 @@ package de.maxi.ultimate_apple_mod.fabric;
 
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
+import de.maxi.ultimate_apple_mod.effect.MagnetEffect;
 import de.maxi.ultimate_apple_mod.effect.TimeFreezeEffect;
 import de.maxi.ultimate_apple_mod.effect.TotemProtectionEffect;
 import de.maxi.ultimate_apple_mod.fabric.block.ModBlocks;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.fabricmc.fabric.api.registry.FuelValueEvents;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -51,12 +54,15 @@ public final class ultimate_apple_modFabric implements ModInitializer {
             rl("totem_protection"), new TotemProtectionEffect());
         Holder<MobEffect> timeFreeze = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
             rl("time_freeze"), new TimeFreezeEffect());
+        Holder<MobEffect> magnet = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
+            rl("magnet"), new MagnetEffect());
 
         ModRegistries.CURSE_OF_ROTTEN  = () -> curseOfRotten;
         ModRegistries.MOON_GRAVITY     = () -> moonGravity;
         ModRegistries.LIFESTEAL        = () -> lifesteal;
         ModRegistries.TOTEM_PROTECTION = () -> totemProtection;
         ModRegistries.TIME_FREEZE      = () -> timeFreeze;
+        ModRegistries.MAGNET           = () -> magnet;
 
         // ── 2. Items ──────────────────────────────────────────────────────────
         Item diamondApple = reg("diamond_apple", id -> new Item(new AppleProperties(id)
@@ -226,6 +232,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
             .food(new AppleFood().nutrition(4).saturationModifier(0.4f).alwaysEdible()
                 .effect(new MobEffectInstance(timeFreeze, 20*30, 0), 1f))
             .stacksTo(64)));
+        Item magnetApple = reg("magnet_apple", id -> new Item(new AppleProperties(id)
+            .food(new AppleFood().nutrition(4).saturationModifier(0.4f).alwaysEdible()
+                .effect(new MobEffectInstance(magnet, 20*300, 0), 1f))
+            .stacksTo(64)));
         Item longevityApple = reg("longevity_apple", id -> new Item(new AppleProperties(id)
             .food(new AppleFood().nutrition(6).saturationModifier(0.6f).alwaysEdible()
                 .effect(new MobEffectInstance(MobEffects.ABSORPTION, 20*120, 3), 1f)
@@ -233,12 +243,19 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 .effect(new MobEffectInstance(MobEffects.REGENERATION, 20*15, 0), 1f))
             .stacksTo(64)));
         Item prismApple  = reg("prism_apple",  PrismAppleItem::new);
+        Item rainbowApple = reg("rainbow_apple", id -> new RainbowAppleItem(id, false));
+        Item enchantedRainbowApple = reg("enchanted_rainbow_apple", id -> new RainbowAppleItem(id, true));
         Item banana = reg("banana", id -> new BananaItem(new AppleProperties(id)
             .food(new AppleFood().nutrition(4).saturationModifier(0.5f))
             .stacksTo(64)));
         Item cupItem   = reg("cup",   CupItem::new);
         Item shakeItem = reg("shake", id -> new ShakeItem(id, cupItem));
         Item shakeBook = reg("shake_book", ShakeBookItem::new);
+
+        RecipeSerializer<RainbowAppleRecipe> rainbowRecipe = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+            rl("rainbow_apple"), RainbowAppleRecipe.serializer(false));
+        RecipeSerializer<RainbowAppleRecipe> enchantedRainbowRecipe = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+            rl("enchanted_rainbow_apple"), RainbowAppleRecipe.serializer(true));
 
         // ── 3. Entity types ───────────────────────────────────────────────────
         EntityType<AppleBombEntity> appleBombEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
@@ -266,6 +283,9 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 FabricBlockEntityTypeBuilder.create(
                     de.maxi.ultimate_apple_mod.fabric.block.MixerBlockEntity::new,
                     ModBlocks.MIXER).build());
+        BlockEntityType<PuddleBlockEntity> puddleBE =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, rl("puddle"),
+                FabricBlockEntityTypeBuilder.create(PuddleBlockEntity::new, ModBlocks.PUDDLE).build());
         MenuType<MixerMenu> mixerMenu = Registry.register(BuiltInRegistries.MENU,
             rl("mixer"),
             new MenuType<>((id, inv) -> new MixerMenu(id, inv,
@@ -312,8 +332,13 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.QUANTUM_APPLE                = () -> quantumApple;
         ModRegistries.VOID_APPLE                   = () -> voidApple;
         ModRegistries.TIME_FREEZE_APPLE            = () -> timeFreezeApple;
+        ModRegistries.MAGNET_APPLE                 = () -> magnetApple;
         ModRegistries.LONGEVITY_APPLE              = () -> longevityApple;
         ModRegistries.PRISM_APPLE                  = () -> prismApple;
+        ModRegistries.RAINBOW_APPLE                = () -> rainbowApple;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE      = () -> enchantedRainbowApple;
+        ModRegistries.RAINBOW_APPLE_RECIPE         = () -> rainbowRecipe;
+        ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = () -> enchantedRainbowRecipe;
         ModRegistries.BANANA                       = () -> banana;
         ModRegistries.CUP_ITEM                     = () -> cupItem;
         ModRegistries.SHAKE_ITEM                   = () -> shakeItem;
@@ -326,6 +351,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.MIXER                        = () -> ModBlocks.MIXER;
         ModRegistries.MIXER_ITEM                   = () -> ModBlocks.MIXER_ITEM;
         ModRegistries.MIXER_BLOCK_ENTITY           = () -> mixerBE;
+        ModRegistries.PUDDLE                       = () -> ModBlocks.PUDDLE;
+        ModRegistries.PUDDLE_BLOCK_ENTITY          = () -> puddleBE;
         ModRegistries.MIXER_MENU_TYPE              = () -> mixerMenu;
 
         // ── 6. Composter values ───────────────────────────────────────────────
@@ -357,7 +384,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ComposterBlock.COMPOSTABLES.put(diamondApple,       0.65f);
         ComposterBlock.COMPOSTABLES.put(netheriteApple,     0.65f);
         ComposterBlock.COMPOSTABLES.put(prismApple,         0.65f);
+        ComposterBlock.COMPOSTABLES.put(rainbowApple,       0.65f);
+        ComposterBlock.COMPOSTABLES.put(enchantedRainbowApple, 0.65f);
         ComposterBlock.COMPOSTABLES.put(timeFreezeApple,    0.65f);
+        ComposterBlock.COMPOSTABLES.put(magnetApple,        0.65f);
         ComposterBlock.COMPOSTABLES.put(voidApple,          0.65f);
         ComposterBlock.COMPOSTABLES.put(enderPearlApple,    0.65f);
         ComposterBlock.COMPOSTABLES.put(echoApple,          0.65f);
@@ -395,7 +425,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                     output.accept(nuclearApple); output.accept(witherApple); output.accept(honeyApple);
                     output.accept(dragonApple); output.accept(netherStarApple); output.accept(dirtApple);
                     output.accept(totemApple); output.accept(quantumApple); output.accept(voidApple);
-                    output.accept(timeFreezeApple); output.accept(longevityApple); output.accept(prismApple);
+                    output.accept(timeFreezeApple); output.accept(magnetApple); output.accept(longevityApple); output.accept(prismApple);
+                    output.accept(rainbowApple); output.accept(enchantedRainbowApple);
                     output.accept(banana); output.accept(ModBlocks.BANANA_PEEL_ITEM);
                     output.accept(cupItem); output.accept(shakeItem);
                     output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);

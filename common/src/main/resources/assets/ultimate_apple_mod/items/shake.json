@@ -1,12 +1,38 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "ultimate_apple_mod:item/shake",
-    "tints": [
-      { "type": "minecraft:constant", "value": -1 },
-      { "type": "ultimate_apple_mod:shake", "layer": 1 },
-      { "type": "ultimate_apple_mod:shake", "layer": 2 },
-      { "type": "ultimate_apple_mod:shake", "layer": 3 }
+    "type": "minecraft:range_dispatch",
+    "property": "ultimate_apple_mod:rainbow",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "ultimate_apple_mod:item/shake",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "ultimate_apple_mod:shake", "layer": 1 },
+        { "type": "ultimate_apple_mod:shake", "layer": 2 },
+        { "type": "ultimate_apple_mod:shake", "layer": 3 }
+      ]
+    },
+    "entries": [
+      { "threshold": 0.5, "model": {
+        "type": "minecraft:model",
+        "model": "ultimate_apple_mod:item/shake_rainbow_top",
+        "tints": [
+          { "type": "minecraft:constant", "value": -1 },
+          { "type": "ultimate_apple_mod:shake", "layer": 1 },
+          { "type": "ultimate_apple_mod:shake", "layer": 2 },
+          { "type": "ultimate_apple_mod:shake", "layer": 3 }
+        ]
+      } },
+      { "threshold": 1, "model": {
+        "type": "minecraft:model",
+        "model": "ultimate_apple_mod:item/shake_rainbow",
+        "tints": [
+          { "type": "minecraft:constant", "value": -1 },
+          { "type": "ultimate_apple_mod:shake", "layer": 1 },
+          { "type": "ultimate_apple_mod:shake", "layer": 2 },
+          { "type": "ultimate_apple_mod:shake", "layer": 3 }
+        ]
+      } }
     ]
   }
 }

@@ -4,8 +4,11 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerTint;
+import de.maxi.ultimate_apple_mod.client.PuddleTint;
+import de.maxi.ultimate_apple_mod.client.ShakeRainbow;
 import de.maxi.ultimate_apple_mod.client.ShakeTint;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
@@ -13,6 +16,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -61,7 +65,9 @@ public class FabricModClient implements ClientModInitializer {
 
         // ── Colours of the shakes (item) and of the liquid in the Mixer (block) ──
         ItemTintSources.ID_MAPPER.put(ShakeTint.ID, ShakeTint.CODEC);
+        RangeSelectItemModelProperties.ID_MAPPER.put(ShakeRainbow.ID, ShakeRainbow.CODEC);
         BlockColorRegistry.register(MixerTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.MIXER);
+        BlockColorRegistry.register(PuddleTint.SOURCES, de.maxi.ultimate_apple_mod.fabric.block.ModBlocks.PUDDLE);
 
         // ── Client events ─────────────────────────────────────────────────────
         FabricClientHandler.register();
