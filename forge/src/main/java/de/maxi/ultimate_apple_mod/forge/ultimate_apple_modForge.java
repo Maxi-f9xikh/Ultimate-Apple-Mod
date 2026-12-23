@@ -39,7 +39,7 @@ import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import de.maxi.ultimate_apple_mod.item.ShakeItem;
 import de.maxi.ultimate_apple_mod.item.WitherAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -53,6 +53,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.event.CreativeModeTabEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -73,9 +74,6 @@ public final class ultimate_apple_modForge {
 
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
         DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ultimate_apple_mod.MOD_ID);
-
-    public static final DeferredRegister<CreativeModeTab> TABS =
-        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ultimate_apple_mod.MOD_ID);
 
     public static final DeferredRegister<MenuType<?>> MENUS =
         DeferredRegister.create(ForgeRegistries.MENU_TYPES, ultimate_apple_mod.MOD_ID);
@@ -552,8 +550,9 @@ public final class ultimate_apple_modForge {
 
     // ── Creative Tab ─────────────────────────────────────────────────────────
 
-    public static final RegistryObject<CreativeModeTab> ULTIMATE_TAB = TABS.register("ultimate_tab", () ->
-        CreativeModeTab.builder()
+    /** Before 1.20 there is no registry for tabs, Forge asks for them with an event. */
+    private static void registerTab(CreativeModeTabEvent.Register event) {
+        event.registerCreativeModeTab(new ResourceLocation(ultimate_apple_mod.MOD_ID, "ultimate_tab"), builder -> builder
             .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
             .icon(() -> new ItemStack(DIAMOND_APPLE.get()))
             .displayItems((parameters, output) -> {
@@ -606,15 +605,15 @@ public final class ultimate_apple_modForge {
                 output.accept(SHAKE_ITEM.get());
                 output.accept(ModBlocks.MIXER_ITEM.get());
                 output.accept(SHAKE_BOOK.get());
-            })
-            .build());
+            }));
+    }
 
     // ── Constructor ──────────────────────────────────────────────────────────
 
     public ultimate_apple_modForge() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modEventBus);
-        TABS.register(modEventBus);
+        modEventBus.addListener(ultimate_apple_modForge::registerTab);
         EFFECTS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
         MENUS.register(modEventBus);

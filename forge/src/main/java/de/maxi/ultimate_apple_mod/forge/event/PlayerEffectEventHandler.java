@@ -49,7 +49,7 @@ public class PlayerEffectEventHandler {
         if (event.phase != TickEvent.Phase.START) return;
         Player player = event.player;
         // Server side only
-        if (!(player.level() instanceof ServerLevel)) return;
+        if (!(player.level instanceof ServerLevel)) return;
 
         boolean hasEffect;
         try {
@@ -76,7 +76,7 @@ public class PlayerEffectEventHandler {
     public static void onServerPlayerTickEnd(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Player player = event.player;
-        if (!(player.level() instanceof ServerLevel)) return;
+        if (!(player.level instanceof ServerLevel)) return;
 
         // ── Rotten Apple: fix swimming pose ──────────────────────────────────
         try {
@@ -142,7 +142,7 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerTotemDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(player.level() instanceof ServerLevel)) return;
+        if (!(player.level instanceof ServerLevel)) return;
 
         try {
             if (!player.hasEffect(ultimate_apple_modForge.TOTEM_PROTECTION_EFFECT.get())) return;
@@ -162,7 +162,7 @@ public class PlayerEffectEventHandler {
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,       20 * 15, 3));
 
         // Entity event 35 → client plays totem-of-undying animation + sound
-        player.level().broadcastEntityEvent(player, (byte) 35);
+        player.level.broadcastEntityEvent(player, (byte) 35);
 
         player.displayClientMessage(
             Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
@@ -179,7 +179,7 @@ public class PlayerEffectEventHandler {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         // Server-side only
-        if (!(event.getEntity().level() instanceof ServerLevel serverLevel)) return;
+        if (!(event.getEntity().level instanceof ServerLevel serverLevel)) return;
         // Skip other players — lifesteal works on any mob or animal, just not players
         if (event.getEntity() instanceof Player) return;
 

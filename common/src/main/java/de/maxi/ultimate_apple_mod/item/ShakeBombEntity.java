@@ -90,8 +90,8 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     public void tick() {
         if (!isNoGravity()) {
             super.tick();
-        } else if (!level().isClientSide()) {
-            Magnet.pullTo(level(), position(), getOwner());
+        } else if (!level.isClientSide()) {
+            Magnet.pullTo(level, position(), getOwner());
             if (--magnetTicks <= 0) discard();
         }
     }
@@ -99,7 +99,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     /** Puts the shake on the ground below the impact, which may be a crater by now. */
     private void becomeMagnet(Vec3 impact) {
         Vec3 start = impact.add(0, 0.1, 0);
-        BlockHitResult ground = level().clip(new ClipContext(start, start.subtract(0, MAX_DROP, 0),
+        BlockHitResult ground = level.clip(new ClipContext(start, start.subtract(0, MAX_DROP, 0),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 place = ground.getType() == HitResult.Type.BLOCK ? ground.getLocation() : start;
         setNoGravity(true);
@@ -126,7 +126,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (level().isClientSide()) return;
+        if (level.isClientSide()) return;
         Entity hit = result.getEntity();
         if (hit instanceof LivingEntity living) {
             applyToTarget(living, getShakeTag());
@@ -138,11 +138,11 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (level().isClientSide()) return;
+        if (level.isClientSide()) return;
         // AOE splash — apply to every living entity within 4 blocks
         CompoundTag tag = getShakeTag();
         double cx = getX(), cy = getY(), cz = getZ();
-        level().getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
+        level.getEntitiesOfClass(LivingEntity.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(4.0))
             .forEach(e -> applyToTarget(e, tag));
         applyOnImpact(tag, result.getLocation());
         explode(result.getLocation());
@@ -230,7 +230,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
      * the orchard at the impact location and the rewards for the thrower.
      */
     private void applyOnImpact(@Nullable CompoundTag tag, Vec3 impact) {
-        if (tag == null || !(level() instanceof ServerLevel serverLevel)) return;
+        if (tag == null || !(level instanceof ServerLevel serverLevel)) return;
 
         // ── Orchard spawn — plant trees at impact location ───────────────────
         if (tag.getBoolean("orchardSpawn")) {
@@ -262,7 +262,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     }
 
     public static void performEnderTeleport(ServerPlayer player, int range) {
-        Level level = player.level();
+        Level level = player.level;
         Vec3 start = player.getEyePosition();
         Vec3 look  = player.getLookAngle();
         Vec3 end   = start.add(look.scale(range));
@@ -308,7 +308,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
     // ── Impact VFX / Detonation ──────────────────────────────────────────────
 
     private void explode(Vec3 impact) {
-        if (!(level() instanceof ServerLevel sl)) return;
+        if (!(level instanceof ServerLevel sl)) return;
 
         CompoundTag tag = getShakeTag();
         boolean isTntExplosion = tag != null && tag.getBoolean("isTntExplosion");
@@ -320,10 +320,10 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             float power = (tag != null && tag.contains("tntExplosionPower"))
                 ? tag.getFloat("tntExplosionPower") : 4.8f;
             // What lies there already is attracted as well, so the explosion must not destroy it
-            List<Entity> attracted = isMagnet ? Magnet.around(level(), impact, getOwner()) : new ArrayList<>();
+            List<Entity> attracted = isMagnet ? Magnet.around(level, impact, getOwner()) : new ArrayList<>();
             attracted.removeIf(Entity::isInvulnerable);
             attracted.forEach(entity -> entity.setInvulnerable(true));
-            level().explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
+            level.explode(this, getX(), getY(), getZ(), power, ModOption.tntInteraction());
             attracted.forEach(entity -> entity.setInvulnerable(false));
         } else {
             // Normal shake bomb splash VFX
@@ -331,7 +331,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
                 getX(), getY(), getZ(), 40, 0.5, 0.5, 0.5, 0.15);
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 getX(), getY(), getZ(), 12, 0.4, 0.4, 0.4, 0.08);
-            level().playSound(null, getX(), getY(), getZ(),
+            level.playSound(null, getX(), getY(), getZ(),
                 SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
         if (isMagnet) becomeMagnet(impact);

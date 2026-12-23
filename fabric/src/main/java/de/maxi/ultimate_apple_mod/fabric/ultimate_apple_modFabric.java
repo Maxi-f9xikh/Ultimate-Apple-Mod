@@ -401,8 +401,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         // so that only coal-mixed shakes are accepted as fuel, not all shakes.
 
         // ── 8. Creative tab ───────────────────────────────────────────────────
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, rl("ultimate_tab"),
-            FabricItemGroup.builder()
+        // Before 1.20 there is no registry for tabs, build() adds the tab
+        FabricItemGroup.builder(rl("ultimate_tab"))
                 .title(Component.translatable("itemGroup.ultimate_apple_mod.ultimate_tab"))
                 .icon(() -> new ItemStack(diamondApple))
                 .displayItems((params, output) -> {
@@ -426,7 +426,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                     output.accept(cupItem); output.accept(shakeItem);
                     output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);
                 })
-                .build());
+                .build();
 
         // ── 8. Common init (after all ModRegistries fields are set) ──────────
         ultimate_apple_mod.init();

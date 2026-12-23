@@ -68,10 +68,10 @@ public class TimeFreezeEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity caster, int amplifier) {
-        if (caster.level().isClientSide() || caster.isDeadOrDying()) return;
+        if (caster.level.isClientSide() || caster.isDeadOrDying()) return;
         FrozenMobCache.keepActive(caster.getServer(), caster.getUUID());
 
-        List<LivingEntity> targets = caster.level().getEntitiesOfClass(
+        List<LivingEntity> targets = caster.level.getEntitiesOfClass(
             LivingEntity.class,
             caster.getBoundingBox().inflate(RADIUS),
             e -> e != caster

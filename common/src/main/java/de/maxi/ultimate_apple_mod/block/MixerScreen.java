@@ -1,10 +1,10 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.ShakeColors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -76,53 +76,53 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     // ── Render ─────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        renderBackground(pose);
+        super.render(pose, mouseX, mouseY, partialTick);
+        renderTooltip(pose, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(PoseStack pose, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
 
         // ── Panel background ─────────────────────────────────────────────
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
+        fill(pose, x, y, x + imageWidth, y + imageHeight, BG);
 
         // ── Outer frame (1 px, very dark) — matches vanilla PNG outer edge ──
-        g.fill(x,                  y,                   x + imageWidth,   y + 1,             BORDER_OUTER); // top
-        g.fill(x,                  y + imageHeight - 1, x + imageWidth,   y + imageHeight,   BORDER_OUTER); // bottom
-        g.fill(x,                  y,                   x + 1,            y + imageHeight,   BORDER_OUTER); // left
-        g.fill(x + imageWidth - 1, y,                   x + imageWidth,   y + imageHeight,   BORDER_OUTER); // right
+        fill(pose, x,                  y,                   x + imageWidth,   y + 1,             BORDER_OUTER); // top
+        fill(pose, x,                  y + imageHeight - 1, x + imageWidth,   y + imageHeight,   BORDER_OUTER); // bottom
+        fill(pose, x,                  y,                   x + 1,            y + imageHeight,   BORDER_OUTER); // left
+        fill(pose, x + imageWidth - 1, y,                   x + imageWidth,   y + imageHeight,   BORDER_OUTER); // right
 
         // ── Inner bevel (1 px): light on top+left, shadow on bottom+right ─
         // Together with the outer ring this reproduces the raised-panel look
         // of the Crafting Table and all standard vanilla container GUIs.
-        g.fill(x + 1, y + 1, x + imageWidth - 1, y + 2,                BORDER_LIGHT);  // top-inner highlight
-        g.fill(x + 1, y + 1, x + 2,              y + imageHeight - 1,   BORDER_LIGHT);  // left-inner highlight
-        g.fill(x + 1, y + imageHeight - 2, x + imageWidth - 1, y + imageHeight - 1, BORDER_SHADOW); // bottom-inner shadow
-        g.fill(x + imageWidth - 2, y + 1,  x + imageWidth - 1, y + imageHeight - 1, BORDER_SHADOW); // right-inner shadow
+        fill(pose, x + 1, y + 1, x + imageWidth - 1, y + 2,                BORDER_LIGHT);  // top-inner highlight
+        fill(pose, x + 1, y + 1, x + 2,              y + imageHeight - 1,   BORDER_LIGHT);  // left-inner highlight
+        fill(pose, x + 1, y + imageHeight - 2, x + imageWidth - 1, y + imageHeight - 1, BORDER_SHADOW); // bottom-inner shadow
+        fill(pose, x + imageWidth - 2, y + 1,  x + imageWidth - 1, y + imageHeight - 1, BORDER_SHADOW); // right-inner shadow
 
         // ── Mixer area slots ──────────────────────────────────────────────
-        drawSlot(g, x + CUP_X,  y + CUP_Y);
-        drawSlot(g, x + ING1_X, y + ING1_Y);
-        drawSlot(g, x + ING2_X, y + ING2_Y);
+        drawSlot(pose, x + CUP_X,  y + CUP_Y);
+        drawSlot(pose, x + ING1_X, y + ING1_Y);
+        drawSlot(pose, x + ING2_X, y + ING2_Y);
 
         // Output slot — larger frame to visually distinguish it (like crafting output)
-        drawOutputSlot(g, x + OUT_X, y + OUT_Y);
+        drawOutputSlot(pose, x + OUT_X, y + OUT_Y);
 
         // ── Progress arrow ────────────────────────────────────────────────
         int progress    = menu.getProgress();
         int maxProgress = menu.getMaxProgress();
 
         // Track outline + background
-        g.fill(x + ARROW_X - 1,          y + ARROW_Y - 1,
-               x + ARROW_X + ARROW_W + 1, y + ARROW_Y + ARROW_H + 1, ARROW_LINE);
-        g.fill(x + ARROW_X, y + ARROW_Y,
-               x + ARROW_X + ARROW_W, y + ARROW_Y + ARROW_H, ARROW_BG);
+        fill(pose, x + ARROW_X - 1,          y + ARROW_Y - 1,
+             x + ARROW_X + ARROW_W + 1, y + ARROW_Y + ARROW_H + 1, ARROW_LINE);
+        fill(pose, x + ARROW_X, y + ARROW_Y,
+             x + ARROW_X + ARROW_W, y + ARROW_Y + ARROW_H, ARROW_BG);
         if (maxProgress > 0 && progress > 0) {
-            drawLiquid(g, x + ARROW_X, y + ARROW_Y, Math.min(progress + partialTick, maxProgress), maxProgress);
+            drawLiquid(pose, x + ARROW_X, y + ARROW_Y, Math.min(progress + partialTick, maxProgress), maxProgress);
         }
         // Arrowhead ">" — pixel-by-pixel diagonals, capped at 7 steps
         int ax = x + ARROW_X + ARROW_W + 3;
@@ -130,14 +130,14 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
         int half = ARROW_H / 2;           // = 8
         int steps = Math.min(half, 6);    // limit width so head doesn't overlap output
         for (int i = 0; i < steps; i++) {
-            g.fill(ax + i, ay + i,          ax + i + 1, ay + i + 1,          ARROW_LINE); // upper
-            g.fill(ax + i, ay + ARROW_H - 1 - i, ax + i + 1, ay + ARROW_H - i, ARROW_LINE); // lower
+            fill(pose, ax + i, ay + i,          ax + i + 1, ay + i + 1,          ARROW_LINE); // upper
+            fill(pose, ax + i, ay + ARROW_H - 1 - i, ax + i + 1, ay + ARROW_H - i, ARROW_LINE); // lower
         }
 
         // ── Player inventory slot backgrounds (3 rows × 9) ───────────────
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawSlot(g,
+                drawSlot(pose,
                     x + INV_X + col * SLOT_STRIDE,
                     y + INV_ROW_Y + row * SLOT_STRIDE);
             }
@@ -145,30 +145,30 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
 
         // ── Hotbar slot backgrounds (9 slots) ────────────────────────────
         for (int col = 0; col < 9; col++) {
-            drawSlot(g, x + INV_X + col * SLOT_STRIDE, y + HOTBAR_Y);
+            drawSlot(pose, x + INV_X + col * SLOT_STRIDE, y + HOTBAR_Y);
         }
 
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void renderLabels(PoseStack pose, int mouseX, int mouseY) {
         // Title — centred
         int titleX = (imageWidth - font.width(title)) / 2;
-        g.drawString(font, title, titleX, 6, TEXT_COLOR, false);
+        font.draw(pose, title, titleX, 6, TEXT_COLOR);
 
         // "Inventory" label
-        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, TEXT_COLOR, false);
+        font.draw(pose, playerInventoryTitle, 8, inventoryLabelY, TEXT_COLOR);
 
         // Cup label (left of cup slot, well below title)
-        g.drawString(font,
+        font.draw(pose,
             Component.translatable("gui.ultimate_apple_mod.mixer.cup"),
-            5, CUP_Y + 18, 0x606060, false);
+            5, CUP_Y + 18, 0x606060);
     }
 
     // ── Liquid in the progress bar ─────────────────────────────────────────
 
     /** Fills the bar from the left with both colours of the shake, sloshing while the Mixer runs. */
-    private void drawLiquid(GuiGraphics g, int x, int y, float time, int maxTime) {
+    private void drawLiquid(PoseStack pose, int x, int y, float time, int maxTime) {
         CompoundTag colors = new CompoundTag();
         ShakeColors.store(colors, menu.getSlot(MixerBlockEntityBase.SLOT_ING1).getItem(),
             menu.getSlot(MixerBlockEntityBase.SLOT_ING2).getItem());
@@ -190,13 +190,13 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
                 } else {
                     while (to < end && isUpperStripe(to, row, flow) == upper) to++;
                 }
-                g.fill(x + from, y + row, x + to, y + row + 1, shade(color, light));
+                fill(pose, x + from, y + row, x + to, y + row + 1, shade(color, light));
             }
             // Small bubbles rising to the top
             for (int bubble = 0; moving && bubble < 4; bubble++) {
                 int column = 3 + bubble * 5;
                 if (column < end - 1 && row == ARROW_H - 1 - (int) (time * 0.6f + bubble * 7) % ARROW_H) {
-                    g.fill(x + column, y + row, x + column + 1, y + row + 1, shade(top, 1.45f));
+                    fill(pose, x + column, y + row, x + column + 1, y + row + 1, shade(top, 1.45f));
                 }
             }
         }
@@ -216,23 +216,23 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     // ── Slot drawing helpers ───────────────────────────────────────────────
 
     /** Standard vanilla-style recessed slot (16 × 16 inner area). */
-    private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y,      SLOT_DARK);   // top edge
-        g.fill(x - 1, y - 1, x,      y + 17, SLOT_DARK);   // left edge
-        g.fill(x - 1, y + 16, x + 17, y + 17, SLOT_LIGHT); // bottom edge
-        g.fill(x + 16, y - 1, x + 17, y + 17, SLOT_LIGHT); // right edge
-        g.fill(x, y, x + 16, y + 16, SLOT_INNER);           // floor
+    private void drawSlot(PoseStack pose, int x, int y) {
+        fill(pose, x - 1, y - 1, x + 17, y,      SLOT_DARK);   // top edge
+        fill(pose, x - 1, y - 1, x,      y + 17, SLOT_DARK);   // left edge
+        fill(pose, x - 1, y + 16, x + 17, y + 17, SLOT_LIGHT); // bottom edge
+        fill(pose, x + 16, y - 1, x + 17, y + 17, SLOT_LIGHT); // right edge
+        fill(pose, x, y, x + 16, y + 16, SLOT_INNER);           // floor
     }
 
     /**
      * Larger output slot with an extra frame ring — visually matches the
      * crafting table's oversized output slot.
      */
-    private void drawOutputSlot(GuiGraphics g, int x, int y) {
+    private void drawOutputSlot(PoseStack pose, int x, int y) {
         // Outer decorative ring (3 px around the slot)
-        g.fill(x - 4, y - 4, x + 20, y + 20, SEP_LINE);
-        g.fill(x - 3, y - 3, x + 19, y + 19, BG);
+        fill(pose, x - 4, y - 4, x + 20, y + 20, SEP_LINE);
+        fill(pose, x - 3, y - 3, x + 19, y + 19, BG);
         // Standard slot inset on top of the ring
-        drawSlot(g, x, y);
+        drawSlot(pose, x, y);
     }
 }

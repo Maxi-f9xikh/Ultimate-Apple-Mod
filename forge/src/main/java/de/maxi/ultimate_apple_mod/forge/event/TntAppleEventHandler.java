@@ -18,7 +18,7 @@ public class TntAppleEventHandler {
         // We only care about Ghasts being killed
         if (!(event.getEntity() instanceof Ghast)) return;
 
-        // The explosion from TntAppleEntity is created via level().explode(this, ...)
+        // The explosion from TntAppleEntity is created via level.explode(this, ...)
         // so the damage source's direct entity is the TntAppleEntity
         Entity directEntity = event.getSource().getDirectEntity();
         if (!(directEntity instanceof TntAppleEntity tntApple)) return;

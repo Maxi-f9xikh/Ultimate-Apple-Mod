@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -48,9 +48,10 @@ public class PuddleBlock extends Block implements EntityBlock {
     public static final BooleanProperty RAINBOW = BooleanProperty.create("rainbow");
 
     public PuddleBlock() {
-        super(BlockBehaviour.Properties.of()
-            .replaceable().noCollission().noOcclusion().instabreak().noLootTable()
-            .sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
+        // This material can be replaced and breaks when a piston pushes it
+        super(BlockBehaviour.Properties.of(Material.REPLACEABLE_FIREPROOF_PLANT)
+            .noCollission().noOcclusion().instabreak().noLootTable()
+            .sound(SoundType.SLIME_BLOCK));
         registerDefaultState(stateDefinition.any().setValue(USES, 3).setValue(RAINBOW, false));
     }
 
@@ -65,7 +66,7 @@ public class PuddleBlock extends Block implements EntityBlock {
     public static void spill(ServerPlayer player, CompoundTag shake) {
         String other = otherIngredient(shake.getString(ShakeBook.INGREDIENTS));
         if (other == null) return;
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         BlockPos pos = findPlace(level, player, ModRegistries.PUDDLE.get().defaultBlockState());
         if (pos == null) return;
 

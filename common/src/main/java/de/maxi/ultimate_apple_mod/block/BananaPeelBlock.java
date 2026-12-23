@@ -28,8 +28,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -52,8 +52,9 @@ public class BananaPeelBlock extends Block {
     private static final int FRESH_TICKS = 30;
 
     public BananaPeelBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
-            .noCollission().instabreak().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY));
+        // This material also breaks when a piston pushes it
+        super(BlockBehaviour.Properties.of(Material.DECORATION, MaterialColor.COLOR_YELLOW)
+            .noCollission().instabreak().sound(SoundType.SLIME_BLOCK));
         registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(FRESH, false));
     }
 
@@ -65,7 +66,7 @@ public class BananaPeelBlock extends Block {
     /** Puts a peel on the ground below the player; false if there is no room for it. */
     public static boolean drop(ServerPlayer player) {
         if (!player.mayBuild()) return false;
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         BlockState state = Block.byItem(ModRegistries.BANANA_PEEL_ITEM.get()).defaultBlockState()
             .setValue(HorizontalDirectionalBlock.FACING, player.getDirection()).setValue(FRESH, true);
         BlockPos pos = PuddleBlock.findPlace(level, player, state);

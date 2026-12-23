@@ -43,7 +43,7 @@ public class OrchardCallerItem extends Item {
         outer:
         for (int dx = -5; dx <= 5; dx++) {
             for (int dz = -5; dz <= 5; dz++) {
-                if (serverLevel.getBlockState(playerPos.offset(dx, -1, dz)).isSolid()) {
+                if (serverLevel.getBlockState(playerPos.offset(dx, -1, dz)).getMaterial().isSolid()) {
                     hasSolidGround = true;
                     break outer;
                 }
@@ -118,7 +118,7 @@ public class OrchardCallerItem extends Item {
                 BlockPos groundPos = base.offset(0, dy - 1, 0);
                 BlockPos treePos   = base.offset(0, dy,     0);
 
-                if (!serverLevel.getBlockState(groundPos).isSolid()) continue;
+                if (!serverLevel.getBlockState(groundPos).getMaterial().isSolid()) continue;
 
                 // Oak trees need at least 7 blocks of free vertical space
                 boolean enoughSpace = true;

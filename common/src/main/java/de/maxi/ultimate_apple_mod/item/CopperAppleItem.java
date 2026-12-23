@@ -85,7 +85,7 @@ public class CopperAppleItem extends Item {
         // P(one specific apple oxidizes this second) = 1 / avgSeconds
         // Rain counts double, so the apple effectively ages 2 s per real second.
         double p = 1.0 / OXIDATION_AVG_SECONDS;
-        if (player.level().isRainingAt(player.blockPosition())) p *= 2.0;
+        if (player.level.isRainingAt(player.blockPosition())) p *= 2.0;
 
         // P(at least one apple in a stack of N fires) = 1 - (1-p)^N
         int count = stack.getCount();

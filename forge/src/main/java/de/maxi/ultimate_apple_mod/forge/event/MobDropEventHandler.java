@@ -35,7 +35,7 @@ public class MobDropEventHandler {
     /** Spawns an ItemEntity for {@code stack} at the dying entity's position. */
     private static void addDrop(LivingDropsEvent event, ItemStack stack) {
         var e = event.getEntity();
-        event.getDrops().add(new ItemEntity(e.level(), e.getX(), e.getY(), e.getZ(), stack));
+        event.getDrops().add(new ItemEntity(e.level, e.getX(), e.getY(), e.getZ(), stack));
     }
 
     @SubscribeEvent
@@ -59,7 +59,7 @@ public class MobDropEventHandler {
                 ? new ItemStack(ultimate_apple_modForge.TOTEM_APPLE.get())
                 : new ItemStack(Items.TOTEM_OF_UNDYING);
             event.getDrops().add(new ItemEntity(
-                entity.level(),
+                entity.level,
                 entity.getX(), entity.getY(), entity.getZ(),
                 reward));
         }

@@ -68,10 +68,10 @@ public class PuddleBlockEntity extends BlockEntity {
     void fill(CompoundTag shake, String other, Entity drinker) {
         color   = ShakeColors.plain(colorOf(other));
         effects = effectsOf(shake, other);
-        driesAt = drinker.level().getGameTime() + LIFETIME;
+        driesAt = drinker.level.getGameTime() + LIFETIME;
         inside.add(drinker.getUUID());
         setChanged();
-        drinker.level().sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+        drinker.level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
 
     /** The effects of the shake without those of the banana, unless there are no others. */

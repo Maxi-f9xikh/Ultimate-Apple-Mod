@@ -43,7 +43,7 @@ public class FabricPlayerEffectHandler {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 45, 1));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40, 0));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 15, 3));
-            player.level().broadcastEntityEvent(player, (byte) 35);
+            player.level.broadcastEntityEvent(player, (byte) 35);
             player.displayClientMessage(
                 Component.translatable("message.ultimate_apple_mod.totem_apple_triggered"), true);
             return false; // cancel death
@@ -51,7 +51,7 @@ public class FabricPlayerEffectHandler {
 
         // ── Lifesteal: heal on nearby mob death ───────────────────────────────
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (!(entity.level() instanceof ServerLevel serverLevel)) return;
+            if (!(entity.level instanceof ServerLevel serverLevel)) return;
             if (entity instanceof Player) return;
 
             LivingEntity dying = entity;

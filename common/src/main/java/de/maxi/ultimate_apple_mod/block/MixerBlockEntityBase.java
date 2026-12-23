@@ -418,7 +418,7 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
     @Override public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
     @Override public void setItem(int slot, ItemStack stack) {
         // The result is fixed when mixing starts, so a swapped ingredient must restart it
-        if (pendingShakeTag != null && slot != SLOT_OUTPUT && !ItemStack.isSameItem(items.get(slot), stack)) {
+        if (pendingShakeTag != null && slot != SLOT_OUTPUT && !items.get(slot).is(stack.getItem())) {
             pendingShakeTag = null;
             progress = 0;
         }

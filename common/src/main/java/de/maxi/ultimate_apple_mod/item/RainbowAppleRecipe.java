@@ -35,7 +35,9 @@ public class RainbowAppleRecipe extends CustomRecipe {
     }
 
     private ItemStack craft(CraftingContainer input) {
-        return enchanted ? RainbowAppleItem.enchant(input.getItems()) : RainbowAppleItem.craft(input.getItems());
+        NonNullList<ItemStack> grid = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
+        for (int slot = 0; slot < grid.size(); slot++) grid.set(slot, input.getItem(slot));
+        return enchanted ? RainbowAppleItem.enchant(grid) : RainbowAppleItem.craft(grid);
     }
 
     @Override

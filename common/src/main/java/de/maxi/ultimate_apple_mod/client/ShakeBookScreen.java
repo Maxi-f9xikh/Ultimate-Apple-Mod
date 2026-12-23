@@ -1,5 +1,8 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
@@ -8,15 +11,18 @@ import de.maxi.ultimate_apple_mod.item.ShakeBookItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -83,94 +89,123 @@ public class ShakeBookScreen extends Screen {
     // ── Drawing ────────────────────────────────────────────────────────────
 
     @Override
-    public void renderBackground(GuiGraphics graphics) {
-        super.renderBackground(graphics);
-        graphics.blit(TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
+    public void renderBackground(PoseStack pose) {
+        super.renderBackground(pose);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        RenderSystem.setShaderTexture(0, TEXTURE);
+        blit(pose, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        renderBackground(pose);
+        super.render(pose, mouseX, mouseY, partialTick);
         readBook();
         Item chosen = ingredients.get(selected);
 
-        heading(graphics, title, "", LEFT_PAGE);
-        heading(graphics, name(chosen), " + ...", RIGHT_PAGE);
+        heading(pose, title, "", LEFT_PAGE);
+        heading(pose, name(chosen), " + ...", RIGHT_PAGE);
         for (int i = 0; i < ingredients.size(); i++) {
-            drawIngredient(graphics, i);
-            drawShake(graphics, i, chosen);
+            drawIngredient(pose, i);
+            drawShake(pose, i, chosen);
         }
-        count(graphics, Component.translatable(KEY + "total", known.cardinality(), ShakeBook.total()),
+        count(pose, Component.translatable(KEY + "total", known.cardinality(), ShakeBook.total()),
             known.cardinality(), ShakeBook.total(), LEFT_PAGE);
-        count(graphics, Component.translatable(KEY + "mixed", mixed[selected], possible[selected]),
+        count(pose, Component.translatable(KEY + "mixed", mixed[selected], possible[selected]),
             mixed[selected], possible[selected], RIGHT_PAGE);
 
         int cell = cellAt(mouseX, mouseY, LEFT_PAGE);
         if (cell >= 0) {
-            highlight(graphics, cell, LEFT_PAGE);
-            graphics.renderComponentTooltip(font, List.of(name(ingredients.get(cell)),
+            highlight(pose, cell, LEFT_PAGE);
+            renderComponentTooltip(pose, List.of(name(ingredients.get(cell)),
                 Component.translatable(KEY + "mixed", mixed[cell], possible[cell]).withStyle(ChatFormatting.GRAY)),
                 mouseX, mouseY);
         }
         cell = cellAt(mouseX, mouseY, RIGHT_PAGE);
         if (cell >= 0 && cell != selected) {
-            highlight(graphics, cell, RIGHT_PAGE);
-            graphics.renderComponentTooltip(font, describe(chosen, ingredients.get(cell)), mouseX, mouseY);
+            highlight(pose, cell, RIGHT_PAGE);
+            renderComponentTooltip(pose, describe(chosen, ingredients.get(cell)), mouseX, mouseY);
         }
     }
 
-    private void drawIngredient(GuiGraphics graphics, int i) {
+    private void drawIngredient(PoseStack pose, int i) {
         int x = cellX(i, LEFT_PAGE), y = cellY(i);
-        if (i == selected) graphics.fill(x, y, x + CELL, y + CELL, 0x60A0703C);
-        graphics.renderItem(new ItemStack(ingredients.get(i)), x + 1, y + 1);
-        if (mixed[i] == possible[i]) graphics.renderOutline(x, y, CELL, CELL, 0xFFE3A91B); // all done
-        if (i == selected) graphics.renderOutline(x, y, CELL, CELL, 0xFF6B4524);
+        if (i == selected) fill(pose, x, y, x + CELL, y + CELL, 0x60A0703C);
+        itemRenderer.renderGuiItem(pose, new ItemStack(ingredients.get(i)), x + 1, y + 1);
+        if (mixed[i] == possible[i]) outline(pose, x, y, CELL, CELL, 0xFFE3A91B); // all done
+        if (i == selected) outline(pose, x, y, CELL, CELL, 0xFF6B4524);
     }
 
-    private void drawShake(GuiGraphics graphics, int i, Item chosen) {
+    private void drawShake(PoseStack pose, int i, Item chosen) {
         if (i == selected) return;
         int x = cellX(i, RIGHT_PAGE), y = cellY(i);
         Item other = ingredients.get(i);
         if (ShakeBook.contains(known, chosen, other)) {
-            graphics.renderItem(shake(chosen, other), x + 1, y + 1);
+            itemRenderer.renderGuiItem(pose, shake(chosen, other), x + 1, y + 1);
         } else if (ShakeBook.canMix(chosen, other)) {
-            graphics.setColor(0.30f, 0.17f, 0.10f, 0.5f);
-            graphics.renderItem(unknown, x + 1, y + 1);
-            graphics.setColor(1, 1, 1, 1);
+            drawShape(pose, unknown, x + 1, y + 1);
         } else {
-            graphics.drawString(font, "✕", x + 4, y + 3, 0xB03A2E, false);
+            font.draw(pose, "✕", x + 4, y + 3, 0xB03A2E);
         }
         // Second ingredient, half as big and in front of the shake
-        graphics.pose().pushPose();
-        graphics.pose().translate(x + 9, y + 9, 200);
-        graphics.pose().scale(0.5f, 0.5f, 0.5f);
-        graphics.renderItem(new ItemStack(other), 0, 0);
-        graphics.pose().popPose();
+        pose.pushPose();
+        pose.translate(x + 9, y + 9, 200);
+        pose.scale(0.5f, 0.5f, 0.5f);
+        itemRenderer.renderGuiItem(pose, new ItemStack(other), 0, 0);
+        pose.popPose();
     }
 
-    private void highlight(GuiGraphics graphics, int cell, int page) {
+    /** Only the dark shape of the item. The game resets the shader colour, so the vertices get the colour. */
+    private void drawShape(PoseStack pose, ItemStack stack, int x, int y) {
+        pose.pushPose();
+        pose.translate(x + 8, y + 8, 100);
+        pose.scale(16, -16, 16);
+        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        Lighting.setupForFlatItems();
+        itemRenderer.renderStatic(stack, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
+            OverlayTexture.NO_OVERLAY, pose,
+            type -> new TintedVertices(buffers.getBuffer(type), 0.30f, 0.17f, 0.10f, 0.5f), minecraft.level, 0);
+        buffers.endBatch();
+        pose.popPose();
+        RenderSystem.enableDepthTest();
+        Lighting.setupFor3DItems();
+    }
+
+    private static void outline(PoseStack pose, int x, int y, int width, int height, int color) {
+        fill(pose, x, y, x + width, y + 1, color);
+        fill(pose, x, y + height - 1, x + width, y + height, color);
+        fill(pose, x, y + 1, x + 1, y + height - 1, color);
+        fill(pose, x + width - 1, y + 1, x + width, y + height - 1, color);
+    }
+
+    private void highlight(PoseStack pose, int cell, int page) {
         int x = cellX(cell, page), y = cellY(cell);
-        graphics.fill(RenderType.guiOverlay(), x + 1, y + 1, x + 17, y + 17, 0x60FFFFFF);
+        // Over the items, like the highlighted slot of a chest
+        RenderSystem.disableDepthTest();
+        RenderSystem.colorMask(true, true, true, false);
+        fill(pose, x + 1, y + 1, x + 17, y + 17, 0x60FFFFFF);
+        RenderSystem.colorMask(true, true, true, true);
+        RenderSystem.enableDepthTest();
     }
 
     /** One line at the top of a page; the text is shortened if the page is too narrow. */
-    private void heading(GuiGraphics graphics, Component text, String end, int page) {
+    private void heading(PoseStack pose, Component text, String end, int page) {
         String line = text.getString();
         int room = PAGE_WIDTH - font.width(end);
         if (font.width(line) > room) {
             line = font.plainSubstrByWidth(line, room - font.width("...")).stripTrailing() + "...";
         }
         line += end;
-        graphics.drawString(font, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK, false);
+        font.draw(pose, line, left + page + (PAGE_WIDTH - font.width(line)) / 2, top + 16, INK);
     }
 
     /** Number of shakes with a bar below the grid. */
-    private void count(GuiGraphics graphics, Component text, int value, int maximum, int page) {
+    private void count(PoseStack pose, Component text, int value, int maximum, int page) {
         int x = left + page, y = top + GRID_TOP + ROWS * CELL + 7;
-        graphics.drawString(font, text, x + (PAGE_WIDTH - font.width(text)) / 2, y, FADED_INK, false);
-        graphics.fill(x, y + 11, x + PAGE_WIDTH, y + 14, 0x508A6A48);
-        if (value > 0) graphics.fill(x, y + 11, x + Math.max(1, PAGE_WIDTH * value / maximum), y + 14, 0xFF7DA02C);
+        font.draw(pose, text, x + (PAGE_WIDTH - font.width(text)) / 2, y, FADED_INK);
+        fill(pose, x, y + 11, x + PAGE_WIDTH, y + 14, 0x508A6A48);
+        if (value > 0) fill(pose, x, y + 11, x + Math.max(1, PAGE_WIDTH * value / maximum), y + 14, 0xFF7DA02C);
     }
 
     // ── Content ────────────────────────────────────────────────────────────
@@ -199,7 +234,7 @@ public class ShakeBookScreen extends Screen {
 
     private List<Component> describe(Item a, Item b) {
         if (ShakeBook.contains(known, a, b)) {
-            List<Component> lines = new ArrayList<>(getTooltipFromItem(minecraft, shake(a, b)));
+            List<Component> lines = new ArrayList<>(getTooltipFromItem(shake(a, b)));
             if (a == ModRegistries.QUANTUM_APPLE.get() || b == ModRegistries.QUANTUM_APPLE.get()) {
                 lines.add(Component.translatable("tooltip.ultimate_apple_mod.quantum_apple.line1")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));

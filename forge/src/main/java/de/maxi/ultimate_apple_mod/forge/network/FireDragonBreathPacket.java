@@ -36,14 +36,14 @@ public class FireDragonBreathPacket {
 
             // Fire the dragon fireball in the direction the player is looking
             Vec3 look = player.getLookAngle();
-            DragonFireball fireball = new DragonFireball(player.level(), player,
+            DragonFireball fireball = new DragonFireball(player.level, player,
                 look.x, look.y, look.z);
             fireball.setPos(
                 player.getX() + look.x * 1.5,
                 player.getEyeY() - 0.1,
                 player.getZ() + look.z * 1.5
             );
-            player.level().addFreshEntity(fireball);
+            player.level.addFreshEntity(fireball);
 
             int remaining = charges - 1;
             DragonChargesCache.setCharges(player.getUUID(), remaining);

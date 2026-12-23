@@ -44,7 +44,7 @@ public class VoidAppleItem extends Item {
      * stands still, so the vertical speed alone would report everybody as falling.
      */
     static boolean isFalling(LivingEntity entity) {
-        return !entity.onGround() && entity.getDeltaMovement().y < -0.05;
+        return !entity.isOnGround() && entity.getDeltaMovement().y < -0.05;
     }
 
     @Override

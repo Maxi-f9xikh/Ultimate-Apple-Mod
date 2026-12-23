@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -44,8 +45,7 @@ public abstract class MixerBlock extends BaseEntityBlock {
     );
 
     public MixerBlock() {
-        super(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.METAL)
+        super(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.METAL)
             .strength(3.5f, 6.0f)   // destroyTime=3.5 (like iron block), blastResistance=6
             .sound(SoundType.METAL)
             .noOcclusion()

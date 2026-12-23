@@ -57,11 +57,11 @@ public final class Magnet {
         if (!isActive(player)) return;
         AABB around = player.getBoundingBox().inflate(RADIUS);
         Vec3 target = player.position().add(0, 0.4, 0);
-        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, around,
+        for (ItemEntity item : player.level.getEntitiesOfClass(ItemEntity.class, around,
                 item -> !item.hasPickUpDelay() && isFree(item, player))) {
             if (hasSpace(player, item)) move(item, target);
         }
-        for (ExperienceOrb orb : player.level().getEntitiesOfClass(ExperienceOrb.class, around, Entity::isAlive)) {
+        for (ExperienceOrb orb : player.level.getEntitiesOfClass(ExperienceOrb.class, around, Entity::isAlive)) {
             move(orb, target);
         }
     }
@@ -89,7 +89,7 @@ public final class Magnet {
         entity.hasImpulse = true;
 
         // Caught under a ceiling, like in the hole of an explosion: right through the blocks
-        boolean ceiling = entity.verticalCollision && !entity.onGround() && motion.y > 0;
+        boolean ceiling = entity.verticalCollision && !entity.isOnGround() && motion.y > 0;
         boolean stuck = ceiling && entity.position().distanceToSqr(entity.xo, entity.yo, entity.zo) < 0.0025;
         if (stuck || entity.noPhysics) entity.setPos(entity.position().add(motion));
     }
@@ -108,7 +108,7 @@ public final class Magnet {
     /** Called right after a player broke a block. */
     public static void mined(ServerPlayer player, BlockPos pos) {
         if (!isActive(player)) return;
-        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
+        for (ItemEntity item : player.level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
                 item -> item.tickCount == 0 && isFree(item, player))) {
             item.setNoPickUpDelay();
             item.playerTouch(player);
