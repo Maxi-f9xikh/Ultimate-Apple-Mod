@@ -189,7 +189,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             Vec3 motion = target.getDeltaMovement();
             boolean falling = VoidAppleItem.isFalling(target);
             if (falling) {
-                target.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
+                target.setDeltaMovement(motion.x * 0.2, 3.9, motion.z * 0.2);
             } else {
                 target.setDeltaMovement(motion.x, 2.5, motion.z);
             }
