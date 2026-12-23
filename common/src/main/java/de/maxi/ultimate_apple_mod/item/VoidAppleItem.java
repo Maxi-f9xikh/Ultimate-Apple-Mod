@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 /**
  * Void Apple — emergency aerial rescue.
  *
- * While falling: massive upward velocity burst (~55+ blocks) + 15 s Slow Falling.
+ * While falling: massive upward velocity burst (~55+ blocks) + 25 s Slow Falling.
  * While on ground: moderate kick + 8 s Slow Falling for intentional cliff-diving.
  *
  * No per-tick glide handler — Slow Falling handles the descent naturally.
@@ -57,9 +57,10 @@ public class VoidAppleItem extends Item {
             boolean falling = isFalling(player);
 
             if (falling) {
-                // Emergency rescue: ~55+ blocks upward, horizontal dampened
-                player.setDeltaMovement(motion.x * 0.2, 6.5, motion.z * 0.2);
-                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
+                // Emergency rescue: ~60 blocks upward, horizontal dampened. Any faster and
+                // Slow Falling ends before the player is back on the ground.
+                player.setDeltaMovement(motion.x * 0.2, 3.9, motion.z * 0.2);
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 25, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 10, 1));
             } else {
                 // Intentional ground launch

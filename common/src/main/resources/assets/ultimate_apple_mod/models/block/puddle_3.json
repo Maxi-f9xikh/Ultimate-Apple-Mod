@@ -1,0 +1,60 @@
+{
+  "credit": "Ultimate Apples (UAM)",
+  "ambientocclusion": false,
+  "textures": {
+    "liquid": "ultimate_apple_mod:block/puddle_3",
+    "bits": "ultimate_apple_mod:block/puddle_bits_3",
+    "particle": "ultimate_apple_mod:block/puddle_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.25,
+        0
+      ],
+      "to": [
+        16,
+        0.25,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#liquid",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0.35,
+        0
+      ],
+      "to": [
+        16,
+        0.35,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bits"
+        }
+      }
+    }
+  ]
+}
