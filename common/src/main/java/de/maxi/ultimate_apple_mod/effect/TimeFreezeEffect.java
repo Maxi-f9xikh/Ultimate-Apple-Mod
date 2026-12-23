@@ -1,14 +1,12 @@
 package de.maxi.ultimate_apple_mod.effect;
 
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -70,7 +68,8 @@ public class TimeFreezeEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity caster, int amplifier) {
-        if (caster.level.isClientSide()) return;
+        if (caster.level.isClientSide() || caster.isDeadOrDying()) return;
+        FrozenMobCache.keepActive(caster.getServer(), caster.getUUID());
 
         List<LivingEntity> targets = caster.level.getEntitiesOfClass(
             LivingEntity.class,
@@ -104,22 +103,6 @@ public class TimeFreezeEffect extends MobEffect {
                 target.addEffect(new MobEffectInstance(
                     MobEffects.MOVEMENT_SLOWDOWN, 10, 127,
                     false, false, false));
-            }
-        }
-    }
-
-    /**
-     * Restore AI to all mobs we froze when the effect expires naturally or is removed.
-     * releaseAll() finds the mobs by UUID across all dimensions, so this also works
-     * when the caster ran far away (3× speed!) or switched dimensions meanwhile.
-     */
-    @Override
-    public void removeAttributeModifiers(LivingEntity caster, AttributeMap attributeMap, int amplifier) {
-        super.removeAttributeModifiers(caster, attributeMap, amplifier);
-        if (!caster.level.isClientSide()) {
-            MinecraftServer server = caster.level.getServer();
-            if (server != null) {
-                FrozenMobCache.releaseAll(server, caster.getUUID());
             }
         }
     }
