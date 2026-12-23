@@ -40,11 +40,11 @@ public class MixerMenu extends AbstractContainerMenu {
             }
         });
 
-        // Slot 1 – Ingredient 1 (accepts any mixable item)
+        // Slot 1 – Ingredient 1 (accepts any mixable item, once there is a cup)
         addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING1, 62, 17) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return MixerRecipes.getContribution(stack).isPresent();
+                return MixerBlockEntityBase.hasCup(container) && MixerRecipes.getContribution(stack).isPresent();
             }
         });
 
@@ -52,7 +52,7 @@ public class MixerMenu extends AbstractContainerMenu {
         addSlot(new Slot(container, MixerBlockEntityBase.SLOT_ING2, 62, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return MixerRecipes.getContribution(stack).isPresent();
+                return MixerBlockEntityBase.hasCup(container) && MixerRecipes.getContribution(stack).isPresent();
             }
         });
 
@@ -121,7 +121,7 @@ public class MixerMenu extends AbstractContainerMenu {
                 if (!moveItemStackTo(slotStack, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!moveItemStackTo(slotStack, 1, 3, false)) {
+            } else if (!MixerBlockEntityBase.hasCup(container) || !moveItemStackTo(slotStack, 1, 3, false)) {
                 // Try ingredient slots (1 and 2), skip output (3)
                 return ItemStack.EMPTY;
             }

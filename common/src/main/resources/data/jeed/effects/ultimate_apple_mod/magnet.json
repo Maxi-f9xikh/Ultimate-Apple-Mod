@@ -1,0 +1,7 @@
+{
+  "effect": "ultimate_apple_mod:magnet",
+  "description": "Pulls items and experience to you and puts the drops of blocks you mine or blow up straight into your inventory. Sneak to switch it off.",
+  "grant_sources": [
+    { "type": "item", "item": "ultimate_apple_mod:magnet_apple" }
+  ]
+}
