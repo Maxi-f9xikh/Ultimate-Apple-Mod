@@ -3,13 +3,17 @@ package de.maxi.ultimate_apple_mod.forge;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
+import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
+import de.maxi.ultimate_apple_mod.client.ShakeRainbow;
 import de.maxi.ultimate_apple_mod.client.ShakeTint;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -28,7 +32,6 @@ import org.lwjgl.glfw.GLFW;
 
 import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -71,11 +74,19 @@ public class ModClient {
         event.register(ShakeTint.ID, ShakeTint.CODEC);
     }
 
+    /** Shakes with a rainbow use another model. */
+    @SubscribeEvent
+    public static void onRegisterItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(ShakeRainbow.ID, ShakeRainbow.CODEC);
+    }
+
     /** Colours of the liquid in the Mixer's jar. */
     @SubscribeEvent
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> MixerBlockEntityBase.liquidTint(level, pos, tintIndex),
             ModBlocks.MIXER.get());
+        event.register((state, level, pos, tintIndex) -> PuddleBlockEntity.tint(level, pos, tintIndex),
+            ModBlocks.PUDDLE.get());
     }
 
     @SubscribeEvent
@@ -111,6 +122,7 @@ public class ModClient {
         event.enqueueWork(() -> {
             // Mixer uses custom transparent glass textures → needs cutout render type
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIXER.get(), ChunkSectionLayer.CUTOUT);
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.PUDDLE.get(), ChunkSectionLayer.CUTOUT);
         });
     }
 }
