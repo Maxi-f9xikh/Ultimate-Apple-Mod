@@ -6,6 +6,7 @@ import de.maxi.ultimate_apple_mod.ShakeBook;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.util.EffectText;
+import de.maxi.ultimate_apple_mod.util.Give;
 import de.maxi.ultimate_apple_mod.util.NbtCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -152,6 +153,11 @@ public class ShakeItem extends Item {
         // Apply the shake's custom effects on the server
         if (!level.isClientSide && entity instanceof ServerPlayer player) {
             applyShakeEffects(savedTag, player, level);
+            if (savedTag != null && savedTag.getBoolean("appleCore")) {
+                // The cup comes into the hand below, so the core must not go there
+                if (result.isEmpty()) player.setItemInHand(player.getUsedItemHand(), new ItemStack(ModRegistries.CUP_ITEM.get()));
+                Give.orDrop(player, AppleCoreItem.empty());
+            }
         }
 
         // Creative players don't consume the shake — keep it instead of
@@ -317,6 +323,7 @@ public class ShakeItem extends Item {
             int items = burnTimeOf(tag) / 200; // furnace: 200 ticks per item
             components.add(line(ChatFormatting.GOLD, "🔥 ", "fuel", items));
         }
+        if (tag.getBoolean("appleCore"))      components.add(line(ChatFormatting.GOLD, "", "apple_core"));
         if (tag.getBoolean("isTntExplosion")) components.add(line(ChatFormatting.RED, "💥 ", "tnt"));
         if (tag.getBoolean("isBomb")) {
             components.add(line(ChatFormatting.RED, "⚠ ", "throw"));

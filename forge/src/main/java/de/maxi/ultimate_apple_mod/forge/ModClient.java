@@ -4,6 +4,8 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
+import de.maxi.ultimate_apple_mod.client.BlackHoleRenderer;
+import de.maxi.ultimate_apple_mod.client.AmberRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
@@ -88,6 +90,8 @@ public class ModClient {
             ThrownItemRenderer::new);
         event.registerEntityRenderer(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY.get(),
             ThrownItemRenderer::new);
+        event.registerEntityRenderer(ultimate_apple_modForge.BLACK_HOLE_ENTITY.get(), BlackHoleRenderer::new);
+        event.registerEntityRenderer(ultimate_apple_modForge.AMBER_ENTITY.get(), AmberRenderer::new);
         event.registerBlockEntityRenderer((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
             context -> new MixerRenderer(context) {
                 // NeoForge takes one block by default, but the jar is taller

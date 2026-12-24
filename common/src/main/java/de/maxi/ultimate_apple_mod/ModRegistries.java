@@ -1,7 +1,9 @@
 // common/src/main/java/de/maxi/ultimate_apple_mod/ModRegistries.java
 package de.maxi.ultimate_apple_mod;
 
+import de.maxi.ultimate_apple_mod.item.AmberEntity;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
+import de.maxi.ultimate_apple_mod.item.BlackHoleEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
 import de.maxi.ultimate_apple_mod.item.TntAppleEntity;
@@ -25,6 +27,7 @@ public class ModRegistries {
     public static Supplier<Holder<MobEffect>> TOTEM_PROTECTION;
     public static Supplier<Holder<MobEffect>> TIME_FREEZE;
     public static Supplier<Holder<MobEffect>> MAGNET;
+    public static Supplier<Holder<MobEffect>> AMBER_PROTECTION;
 
     // ── Items ─────────────────────────────────────────────────────────────────
     public static Supplier<Item> DIAMOND_APPLE;
@@ -70,6 +73,12 @@ public class ModRegistries {
     public static Supplier<Item> PRISM_APPLE;
     public static Supplier<Item> RAINBOW_APPLE;
     public static Supplier<Item> ENCHANTED_RAINBOW_APPLE;
+    public static Supplier<Item> BLACK_HOLE_APPLE;
+    public static Supplier<Item> AMBER_APPLE;
+    public static Supplier<Item> SPONGE_APPLE;
+    public static Supplier<Item> MAGMA_APPLE;
+    public static Supplier<Item> COMPRESSED_APPLE;
+    public static Supplier<Item> APPLE_CORE;
     public static Supplier<Item> BANANA;
     public static Supplier<Item> BANANA_PEEL_ITEM;
     public static Supplier<Item> SHAKE_BOOK;
@@ -84,12 +93,19 @@ public class ModRegistries {
     public static Supplier<EntityType<ShakeBombEntity>>    SHAKE_BOMB_ENTITY;
     public static Supplier<EntityType<TntAppleEntity>>     TNT_APPLE_ENTITY;
     public static Supplier<EntityType<NuclearAppleEntity>> NUCLEAR_APPLE_ENTITY;
+    public static Supplier<EntityType<AmberEntity>>        AMBER_ENTITY;
+
+    // ── Black Hole Apple, Sponge Apple ────────────────────────────────────────
+    public static Supplier<EntityType<BlackHoleEntity>> BLACK_HOLE_ENTITY;
+    public static Supplier<Holder<MobEffect>>           AIR_BUBBLE;
+    public static Supplier<Holder<MobEffect>>           MAGMA_WALKER;
 
     // ── Block + BlockEntity + Menu ────────────────────────────────────────────
     public static Supplier<Block>              MIXER;
     public static Supplier<Item>               MIXER_ITEM;
     public static Supplier<BlockEntityType<?>> MIXER_BLOCK_ENTITY;
     public static Supplier<Block>              PUDDLE;
+    public static Supplier<Block>              COOLED_LAVA;
     public static Supplier<BlockEntityType<?>> PUDDLE_BLOCK_ENTITY;
     public static Supplier<MenuType<?>>        MIXER_MENU_TYPE;
 }
