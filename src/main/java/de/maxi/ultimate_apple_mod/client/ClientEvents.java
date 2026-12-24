@@ -8,6 +8,7 @@ import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.MixerTileEntity;
 import de.maxi.ultimate_apple_mod.block.PuddleTileEntity;
+import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
 import de.maxi.ultimate_apple_mod.item.ShakeBombEntity;
@@ -32,6 +33,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.text.ChatType;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
@@ -48,6 +52,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Everything that only exists on the client: models, colours, renderers, keys. */
 @SideOnly(Side.CLIENT)
@@ -149,6 +156,22 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         AppleTooltips.add(event.getItemStack(), event.getToolTip());
+    }
+
+    // ---- Setting "Short messages": hides what an apple just did. Hints why something does not work stay. ----
+
+    private static final String MESSAGE_PREFIX = "message.ultimate_apple_mod.";
+    private static final Set<String> SHORT_MESSAGES = new HashSet<>(Arrays.asList(
+        "lifesteal_heal", "dragon_breath_remaining", "dragon_charges_added", "wither_curse_applied",
+        "totem_apple_triggered", "rewind", "echo_set", "echo_return",
+        "copper_apple.stage1", "copper_apple.stage2", "copper_apple.stage3", "new_shake"));
+
+    @SubscribeEvent
+    public static void onMessage(ClientChatReceivedEvent event) {
+        if (ModOption.EFFECT_MESSAGES.isOn() || event.getType() != ChatType.GAME_INFO) return;
+        if (!(event.getMessage() instanceof TextComponentTranslation)) return;
+        String key = ((TextComponentTranslation) event.getMessage()).getKey();
+        if (key.startsWith(MESSAGE_PREFIX) && SHORT_MESSAGES.contains(key.substring(MESSAGE_PREFIX.length()))) event.setCanceled(true);
     }
 
     // ---- Curse of Rotten: the player is drawn small ------------------------------

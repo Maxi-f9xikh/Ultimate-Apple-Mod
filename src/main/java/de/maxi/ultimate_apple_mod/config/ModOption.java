@@ -17,7 +17,9 @@ public enum ModOption {
     MIXER_ANIMATION("mixerAnimation"),
     MIXER_SOUND("mixerSound"),
     MOB_DROPS("mobDropPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300),
-    CHEST_LOOT("chestLootPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300);
+    CHEST_LOOT("chestLootPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300),
+    /** Only counts for the own game: short messages above the hotbar about what an apple just did. */
+    EFFECT_MESSAGES("effectMessages");
 
     public final String key;
     public final boolean isSwitch;
