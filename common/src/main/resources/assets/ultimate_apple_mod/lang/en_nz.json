@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "Off: nothing moves in the Mixer while it runs. Only counts for you.",
   "config.ultimate_apple_mod.mixerSound": "Mixer sound",
   "config.ultimate_apple_mod.mixerSound.info": "Off: the Mixer runs silently. Only counts for you.",
+  "config.ultimate_apple_mod.effectMessages": "Short messages",
+  "config.ultimate_apple_mod.effectMessages.info": "Off: no more messages like \"+1 ♥ Lifesteal\" above the hotbar. Only counts for you.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "Mixer hums",
   "subtitles.ultimate_apple_mod.mixer_finished": "Mixer finishes"
 }
