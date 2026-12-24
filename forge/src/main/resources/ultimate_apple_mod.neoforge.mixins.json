@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "de.maxi.ultimate_apple_mod.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "LandingWaterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

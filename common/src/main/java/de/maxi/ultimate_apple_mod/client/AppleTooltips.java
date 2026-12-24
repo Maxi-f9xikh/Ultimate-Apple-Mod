@@ -43,7 +43,9 @@ public final class AppleTooltips {
         if (id.getPath().equals("shake") || id.getPath().equals("cup")) return;
 
         if (!Minecraft.getInstance().hasShiftDown()) {
-            while (lines.size() > 1) lines.remove(1);
+            // The content of an Apple Core is always shown
+            int keep = id.getPath().equals("apple_core") ? 2 : 1;
+            while (lines.size() > keep) lines.remove(keep);
             lines.add(Component.translatable(KEY + "hold_shift",
                 Component.literal("Shift").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
         } else if (id.getPath().equals("mixer")) {
@@ -63,6 +65,7 @@ public final class AppleTooltips {
     /** Lines of the items that have no tooltip of their own. */
     private static void addDescription(String item, List<Component> lines) {
         int count = item.equals("magnet_apple") ? 3 : item.equals("banana") || item.equals("banana_peel") || item.equals("shake_book") ? 2 : 0;
+        if (item.equals("sponge_apple") || item.equals("magma_apple")) count = 2;
         for (int i = 1; i <= count; i++) {
             lines.add(Component.translatable(KEY + item + ".line" + i)
                 .withStyle(i == 1 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
