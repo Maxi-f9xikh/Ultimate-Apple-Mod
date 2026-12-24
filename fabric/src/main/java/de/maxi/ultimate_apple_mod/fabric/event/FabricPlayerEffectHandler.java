@@ -1,6 +1,8 @@
 package de.maxi.ultimate_apple_mod.fabric.event;
 
+import de.maxi.ultimate_apple_mod.AirBubble;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
+import de.maxi.ultimate_apple_mod.Amber;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -39,7 +41,7 @@ public class FabricPlayerEffectHandler {
 
             player.removeEffect(ModRegistries.TOTEM_PROTECTION.get());
             player.setHealth(1.0f);
-            player.removeAllEffects();
+            Amber.removeOtherEffects(player);
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 45, 1));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40, 0));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 15, 3));
@@ -92,6 +94,7 @@ public class FabricPlayerEffectHandler {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // Time Freeze cleanup: restore mob AI when the effect expires, whoever had it
             FrozenMobCache.tick(server);
+            AirBubble.tick(server);
 
             boolean recordRewind = server.overworld().getGameTime() % 20 == 0;
             for (ServerLevel level : server.getAllLevels()) {
