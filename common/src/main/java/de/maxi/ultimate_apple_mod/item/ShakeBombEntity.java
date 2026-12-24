@@ -1,8 +1,10 @@
 package de.maxi.ultimate_apple_mod.item;
 
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
+import de.maxi.ultimate_apple_mod.Amber;
 import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.util.Give;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.item.OrchardCallerItem;
@@ -59,6 +61,7 @@ import java.util.List;
  *  - witherCurse  : applies Wither II to the hit entity
  *  - lifesteal    : grants Lifesteal to the THROWER (the entity that owns this)
  *  - dragonCharges: gives charges to the THROWER
+ *  - appleCore    : gives an empty Apple Core to the THROWER
  *
  * A shake with a Magnet Apple stays where it landed for a moment and pulls the items around
  * it there. The Magnet effect itself is only for those who drink such a shake.
@@ -172,6 +175,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             CompoundTag et = effectsList.getCompoundOrEmpty(i);
             Identifier id = Identifier.tryParse(et.getStringOr("id", ""));
             if (id == null || id.equals(Magnet.ID)) continue;
+            if (id.equals(Amber.ID) && !(target instanceof ServerPlayer)) continue; // useless for mobs
             MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(id);
             if (effect != null) {
                 target.addEffect(new MobEffectInstance(
@@ -246,6 +250,7 @@ public class ShakeBombEntity extends ThrowableItemProjectile {
             if (dragonCharges > 0) {
                 DragonChargesCache.addCharges(thrower.getUUID(), dragonCharges);
             }
+            if (tag.getBooleanOr("appleCore", false)) Give.orDrop(thrower, AppleCoreItem.empty());
             if (tag.getBooleanOr("lifesteal", false)) {
                 thrower.addEffect(new MobEffectInstance(
                     ModRegistries.LIFESTEAL.get(), 20 * 60, 0));

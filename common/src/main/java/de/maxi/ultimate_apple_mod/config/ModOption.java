@@ -17,6 +17,10 @@ public enum ModOption {
     NUCLEAR_APPLE("nuclearApple"),
     /** Off: bedrock and other unbreakable blocks survive the Nuclear Apple. */
     NUCLEAR_BEDROCK("nuclearAppleBreaksBedrock"),
+    /** Off: the Black Hole Apple cannot be thrown. */
+    BLACK_HOLE("blackHole"),
+    /** Off: black holes only pull creatures and items, all blocks stay. */
+    BLACK_HOLE_BLOCKS("blackHoleBlocks"),
     /** Off: TNT Apples and TNT shakes only hurt, they break no blocks. */
     TNT_BLOCK_DAMAGE("tntAppleBreaksBlocks"),
     /** Off: vanilla apples in the inventory do not rot. */

@@ -1,0 +1,257 @@
+package de.maxi.ultimate_apple_mod.item;
+
+import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.util.Give;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+/**
+ * The stone that holds the inventory of a dead player, see {@link de.maxi.ultimate_apple_mod.Amber}.
+ * It never moves and nothing can destroy it. Only its owner can open it. After half an hour of
+ * world time it breaks and everything falls out, also with /kill.
+ */
+public class AmberEntity extends Entity {
+
+    /** One stack and where it was in the inventory. */
+    public record Kept(int slot, ItemStack stack) {}
+
+    /** For things that were not in a slot of the inventory. */
+    public static final int NO_SLOT = -1;
+
+    public static final int LIFETIME = 20 * 60 * 30;
+    /** Height of the beam in blocks. */
+    public static final int BEAM = 128;
+    private static final double VIEW_DISTANCE = 256;
+
+    /** Some of the things inside, only for the renderer. */
+    private static final List<EntityDataAccessor<ItemStack>> SHOWN = Stream.generate(() ->
+        SynchedEntityData.defineId(AmberEntity.class, EntityDataSerializers.ITEM_STACK)).limit(5).toList();
+
+    private final List<Kept> things = new ArrayList<>();
+    @Nullable private UUID owner;
+    private String ownerName = "";
+    private long until;
+
+    public AmberEntity(EntityType<? extends AmberEntity> type, Level level) {
+        super(type, level);
+        setNoGravity(true);
+    }
+
+    public AmberEntity(ServerPlayer owner, Vec3 place, List<Kept> things) {
+        this(ModRegistries.AMBER_ENTITY.get(), owner.level());
+        this.owner = owner.getUUID();
+        this.ownerName = owner.getGameProfile().name();
+        this.until = owner.level().getGameTime() + LIFETIME;
+        this.things.addAll(things);
+        setPos(place);
+        setYRot(random.nextFloat() * 360);
+        showThings();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        for (EntityDataAccessor<ItemStack> shown : SHOWN) builder.define(shown, ItemStack.EMPTY);
+    }
+
+    // ── What is inside ─────────────────────────────────────────────────────
+
+    /** The things for the renderer, on both sides. */
+    public List<ItemStack> shownThings() {
+        return SHOWN.stream().map(entityData::get).filter(stack -> !stack.isEmpty()).toList();
+    }
+
+    /** Different kinds, the hotbar first. */
+    private void showThings() {
+        List<ItemStack> kinds = new ArrayList<>();
+        for (Kept kept : things) {
+            if (kinds.size() < SHOWN.size() && kinds.stream().noneMatch(kind -> kind.is(kept.stack.getItem()))) {
+                kinds.add(kept.stack.copyWithCount(1));
+            }
+        }
+        for (int i = 0; i < SHOWN.size(); i++) {
+            entityData.set(SHOWN.get(i), i < kinds.size() ? kinds.get(i) : ItemStack.EMPTY);
+        }
+    }
+
+    // ── Opening ────────────────────────────────────────────────────────────
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        // Always "success", so the item in the hand is not used as well
+        if (level().isClientSide() || hand != InteractionHand.MAIN_HAND) return InteractionResult.SUCCESS;
+        open(player);
+        return InteractionResult.CONSUME;
+    }
+
+    /** A hit opens it as well. */
+    @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        if (!level().isClientSide() && attacker instanceof Player player) open(player);
+        return true;
+    }
+
+    private void open(Player player) {
+        // A dead player can still click until the respawn, the things would be gone
+        if (isRemoved() || !player.isAlive()) return;
+        if (!player.getUUID().equals(owner)) {
+            player.sendOverlayMessage(
+                Component.translatable("message.ultimate_apple_mod.amber_not_yours", ownerName));
+            return;
+        }
+        giveBack(player);
+        if (things.isEmpty()) {
+            breakEffects();
+            discard();
+        } else {
+            showThings();
+            level().playSound(null, blockPosition(), SoundEvents.GLASS_HIT, SoundSource.PLAYERS, 1, 0.7f);
+            player.sendOverlayMessage(Component.translatable("message.ultimate_apple_mod.amber_full"));
+        }
+    }
+
+    /** First everything whose old slot is free, armour included, then the rest wherever there is space. */
+    private void giveBack(Player player) {
+        Inventory inventory = player.getInventory();
+        for (Iterator<Kept> all = things.iterator(); all.hasNext(); ) {
+            Kept kept = all.next();
+            if (kept.slot >= 0 && kept.slot < inventory.getContainerSize() && inventory.getItem(kept.slot).isEmpty()) {
+                all.remove();
+                inventory.setItem(kept.slot, kept.stack);
+            }
+        }
+        for (Kept kept : things) Give.insert(player, kept.stack);
+        things.removeIf(kept -> kept.stack.isEmpty());
+    }
+
+    // ── Breaking ───────────────────────────────────────────────────────────
+
+    private void shatter() {
+        if (isRemoved()) return;
+        for (Kept kept : things) {
+            ItemEntity item = new ItemEntity(level(), getX(), getY() + 0.4, getZ(), kept.stack.copy());
+            item.setDefaultPickUpDelay();
+            // Someone poured lava over the amber
+            if (!level().getFluidState(blockPosition()).isEmpty()) item.setInvulnerable(true);
+            level().addFreshEntity(item);
+        }
+        things.clear();
+        breakEffects();
+        discard();
+    }
+
+    private void breakEffects() {
+        if (!(level() instanceof ServerLevel level)) return;
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ORANGE_STAINED_GLASS.defaultBlockState()),
+            getX(), getY() + 0.7, getZ(), 60, 0.25, 0.4, 0.25, 0.1);
+        level.playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1, 0.7f);
+    }
+
+    /** /kill opens it, so nothing gets lost. */
+    @Override
+    public void kill(ServerLevel level) {
+        shatter();
+    }
+
+    // ── Standing still ─────────────────────────────────────────────────────
+
+    /** Without the vanilla tick there is no fire, no portal, no current and no void. */
+    @Override
+    public void tick() {
+        if (level().isClientSide()) {
+            sparkle();
+        } else if (level().getGameTime() >= until) {
+            shatter();
+        }
+    }
+
+    private void sparkle() {
+        if (random.nextInt(12) != 0) return;
+        level().addParticle(new DustParticleOptions(0xFFB833, 0.6f),
+            getX() + random.nextGaussian() * 0.35, getY() + 0.3 + random.nextDouble(), getZ() + random.nextGaussian() * 0.35, 0, 0.03, 0);
+    }
+
+    @Override public void move(MoverType type, Vec3 way) {}
+    @Override public PushReaction getPistonPushReaction() { return PushReaction.IGNORE; }
+    @Override public boolean isPushedByFluid() { return false; }
+    @Override protected void onBelowWorld() {}
+    @Override public boolean canUsePortal(boolean asPassenger) { return false; }
+    @Override public boolean canTeleport(Level from, Level to) { return false; }
+    @Override protected boolean canRide(Entity vehicle) { return false; }
+
+    // ── Cannot be hurt ─────────────────────────────────────────────────────
+
+    /** For the clicks. */
+    @Override public boolean isPickable() { return true; }
+    @Override public boolean canBeHitByProjectile() { return false; }
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
+    @Override public boolean ignoreExplosion(Explosion explosion) { return true; }
+
+    // ── Visible from far away ──────────────────────────────────────────────
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < VIEW_DISTANCE * VIEW_DISTANCE;
+    }
+
+    // ── Saving ─────────────────────────────────────────────────────────────
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput tag) {
+        tag.storeNullable("Owner", UUIDUtil.CODEC, owner);
+        tag.putString("OwnerName", ownerName);
+        tag.putLong("Until", until);
+        ValueOutput.ValueOutputList list = tag.childrenList("Things");
+        for (Kept kept : things) {
+            ValueOutput entry = list.addChild();
+            entry.putInt("Slot", kept.slot);
+            entry.store("Item", ItemStack.CODEC, kept.stack);
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput tag) {
+        owner = tag.read("Owner", UUIDUtil.CODEC).orElse(null);
+        ownerName = tag.getStringOr("OwnerName", "");
+        until = tag.getLongOr("Until", 0L);
+        things.clear();
+        for (ValueInput entry : tag.childrenListOrEmpty("Things")) {
+            entry.read("Item", ItemStack.CODEC)
+                .ifPresent(stack -> things.add(new Kept(entry.getIntOr("Slot", NO_SLOT), stack)));
+        }
+        showThings();
+    }
+}
