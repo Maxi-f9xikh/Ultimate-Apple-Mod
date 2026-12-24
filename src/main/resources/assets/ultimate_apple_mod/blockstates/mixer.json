@@ -1,28 +1,124 @@
 {
   "variants": {
-    "has_jar=false,has_shake=false,mixing=false": {
+    "facing=east,has_jar=false,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_unten",
+      "y": 90
+    },
+    "facing=east,has_jar=false,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 90
+    },
+    "facing=east,has_jar=false,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 90
+    },
+    "facing=east,has_jar=false,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 90
+    },
+    "facing=east,has_jar=true,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_glas",
+      "y": 90
+    },
+    "facing=east,has_jar=true,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 90
+    },
+    "facing=east,has_jar=true,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 90
+    },
+    "facing=east,has_jar=true,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 90
+    },
+    "facing=north,has_jar=false,has_shake=false,mixing=false": {
       "model": "ultimate_apple_mod:mixer_block_unten"
     },
-    "has_jar=false,has_shake=false,mixing=true": {
+    "facing=north,has_jar=false,has_shake=false,mixing=true": {
       "model": "ultimate_apple_mod:mixer_block_laeuft"
     },
-    "has_jar=false,has_shake=true,mixing=false": {
+    "facing=north,has_jar=false,has_shake=true,mixing=false": {
       "model": "ultimate_apple_mod:mixer_block_mit_shake"
     },
-    "has_jar=false,has_shake=true,mixing=true": {
+    "facing=north,has_jar=false,has_shake=true,mixing=true": {
       "model": "ultimate_apple_mod:mixer_block_laeuft"
     },
-    "has_jar=true,has_shake=false,mixing=false": {
+    "facing=north,has_jar=true,has_shake=false,mixing=false": {
       "model": "ultimate_apple_mod:mixer_block_mit_glas"
     },
-    "has_jar=true,has_shake=false,mixing=true": {
+    "facing=north,has_jar=true,has_shake=false,mixing=true": {
       "model": "ultimate_apple_mod:mixer_block_laeuft"
     },
-    "has_jar=true,has_shake=true,mixing=false": {
+    "facing=north,has_jar=true,has_shake=true,mixing=false": {
       "model": "ultimate_apple_mod:mixer_block_mit_shake"
     },
-    "has_jar=true,has_shake=true,mixing=true": {
+    "facing=north,has_jar=true,has_shake=true,mixing=true": {
       "model": "ultimate_apple_mod:mixer_block_laeuft"
+    },
+    "facing=south,has_jar=false,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_unten",
+      "y": 180
+    },
+    "facing=south,has_jar=false,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 180
+    },
+    "facing=south,has_jar=false,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 180
+    },
+    "facing=south,has_jar=false,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 180
+    },
+    "facing=south,has_jar=true,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_glas",
+      "y": 180
+    },
+    "facing=south,has_jar=true,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 180
+    },
+    "facing=south,has_jar=true,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 180
+    },
+    "facing=south,has_jar=true,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 180
+    },
+    "facing=west,has_jar=false,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_unten",
+      "y": 270
+    },
+    "facing=west,has_jar=false,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 270
+    },
+    "facing=west,has_jar=false,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 270
+    },
+    "facing=west,has_jar=false,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 270
+    },
+    "facing=west,has_jar=true,has_shake=false,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_glas",
+      "y": 270
+    },
+    "facing=west,has_jar=true,has_shake=false,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 270
+    },
+    "facing=west,has_jar=true,has_shake=true,mixing=false": {
+      "model": "ultimate_apple_mod:mixer_block_mit_shake",
+      "y": 270
+    },
+    "facing=west,has_jar=true,has_shake=true,mixing=true": {
+      "model": "ultimate_apple_mod:mixer_block_laeuft",
+      "y": 270
     }
   }
 }

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "SAS",
+    " S "
+  ],
+  "key": {
+    "S": [
+      {
+        "item": "minecraft:sponge",
+        "data": 0
+      },
+      {
+        "item": "minecraft:sponge",
+        "data": 1
+      }
+    ],
+    "A": {
+      "item": "minecraft:apple"
+    }
+  },
+  "result": {
+    "item": "ultimate_apple_mod:sponge_apple"
+  }
+}

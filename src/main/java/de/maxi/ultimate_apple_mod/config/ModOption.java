@@ -6,6 +6,8 @@ import net.minecraft.client.resources.I18n;
 public enum ModOption {
     NUCLEAR_APPLE("nuclearApple"),
     NUCLEAR_BEDROCK("nuclearAppleBreaksBedrock"),
+    BLACK_HOLE("blackHole"),
+    BLACK_HOLE_BLOCKS("blackHoleBlocks"),
     TNT_BLOCK_DAMAGE("tntAppleBreaksBlocks"),
     APPLE_DECAY("applesRot"),
     COPPER_OXIDATION("copperApplesOxidize"),

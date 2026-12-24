@@ -175,7 +175,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         } else {
             IBlockState state = world.getBlockState(pos);
             if (state.getBlock() instanceof MixerBlock && (state.getValue(MixerBlock.MIXING)
-                || state.getValue(MixerBlock.HAS_JAR) != items.hasCup())) stateDirty = true;
+                || state.getValue(MixerBlock.HAS_JAR) != (items.hasCup() && items.getStackInSlot(SLOT_OUTPUT).isEmpty()))) stateDirty = true;
             if (canStartMix()) {
                 pendingShakeTag = mix(items.getStackInSlot(SLOT_ING1), items.getStackInSlot(SLOT_ING2), world.rand);
                 pendingFirst = keyOf(SLOT_ING1);
@@ -194,8 +194,9 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         stateDirty = false;
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof MixerBlock)) return;
-        boolean hasJar = items.hasCup();
         boolean hasShake = !items.getStackInSlot(SLOT_OUTPUT).isEmpty();
+        // The world only has room for one of them, and the shake hides the next cup anyway
+        boolean hasJar = items.hasCup() && !hasShake;
         IBlockState newState = state.withProperty(MixerBlock.HAS_JAR, hasJar)
             .withProperty(MixerBlock.HAS_SHAKE, hasShake).withProperty(MixerBlock.MIXING, pendingShakeTag != null);
         if (!newState.equals(state)) world.setBlockState(pos, newState, 3);
@@ -258,6 +259,10 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         if (quantumId.equals(id1)) c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
         if (quantumId.equals(id2)) c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
 
+        ResourceLocation compressed = new ResourceLocation("ultimate_apple_mod", "compressed_apple");
+        boolean appleCore = compressed.equals(id1) || compressed.equals(id2) || random != null
+            && (quantumId.equals(id1) && MixerRecipes.givesAppleCore(c1) || quantumId.equals(id2) && MixerRecipes.givesAppleCore(c2));
+
         if (random == null && first.getItem() instanceof RainbowAppleItem) c1 = emptyContribution();
         if (random == null && second.getItem() instanceof RainbowAppleItem) c2 = emptyContribution();
 
@@ -279,6 +284,7 @@ public class MixerTileEntity extends TileEntity implements ITickable {
         NBTTagCompound shakeTag = buildShakeNbt(c1, c2);
         ShakeColors.store(shakeTag, first, second);
         shakeTag.setString(ShakeBook.INGREDIENTS, ShakeBook.pair(id1, id2));
+        if (appleCore) shakeTag.setBoolean("appleCore", true);
         if (coalMix && !coalTnt) {
             shakeTag.setBoolean("isCoalFuel", true);
             int burnTime = rawMultiplier >= 2.0

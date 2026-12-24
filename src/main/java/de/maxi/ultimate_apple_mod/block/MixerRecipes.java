@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.Amber;
 import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.init.Items;
@@ -295,6 +297,21 @@ public final class MixerRecipes {
 
         // ── New apples ─────────────────────────────────────────────────────────
 
+        register("sponge_apple", Arrays.asList(
+            new EffectData(mod("air_bubble"), 20 * 120, 0)   // Air Bubble, 2 min
+        ), 0, false, false);
+
+        register("magma_apple", Arrays.asList(
+            new EffectData(mod("magma_walker"), 20 * 120, 0) // Magma Walker, 2 min
+        ), 0, false, false);
+
+        register("amber_apple", Arrays.asList(
+            new EffectData(Amber.ID, Amber.DURATION, 0)
+        ), 0, false, false);
+
+        // Compressed Apple: no effect, but an empty Apple Core for the drinker (tag "appleCore")
+        register("compressed_apple", Collections.<EffectData>emptyList(), 0, false, false);
+
         // Totem Apple: contributes Totem Protection at the same base duration as
         // eating the apple directly (10 in-game days = 240 000 ticks ≈ 3.3 h).
         // After mixer +20 %: ~288 000 ticks (~4 h). With Longevity: ~576 000 (~8 h).
@@ -521,9 +538,24 @@ public final class MixerRecipes {
         put(mc(itemName), effects, dragonCharges, lifesteal, witherCurse, false, 1.0, false, false, false, false, false, false);
     }
 
-    /** All contributions with regular effects (no bombs); the Quantum Apple picks from them. */
+    /**
+     * Everything the Quantum Apple can turn into: every apple that is not thrown,
+     * the Rainbow Apple and the Compressed Apple (see {@link #givesAppleCore}) included.
+     */
     public static List<ShakeContribution> getRandomizableContributions() {
-        return REGISTRY.values().stream().filter(c -> !c.isBomb()).collect(Collectors.toList());
+        List<ShakeContribution> pool = new ArrayList<>();
+        REGISTRY.forEach((id, contribution) -> {
+            if (!contribution.isBomb() && !id.equals(mod("quantum_apple"))) pool.add(contribution);
+        });
+        getContribution(new ItemStack(ModRegistries.RAINBOW_APPLE.get())).ifPresent(pool::add);
+        return pool;
+    }
+
+    /** The Compressed Apple is the only one without any effect, it gives an empty Apple Core instead. */
+    public static boolean givesAppleCore(ShakeContribution c) {
+        return c.effects().isEmpty() && c.dragonCharges() == 0 && c.durationMultiplier() == 1.0
+            && !c.lifesteal() && !c.witherCurse() && !c.clearsEffects() && !c.voidLaunch() && !c.rewindEffect()
+            && !c.orchardSpawn() && !c.enderTeleport() && !c.isBomb() && !c.isTntExplosion();
     }
 
     private static ResourceLocation mc(String path)  { return new ResourceLocation("minecraft", path); }

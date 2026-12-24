@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import java.util.Arrays;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -24,17 +25,17 @@ import javax.annotation.Nullable;
 public final class ShakeEffects {
     /** Adds the effects stored in the shake. */
     public static void applyPotionEffects(NBTTagCompound tag, EntityLivingBase target) {
-        applyPotionEffects(tag, target, null);
+        applyPotionEffects(tag, target, new ResourceLocation[0]);
     }
 
-    /** The same without one of the effects. */
-    static void applyPotionEffects(NBTTagCompound tag, EntityLivingBase target, @Nullable ResourceLocation without) {
+    /** The same without some of the effects. */
+    static void applyPotionEffects(NBTTagCompound tag, EntityLivingBase target, ResourceLocation... without) {
         if (tag.getBoolean("clearsEffects")) target.clearActivePotions();
         NBTTagList list = tag.getTagList("effects", 10);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound et = list.getCompoundTagAt(i);
             ResourceLocation id = new ResourceLocation(et.getString("id"));
-            if (id.equals(without)) continue;
+            if (Arrays.asList(without).contains(id)) continue;
             Potion potion = ForgeRegistries.POTIONS.getValue(id);
             if (potion != null) target.addPotionEffect(new PotionEffect(potion, et.getInteger("duration"), et.getInteger("amplifier")));
         }

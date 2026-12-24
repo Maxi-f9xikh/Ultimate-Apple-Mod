@@ -1,5 +1,8 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.renderer.BlockRendererDispatcher;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.MixerMotion;
 import de.maxi.ultimate_apple_mod.block.MixerTileEntity;
@@ -23,14 +26,20 @@ import org.lwjgl.opengl.GL11;
  * Everything that moves in the Mixer. While it runs the block has no model, so this draws the
  * whole Mixer and shakes it; the liquid rises and swirls in both colours and the foam on top
  * dissolves afterwards. The two ingredients turn in the jar while it waits.
- * Adaptation for 1.12.2: boxes with the block textures instead of the single liquid pixels.
+ * Adaptation for 1.12.2: rows of the liquid instead of its single pixels.
  */
 public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
     public static final String FOAM = "ultimate_apple_mod:block/mixer_foam";
     public static final String RAINBOW = "ultimate_apple_mod:block/mixer_liquid_rainbow";
     public static final String RAINBOW_UPPER = "ultimate_apple_mod:block/mixer_liquid_upper_rainbow";
-    /** Where the sides and the top of the liquid are in its texture: u, v, u, v. */
-    private static final int[] WHOLE = {0, 0, 16, 16}, LIQUID_SIDE = {0, 0, 7, 8}, LIQUID_TOP = {8, 0, 15, 7};
+    /** Where the whole texture and the top of the liquid are in its texture: u, v, u, v. */
+    private static final float[] WHOLE = {0, 0, 16, 16}, LIQUID_TOP = {8, 0, 15, 7};
+    /** The liquid is as high as its texture: rows of pixels from the floor of the jar upwards. */
+    private static final int ROWS = 16;
+    private static final float FLOOR = 8.5f, PIXEL = 0.6f;
+    /** The steps of the jar: their first row of pixels, and half the width of the liquid in them. */
+    private static final int[] STEP_ROW = {0, 5, 10};
+    private static final float[] STEP_WIDTH = {3.25f, 3.75f, 4.25f};
     private static final double DETAIL_DISTANCE = 48;
     private static final float FOAM_TIME = 50;
 
@@ -60,9 +69,18 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
 
         if (mixing && details) shake(motion);
 
+        if (mixing) {
+            bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+            GlStateManager.disableLighting();
+            drawModel(mixer, state);
+            GlStateManager.enableLighting();
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (light & 0xFFFF), (light >> 16 & 0xFFFF));
+        }
+        turn(state);
+        float height = liquidHeight(mixing, motion);
         if (details && state.getValue(MixerBlock.HAS_JAR) && !state.getValue(MixerBlock.HAS_SHAKE)) {
-            drawIngredient(mixer.getShownFirst(), -1.5f, -0.9f, 25, motion);
-            drawIngredient(mixer.getShownSecond(), 1.5f, 0.9f, 25, motion);
+            drawIngredient(mixer.getShownFirst(), -1.5f, -0.9f, height, motion);
+            drawIngredient(mixer.getShownSecond(), 1.5f, 0.9f, height, motion);
         }
 
         bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
@@ -70,14 +88,7 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        if (mixing) {
-            drawBody();
-            drawLiquid(mixer, motion, details);
-            drawJar();
-            drawLid();
-        } else if (!state.getValue(MixerBlock.HAS_SHAKE) && mixer.hasAfterglow()) {
-            drawLiquid(mixer, motion, details);
-        }
+        if (mixing || !state.getValue(MixerBlock.HAS_SHAKE) && mixer.hasAfterglow()) drawLiquid(mixer, motion, height);
         if (!mixing && state.getValue(MixerBlock.HAS_SHAKE) && mixer.isTopRainbow()) drawRainbow(mixer);
         if (!mixing && state.getValue(MixerBlock.HAS_SHAKE) && details) {
             float age = mixer.getTicksSinceMixing() - 5 + partialTicks;
@@ -102,7 +113,7 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
         if (stack.isEmpty()) return;
         float turns = motion.turns() * 360f;
         GlStateManager.pushMatrix();
-        GlStateManager.translate(0.5 + dx / 16.0, 12.5 / 16.0 + (motion.part() * 0.0), 0.5);
+        GlStateManager.translate(0.5 + dx / 16.0, MathHelper.clamp(FLOOR + height * PIXEL + 0.8f, 10.7f, 18.6f) / 16.0, 0.5);
         GlStateManager.rotate(turns + phase * 40f, 0, 1, 0);
         GlStateManager.scale(0.38f, 0.38f, 0.38f);
         RenderHelper.enableStandardItemLighting();
@@ -113,51 +124,79 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
         GlStateManager.popMatrix();
     }
 
-    // ---- boxes ----------------------------------------------------------------
+    // ---- the Mixer itself -----------------------------------------------------
 
-    private void drawBody() {
-        box(2, 0, 2, 14, 2, 14, sprite("mixer_dark"), 0xFFFFFFFF);
-        box(3, 2, 3, 13, 8, 13, sprite("mixer_body"), 0xFFFFFFFF);
-        box(4, 8, 4, 12, 11, 12, sprite("mixer_dark"), 0xFFFFFFFF);
+    /** The block model of the running Mixer, already turned the way it was placed. */
+    private void drawModel(MixerTileEntity mixer, IBlockState state) {
+        BlockPos pos = mixer.getPos();
+        BlockRendererDispatcher blocks = Minecraft.getMinecraft().getBlockRendererDispatcher();
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
+        buffer.setTranslation(-pos.getX(), -pos.getY(), -pos.getZ());
+        blocks.getBlockModelRenderer().renderModel(mixer.getWorld(), blocks.getModelForState(state), state, pos, buffer, false);
+        buffer.setTranslation(0, 0, 0);
+        Tessellator.getInstance().draw();
     }
 
-    private void drawJar() {
-        TextureAtlasSprite jar = sprite("mixer_jar");
-        box(4, 11, 4, 12, 21, 12, jar, 0xB0FFFFFF);
+    /** What follows is meant for a Mixer that faces north. */
+    private static void turn(IBlockState state) {
+        GlStateManager.translate(0.5, 0, 0.5);
+        GlStateManager.rotate(180 - state.getValue(MixerBlock.FACING).getHorizontalAngle(), 0, 1, 0);
+        GlStateManager.translate(-0.5, 0, -0.5);
     }
 
-    private void drawLid() {
-        TextureAtlasSprite lid = sprite("mixer_lid");
-        box(3.5f, 20.5f, 3.5f, 12.5f, 21.5f, 12.5f, lid, 0xFFFFFFFF);
-        box(6.5f, 21.5f, 6.5f, 9.5f, 22f, 9.5f, lid, 0xFFFFFFFF);
+    /** A little bigger than the liquid of the model, so it lies on top of it. */
+    private static void enlarge(float size) {
+        GlStateManager.translate(0.5, 13.3 / 16, 0.5);
+        GlStateManager.scale(size, size, size);
+        GlStateManager.translate(-0.5, -13.3 / 16, -0.5);
+    }
+
+    // ---- liquid ---------------------------------------------------------------
+
+    private static int step(int row) {
+        return row < STEP_ROW[1] ? 0 : row < STEP_ROW[2] ? 1 : 2;
+    }
+
+    /** Some rows of the liquid, all in the same step of the jar. */
+    private static void drawRows(int from, float to, TextureAtlasSprite sprite, int argb) {
+        float width = STEP_WIDTH[step(from)];
+        box(8 - width, FLOOR + from * PIXEL, 8 - width, 8 + width, FLOOR + to * PIXEL, 8 + width, sprite, argb,
+            new float[] {0, (ROWS - to) / 2, 7, (ROWS - from) / 2f}, LIQUID_TOP);
+    }
+
+    /** The height of the liquid in rows. */
+    private static float liquidHeight(boolean mixing, MixerMotion motion) {
+        return ROWS * (mixing ? Math.max(0.15f, motion.part()) : 1.0f);
     }
 
     /** The liquid rises with the progress and swirls in both colours. */
-    private void drawLiquid(MixerTileEntity mixer, MixerMotion motion, boolean details) {
-        float fill = mixer.getWorld().getBlockState(mixer.getPos()).getValue(MixerBlock.MIXING) ? Math.max(0.15f, motion.part()) : 1.0f;
-        float height = 8 * fill;
-        TextureAtlasSprite liquid = sprite(mixer.isBottomRainbow() ? "mixer_liquid_rainbow" : "mixer_liquid");
-        TextureAtlasSprite upper = sprite(mixer.isTopRainbow() ? "mixer_liquid_rainbow" : "mixer_liquid_upper");
-        int top = 0xFF000000 | mixer.getLiquidTop();
+    private void drawLiquid(MixerTileEntity mixer, MixerMotion motion, float height) {
+        TextureAtlasSprite lower = sprite(mixer.isBottomRainbow() ? "mixer_liquid_rainbow" : "mixer_liquid");
+        TextureAtlasSprite upper = sprite(mixer.isTopRainbow() ? "mixer_liquid_upper_rainbow" : "mixer_liquid_upper");
+        int top = 0xFF000000 | (mixer.isTopRainbow() ? 0xFFFFFF : mixer.getLiquidTop());
         int bottom = 0xFF000000 | mixer.getLiquidBottom();
         float turns = motion.turns() * 6.2831855f;
-        int slices = details ? 8 : 1;
-        float sliceHeight = height / slices;
-        for (int i = 0; i < slices; i++) {
-            float swirl = details ? (float) Math.sin(turns * 2 + i * 0.9f) * 0.35f : 0;
-            boolean upperSlice = ((i + (int) Math.floor(turns * 0.5f)) & 1) == 0;
-            int color = upperSlice ? top : bottom;
-            float y0 = 11 + i * sliceHeight;
-            box(4.5f + swirl, y0, 4.5f - swirl, 11.5f + swirl, y0 + sliceHeight, 11.5f - swirl,
-                upperSlice ? upper : liquid, color);
+        for (int row = 0; row < height; row++) {
+            float to = Math.min(row + 1, height);
+            // Both textures together cover the jar. Which colour is where moves up and down
+            boolean swapped = Math.sin(turns * 2 + row * 0.7f) > 0.2f;
+            drawRows(row, to, lower, swapped ? top : bottom);
+            drawRows(row, to, upper, swapped ? bottom : top);
         }
     }
 
-    /** The block model only knows tints, so the rainbow is drawn over its liquid, a little bigger. */
+    /** The block model only knows tints, so the rainbow is drawn over its liquid. */
     private void drawRainbow(MixerTileEntity mixer) {
         TextureAtlasSprite lower = sprite(mixer.isBottomRainbow() ? "mixer_liquid_rainbow" : "mixer_liquid");
-        box(4.48f, 11, 4.48f, 11.52f, 19.02f, 11.52f, lower, 0xFF000000 | mixer.getLiquidBottom(), LIQUID_SIDE, LIQUID_TOP);
-        box(4.48f, 11, 4.48f, 11.52f, 19.02f, 11.52f, sprite("mixer_liquid_upper_rainbow"), 0xFFFFFFFF, LIQUID_SIDE, LIQUID_TOP);
+        GlStateManager.pushMatrix();
+        enlarge(1.006f);
+        for (int step = 0; step < STEP_ROW.length; step++) {
+            int from = STEP_ROW[step], to = step + 1 < STEP_ROW.length ? STEP_ROW[step + 1] : ROWS;
+            drawRows(from, to, lower, 0xFF000000 | mixer.getLiquidBottom());
+            drawRows(from, to, sprite("mixer_liquid_upper_rainbow"), 0xFFFFFFFF);
+        }
+        GlStateManager.popMatrix();
     }
 
     private void drawFoam(MixerTileEntity mixer, float strength) {
@@ -166,7 +205,11 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
         int foam = mixColor(mixColor(top, bottom, 0.5f), 0xFFFFFF, 0.62f);
         int alpha = (int) (255 * strength);
         TextureAtlasSprite sprite = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(FOAM);
-        box(4.5f, 19f, 4.5f, 11.5f, 19.5f + 0.5f * strength, 11.5f, sprite, alpha << 24 | foam);
+        float width = STEP_WIDTH[2], surface = FLOOR + ROWS * PIXEL;
+        GlStateManager.pushMatrix();
+        enlarge(1.015f);
+        box(8 - width, surface - 0.3f, 8 - width, 8 + width, surface + 0.5f * strength, 8 + width, sprite, alpha << 24 | foam);
+        GlStateManager.popMatrix();
     }
 
     private static int mixColor(int a, int b, float part) {
@@ -184,7 +227,7 @@ public class MixerRenderer extends TileEntitySpecialRenderer<MixerTileEntity> {
     }
 
     private static void box(float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite s, int argb,
-                            int[] side, int[] top) {
+                            float[] side, float[] top) {
         float a = (argb >> 24 & 255) / 255f, r = (argb >> 16 & 255) / 255f, g = (argb >> 8 & 255) / 255f, b = (argb & 255) / 255f;
         float u0 = s.getInterpolatedU(side[0]), u1 = s.getInterpolatedU(side[2]);
         float v0 = s.getInterpolatedV(side[1]), v1 = s.getInterpolatedV(side[3]);

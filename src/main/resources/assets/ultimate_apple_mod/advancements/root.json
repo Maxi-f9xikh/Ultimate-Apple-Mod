@@ -537,6 +537,66 @@
           }
         ]
       }
+    },
+    "has_apple_52": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:black_hole_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_53": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:amber_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_54": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:sponge_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_55": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:magma_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_56": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:compressed_apple"
+          }
+        ]
+      }
+    },
+    "has_apple_57": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "ultimate_apple_mod:apple_core"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -592,7 +652,13 @@
       "has_apple_48",
       "has_apple_49",
       "has_apple_50",
-      "has_apple_51"
+      "has_apple_51",
+      "has_apple_52",
+      "has_apple_53",
+      "has_apple_54",
+      "has_apple_55",
+      "has_apple_56",
+      "has_apple_57"
     ]
   ]
 }

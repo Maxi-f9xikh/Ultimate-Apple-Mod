@@ -27,12 +27,14 @@ public final class AppleTooltips {
         String path = id.getPath();
         if (path.equals("shake") || path.equals("cup")) return;
         if (!GuiScreen.isShiftKeyDown()) {
-            while (lines.size() > 1) lines.remove(1);
+            int keep = path.equals("apple_core") ? 2 : 1; // what is in the core is always shown
+            while (lines.size() > keep) lines.remove(keep);
             lines.add(TextFormatting.GRAY + I18n.format(KEY + "hold_shift", TextFormatting.YELLOW + "Shift" + TextFormatting.GRAY));
         } else if (path.equals("mixer")) {
             for (int i = 1; i <= 5; i++) lines.add((i <= 3 ? TextFormatting.GRAY : TextFormatting.DARK_GREEN) + I18n.format(KEY + "mixer.line" + i));
         } else {
-            int count = path.equals("magnet_apple") ? 3 : path.equals("banana") || path.equals("banana_peel") || path.equals("shake_book") ? 2 : 0;
+            int count = path.equals("magnet_apple") ? 3 : path.equals("banana") || path.equals("banana_peel") || path.equals("shake_book")
+                || path.equals("sponge_apple") || path.equals("magma_apple") ? 2 : 0;
             for (int i = 1; i <= count; i++) {
                 lines.add((i == 1 ? TextFormatting.GOLD : TextFormatting.GRAY) + I18n.format(KEY + path + ".line" + i));
             }

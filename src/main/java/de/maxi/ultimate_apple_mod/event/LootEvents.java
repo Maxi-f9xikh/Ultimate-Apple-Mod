@@ -50,6 +50,7 @@ public class LootEvents {
         String name = event.getName().toString();
         if (!name.startsWith("minecraft:")) return;
         String path = name.substring("minecraft:".length());
+        addNewApples(event, path);
 
         // ---- mobs: one apple with a small chance --------------------------------------
         if (path.equals("entities/blaze")) mob(event, "uam_blaze", ModRegistries.BLAZE_APPLE, 1, 3);
@@ -113,6 +114,50 @@ public class LootEvents {
         }
         else if (path.equals("chests/end_city_treasure")) chest(event, "uam_end_city", 3,
             e(ModRegistries.VOID_APPLE, 3, 1, 2), e(ModRegistries.DRAGON_APPLE, 2, 1, 1), e(ModRegistries.QUANTUM_APPLE, 2, 1, 1));
+    }
+
+    /** The apples from 1.2.0 have pools of their own, so the chances of the older ones stay the same. */
+    private static void addNewApples(LootTableLoadEvent event, String path) {
+        switch (path) {
+            case "entities/iron_golem":
+                mob(event, "uam_iron_golem_magnet", ModRegistries.MAGNET_APPLE, 3, 97);
+                mob(event, "uam_iron_golem_compressed", ModRegistries.COMPRESSED_APPLE, 2, 98);
+                break;
+            case "entities/witch": mob(event, "uam_witch_amber", ModRegistries.AMBER_APPLE, 2, 98); break;
+            case "entities/magma_cube": mob(event, "uam_magma_cube", ModRegistries.MAGMA_APPLE, 2, 98); break;
+            case "entities/evocation_illager": mob(event, "uam_evoker_amber", ModRegistries.AMBER_APPLE, 10, 90); break;
+            case "entities/elder_guardian": mob(event, "uam_elder_guardian_sponge", ModRegistries.SPONGE_APPLE, 25, 75); break;
+
+            case "chests/abandoned_mineshaft":
+                chest(event, "uam_mineshaft_new", 90, e(ModRegistries.MAGNET_APPLE, 5, 1, 1), e(ModRegistries.COMPRESSED_APPLE, 5, 1, 1));
+                break;
+            // Takes the place of weaponsmith and toolsmith
+            case "chests/village_blacksmith":
+                chest(event, "uam_village_weaponsmith_new", 95, e(ModRegistries.COMPRESSED_APPLE, 5, 1, 1));
+                chest(event, "uam_village_toolsmith_new", 95, e(ModRegistries.COMPRESSED_APPLE, 5, 1, 1));
+                break;
+            // Its own, and what is in the Bastion of newer versions
+            case "chests/nether_bridge":
+                chest(event, "uam_nether_bridge_new", 95, e(ModRegistries.MAGMA_APPLE, 5, 1, 1));
+                chest(event, "uam_bastion_treasure_new", 945, e(ModRegistries.MAGMA_APPLE, 50, 1, 1), e(ModRegistries.RAINBOW_APPLE, 5, 1, 1));
+                break;
+            case "chests/jungle_temple": chest(event, "uam_jungle_temple_new", 92, e(ModRegistries.AMBER_APPLE, 8, 1, 1)); break;
+            // Its own, and what is in the Buried Treasure of newer versions
+            case "chests/desert_pyramid":
+                chest(event, "uam_desert_pyramid_new", 997, e(ModRegistries.RAINBOW_APPLE, 3, 1, 1));
+                chest(event, "uam_buried_treasure_new", 90, e(ModRegistries.AMBER_APPLE, 10, 1, 1));
+                break;
+            // What is in shipwrecks and ocean ruins of newer versions
+            case "chests/spawn_bonus_chest":
+                chest(event, "uam_shipwreck_treasure_new", 90, e(ModRegistries.SPONGE_APPLE, 10, 1, 1));
+                chest(event, "uam_ocean_ruin_big_new", 90, e(ModRegistries.SPONGE_APPLE, 10, 1, 1));
+                chest(event, "uam_ocean_ruin_small_new", 95, e(ModRegistries.SPONGE_APPLE, 5, 1, 1));
+                break;
+            case "chests/end_city_treasure":
+                chest(event, "uam_end_city_new", 975, e(ModRegistries.BLACK_HOLE_APPLE, 20, 1, 1), e(ModRegistries.RAINBOW_APPLE, 5, 1, 1));
+                break;
+            default:
+        }
     }
 
     private static void mob(LootTableLoadEvent event, String name, Supplier<Item> item, int itemWeight, int emptyWeight) {

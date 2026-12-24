@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.util.Give;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ModTab;
@@ -96,7 +97,15 @@ public class ShakeItem extends ItemFood {
     public ItemStack onItemUseFinish(ItemStack stack, World world, EntityLivingBase entity) {
         NBTTagCompound savedTag = stack.hasTagCompound() ? stack.getTagCompound().copy() : null;
         ItemStack result = super.onItemUseFinish(stack, world, entity);
-        if (!world.isRemote && entity instanceof EntityPlayerMP) applyShakeEffects(savedTag, (EntityPlayerMP) entity, world);
+        if (!world.isRemote && entity instanceof EntityPlayerMP) {
+            EntityPlayerMP player = (EntityPlayerMP) entity;
+            applyShakeEffects(savedTag, player, world);
+            if (savedTag != null && savedTag.getBoolean("appleCore")) {
+                // The cup comes into the hand below, so the core must not go there
+                if (result.isEmpty()) player.setHeldItem(player.getActiveHand(), new ItemStack(ModRegistries.CUP_ITEM.get()));
+                Give.orDrop(player, AppleCoreItem.empty());
+            }
+        }
         if (entity instanceof EntityPlayer && ((EntityPlayer) entity).capabilities.isCreativeMode) return result;
         return new ItemStack(ModRegistries.CUP_ITEM.get());
     }
@@ -167,6 +176,7 @@ public class ShakeItem extends ItemFood {
         if (tag.getBoolean("orchardSpawn")) tooltip.add(line(TextFormatting.DARK_GREEN, "", "orchard"));
         if (tag.getBoolean("enderTeleport")) tooltip.add(line(TextFormatting.DARK_PURPLE, "\u00bb ", "ender_teleport"));
         if (tag.getBoolean("isCoalFuel")) tooltip.add(line(TextFormatting.GOLD, "", "fuel", burnTimeOf(tag) / 200));
+        if (tag.getBoolean("appleCore")) tooltip.add(line(TextFormatting.GOLD, "", "apple_core"));
         if (tag.getBoolean("isTntExplosion")) tooltip.add(line(TextFormatting.RED, "", "tnt"));
         if (tag.getBoolean("isBomb")) {
             tooltip.add(line(TextFormatting.RED, "! ", "throw"));

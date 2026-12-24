@@ -72,6 +72,10 @@ public final class ShakeColors {
         put("magnet_apple",      0xB8323E);
         put("longevity_apple",   0xA9C22C);
         put("prism_apple",       0x66CDB6);
+        put("amber_apple",       0xE8920E);
+        put("compressed_apple",  0xC98A8E);
+        put("sponge_apple",      0xD6CE4C);
+        put("magma_apple",       0xF2761E);
         put("rainbow_apple",           RAINBOW);
         put("enchanted_rainbow_apple", ENCHANTED_RAINBOW);
         // Explosives

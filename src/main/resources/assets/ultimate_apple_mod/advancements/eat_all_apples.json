@@ -281,6 +281,38 @@
           "item": "ultimate_apple_mod:prism_apple"
         }
       }
+    },
+    "ate_amber_apple": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "item": "ultimate_apple_mod:amber_apple"
+        }
+      }
+    },
+    "ate_sponge_apple": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "item": "ultimate_apple_mod:sponge_apple"
+        }
+      }
+    },
+    "ate_magma_apple": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "item": "ultimate_apple_mod:magma_apple"
+        }
+      }
+    },
+    "ate_compressed_apple": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "item": "ultimate_apple_mod:compressed_apple"
+        }
+      }
     }
   },
   "requirements": [
@@ -382,6 +414,18 @@
     ],
     [
       "ate_prism_apple"
+    ],
+    [
+      "ate_amber_apple"
+    ],
+    [
+      "ate_sponge_apple"
+    ],
+    [
+      "ate_magma_apple"
+    ],
+    [
+      "ate_compressed_apple"
     ]
   ]
 }

@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod;
 
+import net.minecraft.item.ItemStack;
+import de.maxi.ultimate_apple_mod.item.AppleCoreItem;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
@@ -144,6 +146,14 @@ public final class Magnet {
         // The items may already have moved for one tick
         for (EntityItem item : block.world.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(block.pos).grow(1),
                 item -> item.ticksExisted <= 1 && isFree(item, player))) {
+            // Apple Cores take their blocks first
+            ItemStack left = item.getItem().copy();
+            AppleCoreItem.collect(player, left);
+            if (left.isEmpty()) {
+                item.setDead();
+                continue;
+            }
+            item.setItem(left);
             item.setNoPickupDelay();
             item.onCollideWithPlayer(player);
             if (item.isEntityAlive()) { // the inventory is full

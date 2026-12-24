@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.Amber;
+import de.maxi.ultimate_apple_mod.util.Give;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.Magnet;
 import de.maxi.ultimate_apple_mod.ModRegistries;
@@ -127,7 +129,7 @@ public class ShakeBombEntity extends EntityThrowable {
 
     private void applyToTarget(EntityLivingBase target, @Nullable NBTTagCompound tag) {
         if (tag == null) return;
-        ShakeEffects.applyPotionEffects(tag, target, Magnet.ID);
+        ShakeEffects.applyPotionEffects(tag, target, Magnet.ID, target instanceof EntityPlayerMP ? null : Amber.ID); // useless for mobs
         if (tag.getBoolean("witherCurse")) target.addPotionEffect(new PotionEffect(MobEffects.WITHER, 20 * 30, 1));
         if (tag.getBoolean("voidLaunch")) VoidAppleItem.launch(target, 20 * 15, true);
         if (target instanceof EntityPlayerMP) {
@@ -151,6 +153,7 @@ public class ShakeBombEntity extends EntityThrowable {
             EntityPlayerMP thrower = (EntityPlayerMP) owner;
             int dragonCharges = tag.getInteger("dragonCharges");
             if (dragonCharges > 0) DragonChargesCache.addCharges(thrower.getUniqueID(), dragonCharges);
+            if (tag.getBoolean("appleCore")) Give.orDrop(thrower, AppleCoreItem.empty());
             if (tag.getBoolean("lifesteal")) thrower.addPotionEffect(new PotionEffect(ModRegistries.LIFESTEAL.get(), 20 * 60, 0));
         }
     }

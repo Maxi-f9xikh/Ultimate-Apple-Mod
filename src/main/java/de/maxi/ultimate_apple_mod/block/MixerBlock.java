@@ -1,5 +1,12 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import java.util.List;
+import net.minecraft.util.Rotation;
+import net.minecraft.util.Mirror;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.Entity;
+import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.BlockHorizontal;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
 import net.minecraft.block.Block;
@@ -28,15 +35,24 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import javax.annotation.Nullable;
 
 public class MixerBlock extends Block implements ITileEntityProvider {
+    /** Where the front looks. Looks at the player who placed it. */
+    public static final PropertyDirection FACING = BlockHorizontal.FACING;
     public static final PropertyBool HAS_JAR   = PropertyBool.create("has_jar");
     public static final PropertyBool HAS_SHAKE = PropertyBool.create("has_shake");
-    /** The Mixer is running: its model is empty then, the renderer draws the shaking block. */
+    /** The Mixer is running: the world does not show its model then, the renderer draws the shaking block. */
     public static final PropertyBool MIXING    = PropertyBool.create("mixing");
 
     public static final int GUI_ID = 1;
 
-    private static final AxisAlignedBB SHAPE_BASE = new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 12 / 16.0, 14 / 16.0);
-    private static final AxisAlignedBB SHAPE_WITH_JAR = new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 22 / 16.0, 14 / 16.0);
+    private static final AxisAlignedBB FOOT = box(1.5, 0, 14.5, 5.5), BODY = box(2.5, 5.5, 13.5, 8.5), JAR = box(3.5, 8.5, 12.5, 22.5);
+    private static final AxisAlignedBB SHAPE_BASE = box(1.5, 0, 14.5, 8.5), SHAPE_WITH_JAR = box(1.5, 0, 14.5, 22.5);
+
+    /** What is in the Mixer, as saved in the world. While it runs, the cup is always in it. */
+    private static final int EMPTY = 0, CUP = 1, SHAKE = 2, RUNNING = 3;
+
+    private static AxisAlignedBB box(double from, double low, double to, double high) {
+        return new AxisAlignedBB(from / 16, low / 16, from / 16, to / 16, high / 16, to / 16);
+    }
 
     public MixerBlock() {
         super(Material.IRON);
@@ -47,23 +63,53 @@ public class MixerBlock extends Block implements ITileEntityProvider {
         setResistance(6.0f);
         setSoundType(SoundType.METAL);
         setHarvestLevel("pickaxe", 0);
-        setDefaultState(blockState.getBaseState().withProperty(HAS_JAR, false).withProperty(HAS_SHAKE, false).withProperty(MIXING, false));
+        setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(HAS_JAR, false).withProperty(HAS_SHAKE, false).withProperty(MIXING, false));
     }
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, HAS_JAR, HAS_SHAKE, MIXING);
+        return new BlockStateContainer(this, FACING, HAS_JAR, HAS_SHAKE, MIXING);
     }
 
+    /**
+     * Two bits for what is in the Mixer and two for the direction. 0 is north, the way all Mixers
+     * from before 1.2.1 looked. The block entity knows the rest and corrects the state.
+     */
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(HAS_JAR, (meta & 1) != 0)
-            .withProperty(HAS_SHAKE, (meta & 2) != 0).withProperty(MIXING, (meta & 4) != 0);
+        int kind = meta & 3;
+        return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex((meta >> 2) + EnumFacing.NORTH.getHorizontalIndex()))
+            .withProperty(HAS_JAR, kind == CUP || kind == RUNNING).withProperty(HAS_SHAKE, kind == SHAKE).withProperty(MIXING, kind == RUNNING);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return (state.getValue(HAS_JAR) ? 1 : 0) | (state.getValue(HAS_SHAKE) ? 2 : 0) | (state.getValue(MIXING) ? 4 : 0);
+        int kind = state.getValue(MIXING) ? RUNNING : state.getValue(HAS_SHAKE) ? SHAKE : state.getValue(HAS_JAR) ? CUP : EMPTY;
+        return kind | (state.getValue(FACING).getHorizontalIndex() - EnumFacing.NORTH.getHorizontalIndex() & 3) << 2;
+    }
+
+    @Override
+    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
+                                            int meta, EntityLivingBase placer, EnumHand hand) {
+        return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+    }
+
+    @Override
+    public IBlockState withRotation(IBlockState state, Rotation rotation) {
+        return state.withProperty(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public IBlockState withMirror(IBlockState state, Mirror mirror) {
+        return state.withRotation(mirror.toRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB area,
+                                      List<AxisAlignedBB> boxes, @Nullable Entity entity, boolean actualState) {
+        addCollisionBoxToList(pos, area, boxes, FOOT);
+        addCollisionBoxToList(pos, area, boxes, BODY);
+        if (state.getValue(HAS_JAR) || state.getValue(HAS_SHAKE)) addCollisionBoxToList(pos, area, boxes, JAR);
     }
 
     @Override
@@ -76,12 +122,12 @@ public class MixerBlock extends Block implements ITileEntityProvider {
 
     @Override
     public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer) {
-        return layer == BlockRenderLayer.CUTOUT || layer == BlockRenderLayer.TRANSLUCENT;
+        return layer == BlockRenderLayer.CUTOUT;
     }
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+        return state.getValue(MIXING) ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : EnumBlockRenderType.MODEL;
     }
 
     @Override

@@ -1,5 +1,8 @@
 package de.maxi.ultimate_apple_mod.client;
 
+import de.maxi.ultimate_apple_mod.item.AmberEntity;
+import de.maxi.ultimate_apple_mod.item.BlackHoleEntity;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
@@ -60,6 +63,8 @@ public class ClientEvents {
         RenderingRegistry.registerEntityRenderingHandler(TntAppleEntity.class, new Factory(1));
         RenderingRegistry.registerEntityRenderingHandler(NuclearAppleEntity.class, new Factory(2));
         RenderingRegistry.registerEntityRenderingHandler(ShakeBombEntity.class, new Factory(3));
+        RenderingRegistry.registerEntityRenderingHandler(BlackHoleEntity.class, BlackHoleRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(AmberEntity.class, AmberRenderer::new);
         ClientRegistry.bindTileEntitySpecialRenderer(MixerTileEntity.class, new MixerRenderer());
     }
 
@@ -130,9 +135,15 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onStitch(TextureStitchEvent.Pre event) {
+        event.getMap().registerSprite(new ResourceLocation(AmberRenderer.STONE));
         event.getMap().registerSprite(new ResourceLocation(MixerRenderer.FOAM));
         event.getMap().registerSprite(new ResourceLocation(MixerRenderer.RAINBOW));
         event.getMap().registerSprite(new ResourceLocation(MixerRenderer.RAINBOW_UPPER));
+    }
+
+    @SubscribeEvent
+    public static void onRenderWorldLast(RenderWorldLastEvent event) {
+        AmberRenderer.drawBeams(event.getPartialTicks());
     }
 
     @SubscribeEvent

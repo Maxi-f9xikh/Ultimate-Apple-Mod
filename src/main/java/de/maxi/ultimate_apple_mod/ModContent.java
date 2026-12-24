@@ -1,5 +1,15 @@
 package de.maxi.ultimate_apple_mod;
 
+import de.maxi.ultimate_apple_mod.item.AppleCoreItem;
+import de.maxi.ultimate_apple_mod.item.CompressedAppleItem;
+import de.maxi.ultimate_apple_mod.item.AmberEntity;
+import de.maxi.ultimate_apple_mod.item.AmberAppleItem;
+import de.maxi.ultimate_apple_mod.item.BlackHoleEntity;
+import de.maxi.ultimate_apple_mod.item.BlackHoleAppleItem;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
+import de.maxi.ultimate_apple_mod.effect.MagmaWalkerEffect;
+import de.maxi.ultimate_apple_mod.effect.AmberProtectionEffect;
+import de.maxi.ultimate_apple_mod.effect.AirBubbleEffect;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
@@ -79,9 +89,14 @@ public final class ModContent {
         POTIONS.add(new DolphinsGraceEffect().setRegistryName("dolphins_grace"));
 
         // -- Blocks ----------------------------------------------------------------
+        POTIONS.add(new AirBubbleEffect().setRegistryName("air_bubble"));
+        POTIONS.add(new AmberProtectionEffect().setRegistryName("amber_protection"));
+        POTIONS.add(new MagmaWalkerEffect().setRegistryName("magma_walker"));
+
         BLOCKS.add(new MixerBlock());
         BLOCKS.add(new BananaPeelBlock());
         BLOCKS.add(new PuddleBlock());
+        BLOCKS.add(new CooledLavaBlock());
 
         // -- Foods with effects -----------------------------------------------------
         food("diamond_apple", 8, 0.9f, true,
@@ -155,6 +170,12 @@ public final class ModContent {
         add(new PrismAppleItem());
         add(new RainbowAppleItem(false));
         add(new RainbowAppleItem(true));
+        add(new BlackHoleAppleItem());
+        food("sponge_apple", 4, 0.4f, true, eff(ModRegistries.AIR_BUBBLE, 20 * 120, 0));
+        food("magma_apple", 4, 0.8f, true, eff(ModRegistries.MAGMA_WALKER, 20 * 120, 0)).fireproof();
+        add(new AmberAppleItem());
+        add(new CompressedAppleItem());
+        add(new AppleCoreItem());
         add(new BananaItem());
         add(new CupItem());
         add(new ShakeItem());
@@ -162,7 +183,7 @@ public final class ModContent {
 
         // -- Block items ---------------------------------------------------------------
         for (Block block : BLOCKS) {
-            if (block instanceof PuddleBlock) continue;
+            if (block instanceof PuddleBlock || block instanceof CooledLavaBlock) continue;
             ItemBlock item = new ItemBlock(block);
             item.setRegistryName(block.getRegistryName());
             ITEMS.add(item);
@@ -212,14 +233,21 @@ public final class ModContent {
         registry.register(entity("shake_bomb", ShakeBombEntity.class, id++));
         registry.register(entity("tnt_apple", TntAppleEntity.class, id++));
         registry.register(entity("nuclear_apple", NuclearAppleEntity.class, id++));
+        registry.register(entity("black_hole", BlackHoleEntity.class, id++));
+        // Seen from far away, and it never moves
+        registry.register(builder("amber", AmberEntity.class, id++).tracker(256, 20, false).build());
     }
 
     private static EntityEntry entity(String name, Class<? extends net.minecraft.entity.Entity> type, int id) {
-        return EntityEntryBuilder.create().entity(type)
-            .id(new ResourceLocation(ultimate_apple_mod.MOD_ID, name), id)
-            .name(ultimate_apple_mod.MOD_ID + "." + name)
-            .tracker(name.equals("nuclear_apple") ? 128 : 64, 10, true)
+        return builder(name, type, id)
+            .tracker(name.equals("nuclear_apple") || name.equals("black_hole") ? 128 : 64, 10, true)
             .build();
+    }
+
+    private static <E extends net.minecraft.entity.Entity> EntityEntryBuilder<E> builder(String name, Class<? extends E> type, int id) {
+        return EntityEntryBuilder.<E>create().entity(type)
+            .id(new ResourceLocation(ultimate_apple_mod.MOD_ID, name), id)
+            .name(ultimate_apple_mod.MOD_ID + "." + name);
     }
 
     /** Furnace recipes (1.12.2 has no furnace recipe files). Crafting recipes are json files. */

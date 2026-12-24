@@ -1,5 +1,16 @@
 package de.maxi.ultimate_apple_mod.event;
 
+import net.minecraft.entity.boss.EntityDragon;
+import net.minecraftforge.event.world.GetCollisionBoxesEvent;
+import net.minecraftforge.event.world.ChunkDataEvent;
+import net.minecraftforge.event.entity.player.PlayerDropsEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import de.maxi.ultimate_apple_mod.item.AmberEntity;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
+import de.maxi.ultimate_apple_mod.Amber;
+import de.maxi.ultimate_apple_mod.AirBubble;
 import de.maxi.ultimate_apple_mod.DecayHelper;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.Magnet;
@@ -130,6 +141,8 @@ public class ModEvents {
         if (server == null) return;
         // Time Freeze: when the effect has gone, mobs get their AI back
         FrozenMobCache.tick(server);
+        AirBubble.tick(server);
+        Amber.afterDamage(server);
         if (++tickCounter % 20 != 0) return;
         for (WorldServer level : server.worlds) RewindPositionCache.recordAll(level.playerEntities);
     }
@@ -173,12 +186,62 @@ public class ModEvents {
         event.setCanceled(true);
         player.removePotionEffect(ModRegistries.TOTEM_PROTECTION.get());
         player.setHealth(1.0f);
-        player.clearActivePotions();
+        Amber.removeOtherEffects(player);
         player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 20 * 45, 1));
         player.addPotionEffect(new PotionEffect(MobEffects.FIRE_RESISTANCE, 20 * 40, 0));
         player.addPotionEffect(new PotionEffect(MobEffects.ABSORPTION, 20 * 15, 3));
         player.world.setEntityState(player, (byte) 35);
         player.sendStatusMessage(new TextComponentTranslation("message.ultimate_apple_mod.totem_apple_triggered"), true);
+    }
+
+    // ---- Amber Apple ---------------------------------------------------------------------------
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onDamage(LivingDamageEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayerMP) Amber.hurt((EntityPlayerMP) event.getEntityLiving());
+    }
+
+    /** Last: nothing has stopped the death. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onPlayerDies(LivingDeathEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayerMP) Amber.dying((EntityPlayerMP) event.getEntityLiving());
+    }
+
+    /** First: grave mods and others only get what the amber does not take. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onPlayerDrops(PlayerDropsEvent event) {
+        if (event.getEntityPlayer() instanceof EntityPlayerMP) Amber.preserve((EntityPlayerMP) event.getEntityPlayer(), event.getDrops());
+    }
+
+    /** Arrows fly through the amber. */
+    @SubscribeEvent
+    public void onProjectile(ProjectileImpactEvent event) {
+        if (event.getRayTraceResult() != null && event.getRayTraceResult().entityHit instanceof AmberEntity) event.setCanceled(true);
+    }
+
+    // ---- Sponge Apple and Magma Apple ----------------------------------------------------------
+
+    /** The depth of the sea does not count for the fall. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onFall(LivingFallEvent event) {
+        if (!(event.getEntityLiving() instanceof EntityPlayerMP)) return;
+        EntityPlayerMP player = (EntityPlayerMP) event.getEntityLiving();
+        if (!AirBubble.hasBubble(player)) return;
+        AirBubble.limitFall(player);
+        event.setDistance(Math.min(event.getDistance(), player.fallDistance));
+    }
+
+    @SubscribeEvent
+    public void onChunkSave(ChunkDataEvent.Save event) {
+        AirBubble.onChunkSaved(event.getWorld(), event.getChunk().getPos());
+    }
+
+    /** On both sides: lava carries players with the Magma Apple's effect. */
+    @SubscribeEvent
+    public void onCollisionBoxes(GetCollisionBoxesEvent event) {
+        if (event.getCollisionBoxesList() != null) {
+            CooledLavaBlock.addFloor(event.getWorld(), event.getEntity(), event.getAabb(), event.getCollisionBoxesList());
+        }
     }
 
     // ---- Lifesteal and the Ghast advancement ---------------------------------------------------
@@ -187,6 +250,7 @@ public class ModEvents {
     public void onLivingDeath(LivingDeathEvent event) {
         EntityLivingBase dying = event.getEntityLiving();
         if (dying.world.isRemote) return;
+        if (dying instanceof EntityDragon) LootRolls.dropFromDragon(dying);
 
         if (dying instanceof EntityGhast && event.getSource().getImmediateSource() instanceof TntAppleEntity) {
             Entity owner = ((TntAppleEntity) event.getSource().getImmediateSource()).getThrower();

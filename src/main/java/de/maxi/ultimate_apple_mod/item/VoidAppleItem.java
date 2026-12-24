@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Emergency aerial rescue. While falling: big upward burst (~55 blocks) + 15 s Slow Falling.
+ * Emergency aerial rescue. While falling: big upward burst (~55 blocks) + 25 s Slow Falling.
  * On the ground: a smaller kick + 8 s Slow Falling.
  */
 public class VoidAppleItem extends AppleFood {
@@ -57,7 +57,7 @@ public class VoidAppleItem extends AppleFood {
             EntityPlayerMP player = (EntityPlayerMP) entity;
             if (falling) {
                 player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 20 * 10, 1));
-                launch(player, 20 * 15, true);
+                launch(player, 20 * 25, true);
             } else {
                 launch(player, 20 * 8, true);
             }

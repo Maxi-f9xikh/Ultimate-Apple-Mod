@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.item;
 
+import de.maxi.ultimate_apple_mod.util.Give;
 import de.maxi.ultimate_apple_mod.DragonChargesCache;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
@@ -66,6 +67,7 @@ public class QuantumAppleItem extends AppleFood {
     }
 
     private static void applyContribution(MixerRecipes.ShakeContribution chosen, EntityPlayerMP player, World world) {
+        if (MixerRecipes.givesAppleCore(chosen)) Give.orDrop(player, AppleCoreItem.empty());
         if (chosen.clearsEffects()) player.clearActivePotions();
         for (MixerRecipes.EffectData e : chosen.effects()) {
             Potion potion = ForgeRegistries.POTIONS.getValue(e.id());
@@ -82,7 +84,7 @@ public class QuantumAppleItem extends AppleFood {
             for (EntityLivingBase mob : mobs) mob.addPotionEffect(new PotionEffect(MobEffects.WITHER, 20 * 60, 1));
             if (!mobs.isEmpty()) player.sendStatusMessage(new TextComponentTranslation("message.ultimate_apple_mod.wither_curse_applied"), true);
         }
-        if (chosen.voidLaunch()) VoidAppleItem.launch(player, 20 * 15, true);
+        if (chosen.voidLaunch()) VoidAppleItem.launch(player, 20 * 25, true);
         if (chosen.rewindEffect()) {
             player.sendStatusMessage(new TextComponentTranslation(ShakeEffects.rewind(player)
                 ? "message.ultimate_apple_mod.rewind" : "message.ultimate_apple_mod.rewind_no_history"), true);
