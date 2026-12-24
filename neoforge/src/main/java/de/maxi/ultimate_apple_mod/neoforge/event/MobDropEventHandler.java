@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.neoforge.event;
 import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.neoforge.ultimate_apple_modNeoForge;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Evoker;
@@ -26,6 +27,7 @@ import java.util.Random;
  *                 (replaces the vanilla guaranteed Totem of Undying drop)
  *   Wither      → Wither Apple + Nether Star Apple  50 % (both together or neither)
  *                 (vanilla always drops 1 Nether Star regardless)
+ *   Ender Dragon→ Black Hole Apple  10 % (at the player who killed it)
  */
 @Mod.EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class MobDropEventHandler {
@@ -49,6 +51,11 @@ public class MobDropEventHandler {
                 addDrop(event, new ItemStack(ultimate_apple_modNeoForge.WITHER_APPLE.get()));
                 addDrop(event, new ItemStack(ultimate_apple_modNeoForge.NETHER_STAR_APPLE.get()));
             }
+        }
+
+        // ── Ender Dragon: 10 % Black Hole Apple ───────────────────────────────
+        else if (entity instanceof EnderDragon) {
+            LootRolls.dropFromDragon(entity);
         }
 
         // ── Evoker: 70 % Totem of Undying, 30 % Totem Apple ──────────────────

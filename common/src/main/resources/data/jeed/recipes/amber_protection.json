@@ -1,0 +1,7 @@
+{
+  "type": "jeed:effect_provider",
+  "effect": "ultimate_apple_mod:amber_protection",
+  "providers": [
+    { "item": "ultimate_apple_mod:amber_apple" }
+  ]
+}

@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.block;
 
+import de.maxi.ultimate_apple_mod.ModRegistries;
+import de.maxi.ultimate_apple_mod.Amber;
 import de.maxi.ultimate_apple_mod.item.RainbowAppleItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -304,6 +306,21 @@ public final class MixerRecipes {
             new EffectData(mod("magnet"), 20 * 300, 0)
         ), 0, false, false);
 
+        register("sponge_apple", List.of(
+            new EffectData(mod("air_bubble"), 20 * 120, 0) // Air Bubble, 2 min
+        ), 0, false, false);
+
+        register("magma_apple", List.of(
+            new EffectData(mod("magma_walker"), 20 * 120, 0) // Magma Walker, 2 min
+        ), 0, false, false);
+
+        register("amber_apple", List.of(
+            new EffectData(Amber.ID, Amber.DURATION, 0)
+        ), 0, false, false);
+
+        // Compressed Apple: no effect, but an empty Apple Core for the drinker (tag "appleCore")
+        register("compressed_apple", List.of(), 0, false, false);
+
         // Quantum Apple is intentionally not added to the Mixer — its whole point
         // is unpredictability, which doesn't map to a deterministic shake contribution.
 
@@ -510,13 +527,21 @@ public final class MixerRecipes {
     }
 
     /**
-     * Returns all contributions that have regular mob effects (no isBomb).
-     * Used by Quantum Apple to pick a random contribution at mix-time.
+     * Everything the Quantum Apple can turn into: every apple that is not thrown,
+     * the Rainbow Apple and the Compressed Apple (see {@link #givesAppleCore}) included.
      */
-    public static java.util.List<ShakeContribution> getRandomizableContributions() {
-        return REGISTRY.values().stream()
-            .filter(c -> !c.isBomb())
-            .collect(java.util.stream.Collectors.toList());
+    public static List<ShakeContribution> getRandomizableContributions() {
+        List<ShakeContribution> pool = new java.util.ArrayList<>();
+        REGISTRY.forEach((id, contribution) -> {
+            if (!contribution.isBomb() && !id.equals(mod("quantum_apple"))) pool.add(contribution);
+        });
+        getContribution(ModRegistries.RAINBOW_APPLE.get()).ifPresent(pool::add);
+        return pool;
+    }
+
+    /** The Compressed Apple is the only one without any effect, it gives an empty Apple Core instead. */
+    public static boolean givesAppleCore(ShakeContribution contribution) {
+        return contribution.equals(contributionOf(List.of()));
     }
 
     private static ResourceLocation mc(String path)  { return new ResourceLocation("minecraft",         path); }

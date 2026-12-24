@@ -1,5 +1,8 @@
 package de.maxi.ultimate_apple_mod.neoforge;
 
+import de.maxi.ultimate_apple_mod.effect.AirBubbleEffect;
+import de.maxi.ultimate_apple_mod.effect.MagmaWalkerEffect;
+import de.maxi.ultimate_apple_mod.effect.AmberProtectionEffect;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
@@ -18,8 +21,14 @@ import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
 import de.maxi.ultimate_apple_mod.neoforge.block.MixerBlockEntity;
 import de.maxi.ultimate_apple_mod.neoforge.block.ModBlocks;
 import de.maxi.ultimate_apple_mod.neoforge.network.NetworkHandler;
+import de.maxi.ultimate_apple_mod.item.AmberAppleItem;
+import de.maxi.ultimate_apple_mod.item.AmberEntity;
+import de.maxi.ultimate_apple_mod.item.AppleCoreItem;
+import de.maxi.ultimate_apple_mod.item.CompressedAppleItem;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
 import de.maxi.ultimate_apple_mod.item.AppleBombItem;
+import de.maxi.ultimate_apple_mod.item.BlackHoleAppleItem;
+import de.maxi.ultimate_apple_mod.item.BlackHoleEntity;
 import de.maxi.ultimate_apple_mod.item.CoalAppleItem;
 import de.maxi.ultimate_apple_mod.item.CopperAppleItem;
 import de.maxi.ultimate_apple_mod.item.NuclearAppleEntity;
@@ -104,6 +113,9 @@ public final class ultimate_apple_modNeoForge {
     public static final DeferredHolder<MobEffect, MobEffect> MAGNET_EFFECT =
         EFFECTS.register("magnet", MagnetEffect::new);
 
+    public static final DeferredHolder<MobEffect, MobEffect> AMBER_PROTECTION_EFFECT =
+        EFFECTS.register("amber_protection", AmberProtectionEffect::new);
+
     // ── Menu Types ────────────────────────────────────────────────────────────
 
     public static final DeferredHolder<MenuType<?>, MenuType<MixerMenu>> MIXER_MENU_TYPE =
@@ -143,6 +155,12 @@ public final class ultimate_apple_modNeoForge {
                 .sized(0.25f, 0.25f)
                 .clientTrackingRange(4)
                 .build("tnt_apple"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AmberEntity>> AMBER_ENTITY =
+        ENTITY_TYPES.register("amber",
+            () -> EntityType.Builder.<AmberEntity>of(AmberEntity::new, MobCategory.MISC)
+                .sized(0.95f, 1.35f).fireImmune().clientTrackingRange(16).updateInterval(20)
+                .build("amber"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<NuclearAppleEntity>> NUCLEAR_APPLE_ENTITY =
         ENTITY_TYPES.register("nuclear_apple",
@@ -530,6 +548,12 @@ public final class ultimate_apple_modNeoForge {
     public static final DeferredHolder<Item, Item> ENCHANTED_RAINBOW_APPLE =
         ITEMS.register("enchanted_rainbow_apple", () -> new RainbowAppleItem(true));
 
+    // ── Amber Apple, Compressed Apple ────────────────────────────────────────
+
+    public static final DeferredHolder<Item, Item> AMBER_APPLE = ITEMS.register("amber_apple", AmberAppleItem::new);
+    public static final DeferredHolder<Item, Item> COMPRESSED_APPLE = ITEMS.register("compressed_apple", CompressedAppleItem::new);
+    public static final DeferredHolder<Item, Item> APPLE_CORE = ITEMS.register("apple_core", AppleCoreItem::new);
+
     // ── Banana ───────────────────────────────────────────────────────────────
 
     public static final DeferredHolder<Item, Item> BANANA = ITEMS.register("banana", () ->
@@ -550,6 +574,42 @@ public final class ultimate_apple_modNeoForge {
 
     public static final DeferredHolder<Item, Item> SHAKE_BOOK =
         ITEMS.register("shake_book", ShakeBookItem::new);
+
+    // ── Black Hole Apple, Sponge Apple ───────────────────────────────────────
+
+    public static final DeferredHolder<Item, Item> BLACK_HOLE_APPLE = ITEMS.register("black_hole_apple", () ->
+        new BlackHoleAppleItem(new Item.Properties().stacksTo(1).fireResistant()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlackHoleEntity>> BLACK_HOLE_ENTITY =
+        ENTITY_TYPES.register("black_hole",
+            () -> EntityType.Builder.<BlackHoleEntity>of(BlackHoleEntity::new, MobCategory.MISC)
+                .sized(0.25f, 0.25f)
+                .clientTrackingRange(8)
+                .build("black_hole"));
+
+    public static final DeferredHolder<MobEffect, MobEffect> AIR_BUBBLE_EFFECT =
+        EFFECTS.register("air_bubble", AirBubbleEffect::new);
+
+    public static final DeferredHolder<Item, Item> SPONGE_APPLE = ITEMS.register("sponge_apple", () ->
+        new Item(new Item.Properties()
+            .food(new FoodProperties.Builder()
+                .nutrition(4).saturationMod(0.4f).alwaysEat()
+                .effect(() -> new MobEffectInstance(AIR_BUBBLE_EFFECT.get(), 20 * 120, 0), 1.0f)
+                .build())
+            .stacksTo(64)));
+
+    // ── Magma Apple ──────────────────────────────────────────────────────────
+
+    public static final DeferredHolder<MobEffect, MobEffect> MAGMA_WALKER_EFFECT =
+        EFFECTS.register("magma_walker", MagmaWalkerEffect::new);
+
+    public static final DeferredHolder<Item, Item> MAGMA_APPLE = ITEMS.register("magma_apple", () ->
+        new Item(new Item.Properties().fireResistant()
+            .food(new FoodProperties.Builder()
+                .nutrition(4).saturationMod(0.8f).alwaysEat()
+                .effect(() -> new MobEffectInstance(MAGMA_WALKER_EFFECT.get(), 20 * 120, 0), 1.0f)
+                .build())
+            .stacksTo(64)));
 
     // ── Creative Tab ─────────────────────────────────────────────────────────
 
@@ -601,6 +661,11 @@ public final class ultimate_apple_modNeoForge {
                 output.accept(PRISM_APPLE.get());
                 output.accept(RAINBOW_APPLE.get());
                 output.accept(ENCHANTED_RAINBOW_APPLE.get());
+                output.accept(BLACK_HOLE_APPLE.get());
+                output.accept(SPONGE_APPLE.get());
+                output.accept(MAGMA_APPLE.get());
+                output.accept(AMBER_APPLE.get());
+                output.accept(COMPRESSED_APPLE.get());
                 output.accept(BANANA.get());
                 output.accept(ModBlocks.BANANA_PEEL_ITEM.get());
                 output.accept(CUP_ITEM.get());
@@ -639,6 +704,7 @@ public final class ultimate_apple_modNeoForge {
         ModRegistries.TOTEM_PROTECTION   = TOTEM_PROTECTION_EFFECT;
         ModRegistries.TIME_FREEZE        = TIME_FREEZE_EFFECT;
         ModRegistries.MAGNET             = MAGNET_EFFECT;
+        ModRegistries.AMBER_PROTECTION   = AMBER_PROTECTION_EFFECT;
 
         // ── Items ─────────────────────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = DIAMOND_APPLE;
@@ -686,6 +752,10 @@ public final class ultimate_apple_modNeoForge {
         ModRegistries.ENCHANTED_RAINBOW_APPLE      = ENCHANTED_RAINBOW_APPLE;
         ModRegistries.RAINBOW_APPLE_RECIPE         = ModRecipes.RAINBOW_APPLE::get;
         ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = ModRecipes.ENCHANTED_RAINBOW_APPLE::get;
+        ModRegistries.AMBER_APPLE                  = AMBER_APPLE;
+        ModRegistries.COMPRESSED_APPLE             = COMPRESSED_APPLE;
+        ModRegistries.APPLE_CORE                   = APPLE_CORE;
+        ModRegistries.AMBER_ENTITY                 = AMBER_ENTITY;
         ModRegistries.BANANA                       = BANANA;
         ModRegistries.CUP_ITEM                     = CUP_ITEM;
         ModRegistries.SHAKE_ITEM                   = SHAKE_ITEM;
@@ -697,6 +767,15 @@ public final class ultimate_apple_modNeoForge {
         ModRegistries.SHAKE_BOMB_ENTITY    = SHAKE_BOMB_ENTITY;
         ModRegistries.TNT_APPLE_ENTITY     = TNT_APPLE_ENTITY;
         ModRegistries.NUCLEAR_APPLE_ENTITY = NUCLEAR_APPLE_ENTITY;
+
+        // ── Black Hole Apple, Sponge Apple ────────────────────────────────────
+        ModRegistries.BLACK_HOLE_APPLE  = BLACK_HOLE_APPLE;
+        ModRegistries.BLACK_HOLE_ENTITY = BLACK_HOLE_ENTITY;
+        ModRegistries.SPONGE_APPLE      = SPONGE_APPLE;
+        ModRegistries.AIR_BUBBLE        = AIR_BUBBLE_EFFECT;
+        ModRegistries.MAGMA_APPLE       = MAGMA_APPLE;
+        ModRegistries.MAGMA_WALKER      = MAGMA_WALKER_EFFECT;
+        ModRegistries.COOLED_LAVA       = ModBlocks.COOLED_LAVA;
 
         // ── Block + BlockEntity + Menu ────────────────────────────────────────
         ModRegistries.MIXER_BLOCK_ENTITY = beSupplier;
@@ -759,6 +838,10 @@ public final class ultimate_apple_modNeoForge {
             ComposterBlock.COMPOSTABLES.put(PRISM_APPLE.get(),        0.65f);
             ComposterBlock.COMPOSTABLES.put(TIME_FREEZE_APPLE.get(),  0.65f);
             ComposterBlock.COMPOSTABLES.put(MAGNET_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(SPONGE_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(MAGMA_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(AMBER_APPLE.get(), 0.65f);
+            ComposterBlock.COMPOSTABLES.put(COMPRESSED_APPLE.get(), 0.65f);
             ComposterBlock.COMPOSTABLES.put(RAINBOW_APPLE.get(), 0.65f);
             ComposterBlock.COMPOSTABLES.put(ENCHANTED_RAINBOW_APPLE.get(), 0.65f);
             ComposterBlock.COMPOSTABLES.put(VOID_APPLE.get(),         0.65f);
