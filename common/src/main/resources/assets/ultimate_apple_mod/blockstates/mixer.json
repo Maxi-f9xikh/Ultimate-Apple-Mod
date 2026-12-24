@@ -1,9 +1,24 @@
 {
   "variants": {
-    "has_jar=false,has_shake=false,mixing=false": { "model": "ultimate_apple_mod:block/mixer_block_unten" },
-    "has_jar=true,has_shake=false,mixing=false":  { "model": "ultimate_apple_mod:block/mixer_block_mit_glas" },
-    "has_jar=false,has_shake=true,mixing=false":  { "model": "ultimate_apple_mod:block/mixer_block_mit_shake" },
-    "has_jar=true,has_shake=true,mixing=false":   { "model": "ultimate_apple_mod:block/mixer_block_mit_shake" },
-    "mixing=true": { "model": "ultimate_apple_mod:block/mixer_block_laeuft" }
+    "facing=north,has_jar=false,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_unten"},
+    "facing=north,has_jar=true,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_glas"},
+    "facing=north,has_jar=false,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake"},
+    "facing=north,has_jar=true,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake"},
+    "facing=north,mixing=true": {"model": "ultimate_apple_mod:block/mixer_block_laeuft"},
+    "facing=east,has_jar=false,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_unten", "y": 90},
+    "facing=east,has_jar=true,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_glas", "y": 90},
+    "facing=east,has_jar=false,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 90},
+    "facing=east,has_jar=true,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 90},
+    "facing=east,mixing=true": {"model": "ultimate_apple_mod:block/mixer_block_laeuft", "y": 90},
+    "facing=south,has_jar=false,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_unten", "y": 180},
+    "facing=south,has_jar=true,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_glas", "y": 180},
+    "facing=south,has_jar=false,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 180},
+    "facing=south,has_jar=true,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 180},
+    "facing=south,mixing=true": {"model": "ultimate_apple_mod:block/mixer_block_laeuft", "y": 180},
+    "facing=west,has_jar=false,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_unten", "y": 270},
+    "facing=west,has_jar=true,has_shake=false,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_glas", "y": 270},
+    "facing=west,has_jar=false,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 270},
+    "facing=west,has_jar=true,has_shake=true,mixing=false": {"model": "ultimate_apple_mod:block/mixer_block_mit_shake", "y": 270},
+    "facing=west,mixing=true": {"model": "ultimate_apple_mod:block/mixer_block_laeuft", "y": 270}
   }
 }

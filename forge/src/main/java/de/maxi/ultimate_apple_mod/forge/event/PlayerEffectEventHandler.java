@@ -1,5 +1,7 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.AirBubble;
+import de.maxi.ultimate_apple_mod.Amber;
 import de.maxi.ultimate_apple_mod.FrozenMobCache;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
@@ -93,7 +95,9 @@ public class PlayerEffectEventHandler {
     /** Restores mob AI when the effect expires, whether a player or a mob had it. */
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) FrozenMobCache.tick(event.getServer());
+        if (event.phase != TickEvent.Phase.END) return;
+        FrozenMobCache.tick(event.getServer());
+        AirBubble.tick(event.getServer());
     }
 
     // ── Disconnect cleanup ────────────────────────────────────────────────────
@@ -156,7 +160,7 @@ public class PlayerEffectEventHandler {
 
         // Restore health and apply the same buffs vanilla totem gives
         player.setHealth(1.0f);
-        player.removeAllEffects();
+        Amber.removeOtherEffects(player);
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION,     20 * 45, 1));
         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,  20 * 40, 0));
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,       20 * 15, 3));
