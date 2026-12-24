@@ -6,6 +6,8 @@ import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
+import de.maxi.ultimate_apple_mod.client.BlackHoleRenderer;
+import de.maxi.ultimate_apple_mod.client.AmberRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.fabric.event.FabricClientHandler;
 import net.fabricmc.api.ClientModInitializer;
@@ -54,6 +56,10 @@ public class FabricModClient implements ClientModInitializer {
             (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
         EntityRendererRegistry.INSTANCE.register(ModRegistries.NUCLEAR_APPLE_ENTITY.get(),
             (dispatcher, context) -> new ThrownItemRenderer<>(dispatcher, context.getItemRenderer()));
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.BLACK_HOLE_ENTITY.get(),
+            (dispatcher, context) -> new BlackHoleRenderer(dispatcher));
+        EntityRendererRegistry.INSTANCE.register(ModRegistries.AMBER_ENTITY.get(),
+            (dispatcher, context) -> new AmberRenderer(dispatcher));
 
         BlockEntityRendererRegistry.INSTANCE.register((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(), MixerRenderer::new);
         ClientSpriteRegistryCallback.event(InventoryMenu.BLOCK_ATLAS)
@@ -61,6 +67,7 @@ public class FabricModClient implements ClientModInitializer {
                 registry.register(MixerRenderer.FOAM);
                 registry.register(MixerRenderer.RAINBOW);
                 registry.register(MixerRenderer.RAINBOW_UPPER);
+                registry.register(AmberRenderer.STONE);
             });
 
         // ── Screen registration ───────────────────────────────────────────────

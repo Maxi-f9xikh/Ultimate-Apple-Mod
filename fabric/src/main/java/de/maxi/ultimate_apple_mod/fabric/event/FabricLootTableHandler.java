@@ -177,6 +177,59 @@ public class FabricLootTableHandler {
                     .add(LootItem.lootTableItem(ModRegistries.QUANTUM_APPLE.get()).setWeight(2).apply(count(1, 1)))
                     .add(EmptyLootItem.emptyItem().setWeight(3))
                     .build());
+
+            // ── Newer apples: one extra pool each, weights are percent (sum 100) ──
+            if (id.equals(rl("entities/iron_golem")))
+                tableBuilder.pool(rare("uam_new_iron_golem", ModOption.MOB_DROPS, 95,
+                    percent(ModRegistries.MAGNET_APPLE.get(), 3), percent(ModRegistries.COMPRESSED_APPLE.get(), 2)));
+            else if (id.equals(rl("entities/witch")))
+                tableBuilder.pool(rare("uam_new_witch", ModOption.MOB_DROPS, 98,
+                    percent(ModRegistries.AMBER_APPLE.get(), 2)));
+            else if (id.equals(rl("entities/magma_cube")))
+                tableBuilder.pool(rare("uam_new_magma_cube", ModOption.MOB_DROPS, 98,
+                    percent(ModRegistries.MAGMA_APPLE.get(), 2)));
+            else if (id.equals(rl("entities/evoker")))
+                tableBuilder.pool(rare("uam_new_evoker", ModOption.MOB_DROPS, 90,
+                    percent(ModRegistries.AMBER_APPLE.get(), 10)));
+            else if (id.equals(rl("entities/elder_guardian")))
+                tableBuilder.pool(rare("uam_new_elder_guardian", ModOption.MOB_DROPS, 75,
+                    percent(ModRegistries.SPONGE_APPLE.get(), 25)));
+            else if (id.equals(rl("chests/abandoned_mineshaft")))
+                tableBuilder.pool(rare("uam_new_abandoned_mineshaft", ModOption.CHEST_LOOT, 90,
+                    percent(ModRegistries.MAGNET_APPLE.get(), 5), percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/village/village_weaponsmith")))
+                tableBuilder.pool(rare("uam_new_village_weaponsmith", ModOption.CHEST_LOOT, 95,
+                    percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/village/village_toolsmith")))
+                tableBuilder.pool(rare("uam_new_village_toolsmith", ModOption.CHEST_LOOT, 95,
+                    percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/nether_bridge")))
+                tableBuilder.pool(rare("uam_new_nether_bridge", ModOption.CHEST_LOOT, 95,
+                    percent(ModRegistries.MAGMA_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/jungle_temple")))
+                tableBuilder.pool(rare("uam_new_jungle_temple", ModOption.CHEST_LOOT, 92,
+                    percent(ModRegistries.AMBER_APPLE.get(), 8)));
+            else if (id.equals(rl("chests/buried_treasure")))
+                tableBuilder.pool(rare("uam_new_buried_treasure", ModOption.CHEST_LOOT, 90,
+                    percent(ModRegistries.AMBER_APPLE.get(), 10)));
+            else if (id.equals(rl("chests/shipwreck_supply")))
+                tableBuilder.pool(rare("uam_new_shipwreck_supply", ModOption.CHEST_LOOT, 90,
+                    percent(ModRegistries.SPONGE_APPLE.get(), 10)));
+            else if (id.equals(rl("chests/underwater_ruin_big")))
+                tableBuilder.pool(rare("uam_new_underwater_ruin_big", ModOption.CHEST_LOOT, 90,
+                    percent(ModRegistries.SPONGE_APPLE.get(), 10)));
+            else if (id.equals(rl("chests/underwater_ruin_small")))
+                tableBuilder.pool(rare("uam_new_underwater_ruin_small", ModOption.CHEST_LOOT, 95,
+                    percent(ModRegistries.SPONGE_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/desert_pyramid")))
+                tableBuilder.pool(rare("uam_new_desert_pyramid", ModOption.CHEST_LOOT, 997,
+                    percent(ModRegistries.RAINBOW_APPLE.get(), 3)));
+            else if (id.equals(rl("chests/bastion_treasure")))
+                tableBuilder.pool(rare("uam_new_bastion_treasure", ModOption.CHEST_LOOT, 945,
+                    percent(ModRegistries.MAGMA_APPLE.get(), 50), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
+            else if (id.equals(rl("chests/end_city_treasure")))
+                tableBuilder.pool(rare("uam_new_end_city_treasure", ModOption.CHEST_LOOT, 975,
+                    percent(ModRegistries.BLACK_HOLE_APPLE.get(), 20), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
         });
     }
 
@@ -191,6 +244,17 @@ public class FabricLootTableHandler {
             .add(entry.setWeight(itemWeight))
             .add(EmptyLootItem.emptyItem().setWeight(emptyWeight))
             .build();
+    }
+
+    /** Pool of the newer apples: the weights add up to 100 (percent) or 1000 (tenths of a percent). */
+    private static LootPool.Builder rare(String name, ModOption setting, int emptyWeight, LootItem.Builder<?>... entries) {
+        LootPool.Builder pool = LootPool.lootPool().setRolls(LootRolls.of(setting));
+        for (LootItem.Builder<?> entry : entries) pool.add(entry);
+        return pool.add(EmptyLootItem.emptyItem().setWeight(emptyWeight));
+    }
+
+    private static LootItem.Builder<?> percent(net.minecraft.world.item.Item item, int percent) {
+        return LootItem.lootTableItem(item).setWeight(percent);
     }
 
     private static LootItem.Builder<?> item(net.minecraft.world.item.Item item, int min, int max) {

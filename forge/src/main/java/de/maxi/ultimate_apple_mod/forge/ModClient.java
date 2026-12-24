@@ -4,6 +4,8 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
+import de.maxi.ultimate_apple_mod.client.BlackHoleRenderer;
+import de.maxi.ultimate_apple_mod.client.AmberRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.config.ModConfigScreen;
 import de.maxi.ultimate_apple_mod.item.AppleBombEntity;
@@ -50,7 +52,16 @@ public class ModClient {
         InputConstants.Type.MOUSE,
         GLFW.GLFW_MOUSE_BUTTON_LEFT,   // = 0  (left click)
         "key.categories.ultimate_apple_mod"
-    );
+    ) {
+        /**
+         * Forge tells only one binding about a click. KeyInputHandler reads the mouse itself,
+         * so the click is left to "attack". Otherwise a player could not attack.
+         */
+        @Override
+        public boolean isActiveAndMatches(InputConstants.Key pressed) {
+            return false;
+        }
+    };
 
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
     public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
@@ -80,6 +91,7 @@ public class ModClient {
         event.addSprite(MixerRenderer.FOAM);
         event.addSprite(MixerRenderer.RAINBOW);
         event.addSprite(MixerRenderer.RAINBOW_UPPER);
+        event.addSprite(AmberRenderer.STONE);
     }
 
     private static void registerRenderers() {
@@ -91,6 +103,8 @@ public class ModClient {
             manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
         RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.NUCLEAR_APPLE_ENTITY.get(),
             manager -> new ThrownItemRenderer<>(manager, Minecraft.getInstance().getItemRenderer()));
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.BLACK_HOLE_ENTITY.get(), BlackHoleRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(ultimate_apple_modForge.AMBER_ENTITY.get(), AmberRenderer::new);
         ClientRegistry.bindTileEntityRenderer((BlockEntityType<MixerBlockEntityBase>) ModRegistries.MIXER_BLOCK_ENTITY.get(),
             MixerRenderer::new);
     }

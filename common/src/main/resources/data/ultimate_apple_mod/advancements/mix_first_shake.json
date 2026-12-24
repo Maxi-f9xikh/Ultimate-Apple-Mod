@@ -13,7 +13,7 @@
     "has_shake": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "items": [{ "items": ["ultimate_apple_mod:shake"] }]
+        "items": [{ "item": "ultimate_apple_mod:shake" }]
       }
     }
   }

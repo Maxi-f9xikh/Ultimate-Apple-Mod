@@ -4,11 +4,22 @@
   "compatibilityLevel": "JAVA_8",
   "minVersion": "0.8",
   "client": [
+    "AppleCoreBarMixin"
   ],
   "mixins": [
+    "BubbleFluidMixin",
+    "BubbleFallMixin",
+    "BubbleLandingMixin",
+    "AmberDeathMixin",
+    "AmberProjectileMixin",
+    "EntityContextMixin",
+    "ShulkerSlotMixin",
+    "AmberTotemMixin",
     "FurnaceCupMixin",
     "LivingEntitySizeMixin",
-    "MagnetMiningMixin"
+    "MagmaFloorMixin",
+    "MagnetMiningMixin",
+    "ShulkerCoreMixin"
   ],
   "injectors": {
     "defaultRequire": 1

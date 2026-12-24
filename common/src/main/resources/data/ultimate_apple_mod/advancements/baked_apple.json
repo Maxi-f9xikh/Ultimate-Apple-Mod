@@ -12,7 +12,7 @@
   "criteria": {
     "ate_item": {
       "trigger": "minecraft:consume_item",
-      "conditions": { "item": { "items": ["ultimate_apple_mod:baked_apple"] } }
+      "conditions": { "item": { "item": "ultimate_apple_mod:baked_apple" } }
     }
   }
 }
