@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod.forge.event;
 
+import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.forge.ultimate_apple_modForge;
@@ -67,6 +68,19 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *  Bastion Treasure    Netherite Apple, Dragon Apple,
  *                      Nether Star Apple (rare)               (50 %)
  *  End City            Void Apple, Dragon Apple, Quantum Apple (60 %)
+ *
+ * Newer apples (rolled separately, see the end of the method)
+ * ─────────────────────────────────────────────────────────────────────────
+ *  Black Hole Apple    Ender Dragon 10 % (MobDropEventHandler), End City 2 %
+ *  Amber Apple         Evoker 10 %, Witch 2 %, Buried Treasure 10 %,
+ *                      Jungle Temple 8 %
+ *  Sponge Apple        Elder Guardian 25 %, Shipwreck Supply 10 %,
+ *                      Underwater Ruin big 10 % / small 5 %
+ *  Magma Apple         Magma Cube 2 %, Nether Fortress 5 %, Bastion Treasure 5 %
+ *  Compressed Apple    Iron Golem 2 %, Mineshaft 5 %, Weaponsmith 5 %,
+ *                      Toolsmith 5 %
+ *  Magnet Apple        Iron Golem 3 %, Mineshaft 5 %
+ *  Rainbow Apple       Bastion Treasure 2 %, End City 2 %, Desert Pyramid 1 %
  * ─────────────────────────────────────────────────────────────────────────
  */
 @EventBusSubscriber(modid = ultimate_apple_mod.MOD_ID)
@@ -415,6 +429,59 @@ public class LootTableHandler {
                 .add(EmptyLootItem.emptyItem().setWeight(3))
                 .build());
         }
+
+        // ── Newer apples: one extra pool each, weights are percent (sum 100) ──
+        if (name.equals(rl("entities/iron_golem")))
+            event.getTable().addPool(rare("uam_new_iron_golem", ModOption.MOB_DROPS, 95,
+                percent(ModRegistries.MAGNET_APPLE.get(), 3), percent(ModRegistries.COMPRESSED_APPLE.get(), 2)));
+        else if (name.equals(rl("entities/witch")))
+            event.getTable().addPool(rare("uam_new_witch", ModOption.MOB_DROPS, 98,
+                percent(ModRegistries.AMBER_APPLE.get(), 2)));
+        else if (name.equals(rl("entities/magma_cube")))
+            event.getTable().addPool(rare("uam_new_magma_cube", ModOption.MOB_DROPS, 98,
+                percent(ModRegistries.MAGMA_APPLE.get(), 2)));
+        else if (name.equals(rl("entities/evoker")))
+            event.getTable().addPool(rare("uam_new_evoker", ModOption.MOB_DROPS, 90,
+                percent(ModRegistries.AMBER_APPLE.get(), 10)));
+        else if (name.equals(rl("entities/elder_guardian")))
+            event.getTable().addPool(rare("uam_new_elder_guardian", ModOption.MOB_DROPS, 75,
+                percent(ModRegistries.SPONGE_APPLE.get(), 25)));
+        else if (name.equals(rl("chests/abandoned_mineshaft")))
+            event.getTable().addPool(rare("uam_new_abandoned_mineshaft", ModOption.CHEST_LOOT, 90,
+                percent(ModRegistries.MAGNET_APPLE.get(), 5), percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/village/village_weaponsmith")))
+            event.getTable().addPool(rare("uam_new_village_weaponsmith", ModOption.CHEST_LOOT, 95,
+                percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/village/village_toolsmith")))
+            event.getTable().addPool(rare("uam_new_village_toolsmith", ModOption.CHEST_LOOT, 95,
+                percent(ModRegistries.COMPRESSED_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/nether_bridge")))
+            event.getTable().addPool(rare("uam_new_nether_bridge", ModOption.CHEST_LOOT, 95,
+                percent(ModRegistries.MAGMA_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/jungle_temple")))
+            event.getTable().addPool(rare("uam_new_jungle_temple", ModOption.CHEST_LOOT, 92,
+                percent(ModRegistries.AMBER_APPLE.get(), 8)));
+        else if (name.equals(rl("chests/buried_treasure")))
+            event.getTable().addPool(rare("uam_new_buried_treasure", ModOption.CHEST_LOOT, 90,
+                percent(ModRegistries.AMBER_APPLE.get(), 10)));
+        else if (name.equals(rl("chests/shipwreck_supply")))
+            event.getTable().addPool(rare("uam_new_shipwreck_supply", ModOption.CHEST_LOOT, 90,
+                percent(ModRegistries.SPONGE_APPLE.get(), 10)));
+        else if (name.equals(rl("chests/underwater_ruin_big")))
+            event.getTable().addPool(rare("uam_new_underwater_ruin_big", ModOption.CHEST_LOOT, 90,
+                percent(ModRegistries.SPONGE_APPLE.get(), 10)));
+        else if (name.equals(rl("chests/underwater_ruin_small")))
+            event.getTable().addPool(rare("uam_new_underwater_ruin_small", ModOption.CHEST_LOOT, 95,
+                percent(ModRegistries.SPONGE_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/desert_pyramid")))
+            event.getTable().addPool(rare("uam_new_desert_pyramid", ModOption.CHEST_LOOT, 997,
+                percent(ModRegistries.RAINBOW_APPLE.get(), 3)));
+        else if (name.equals(rl("chests/bastion_treasure")))
+            event.getTable().addPool(rare("uam_new_bastion_treasure", ModOption.CHEST_LOOT, 945,
+                percent(ModRegistries.MAGMA_APPLE.get(), 50), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
+        else if (name.equals(rl("chests/end_city_treasure")))
+            event.getTable().addPool(rare("uam_new_end_city_treasure", ModOption.CHEST_LOOT, 975,
+                percent(ModRegistries.BLACK_HOLE_APPLE.get(), 20), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -445,6 +512,17 @@ public class LootTableHandler {
             .add(itemEntry.setWeight(itemWeight))
             .add(EmptyLootItem.emptyItem().setWeight(emptyWeight))
             .build();
+    }
+
+    /** Pool of the newer apples: the weights add up to 100 (percent) or 1000 (tenths of a percent). */
+    private static LootPool rare(String name, ModOption setting, int emptyWeight, LootItem.Builder<?>... entries) {
+        LootPool.Builder pool = LootPool.lootPool().name(name).setRolls(LootRolls.of(setting));
+        for (LootItem.Builder<?> entry : entries) pool.add(entry);
+        return pool.add(EmptyLootItem.emptyItem().setWeight(emptyWeight)).build();
+    }
+
+    private static LootItem.Builder<?> percent(net.minecraft.world.item.Item item, int percent) {
+        return LootItem.lootTableItem(item).setWeight(percent);
     }
 
     /**
