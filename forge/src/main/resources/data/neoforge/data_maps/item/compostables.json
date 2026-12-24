@@ -87,6 +87,18 @@
     "ultimate_apple_mod:time_freeze_apple": {
       "chance": 0.65
     },
+    "ultimate_apple_mod:amber_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:sponge_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:magma_apple": {
+      "chance": 0.65
+    },
+    "ultimate_apple_mod:compressed_apple": {
+      "chance": 0.65
+    },
     "ultimate_apple_mod:void_apple": {
       "chance": 0.65
     },

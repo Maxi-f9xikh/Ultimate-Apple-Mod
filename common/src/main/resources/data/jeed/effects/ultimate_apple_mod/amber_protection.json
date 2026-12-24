@@ -1,0 +1,7 @@
+{
+  "effect": "ultimate_apple_mod:amber_protection",
+  "description": "Lasts until your next death: your whole inventory is then kept safe in a piece of amber that only you can open.",
+  "grant_sources": [
+    { "type": "item", "item": "ultimate_apple_mod:amber_apple" }
+  ]
+}

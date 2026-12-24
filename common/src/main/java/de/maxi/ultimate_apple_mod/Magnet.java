@@ -1,5 +1,6 @@
 package de.maxi.ultimate_apple_mod;
 
+import de.maxi.ultimate_apple_mod.item.AppleCoreItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +21,7 @@ import java.util.List;
 /**
  * What the Magnet Apple does:
  *   • items and experience around the player fly to them ({@link #pull}, every tick)
- *   • drops of blocks they mined go straight into the inventory
+ *   • drops of blocks they mined go straight into the inventory, blocks first into an Apple Core
  *   • a thrown shake pulls everything around the place where it landed ({@link #pullTo})
  *
  * The range is always the same. Mined drops that do not fit are put at the player's feet,
@@ -109,6 +111,13 @@ public final class Magnet {
         if (!isActive(player)) return;
         for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
                 item -> item.tickCount == 0 && isFree(item, player))) {
+            ItemStack left = item.getItem().copy();
+            AppleCoreItem.collect(player, left);
+            if (left.isEmpty()) {
+                item.discard();
+                continue;
+            }
+            item.setItem(left);
             item.setNoPickUpDelay();
             item.playerTouch(player);
             if (item.isAlive()) { // the inventory is full

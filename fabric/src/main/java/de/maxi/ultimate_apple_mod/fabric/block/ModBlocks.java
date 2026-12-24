@@ -2,6 +2,7 @@ package de.maxi.ultimate_apple_mod.fabric.block;
 
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.item.AppleProperties;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
@@ -24,6 +25,7 @@ public class ModBlocks {
     public static Block BANANA_PEEL;
     public static Item  BANANA_PEEL_ITEM;
     public static Block PUDDLE;
+    public static Block COOLED_LAVA;
 
     public static void register() {
         ResourceLocation mixer = ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "mixer");
@@ -49,5 +51,8 @@ public class ModBlocks {
 
         ResourceLocation puddle = ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "puddle");
         PUDDLE = Registry.register(BuiltInRegistries.BLOCK, puddle, new PuddleBlock(puddle));
+
+        ResourceLocation lava = ResourceLocation.fromNamespaceAndPath(ultimate_apple_mod.MOD_ID, "cooled_lava");
+        COOLED_LAVA = Registry.register(BuiltInRegistries.BLOCK, lava, new CooledLavaBlock(lava));
     }
 }
