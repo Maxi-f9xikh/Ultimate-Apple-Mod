@@ -42,7 +42,11 @@
     "ate_longevity_apple":        { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:longevity_apple"] } } },
     "ate_totem_apple":            { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:totem_apple"] } } },
     "ate_quantum_apple":          { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:quantum_apple"] } } },
-    "ate_prism_apple":            { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:prism_apple"] } } }
+    "ate_prism_apple":            { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:prism_apple"] } } },
+    "ate_amber_apple":            { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:amber_apple"] } } },
+    "ate_sponge_apple":           { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:sponge_apple"] } } },
+    "ate_magma_apple":            { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:magma_apple"] } } },
+    "ate_compressed_apple":       { "trigger": "minecraft:consume_item", "conditions": { "item": { "items": ["ultimate_apple_mod:compressed_apple"] } } }
   },
   "requirements": [
     ["ate_apple"],
@@ -77,6 +81,10 @@
     ["ate_longevity_apple"],
     ["ate_totem_apple"],
     ["ate_quantum_apple"],
-    ["ate_prism_apple"]
+    ["ate_prism_apple"],
+    ["ate_amber_apple"],
+    ["ate_sponge_apple"],
+    ["ate_magma_apple"],
+    ["ate_compressed_apple"]
   ]
 }

@@ -1,6 +1,7 @@
 package de.maxi.ultimate_apple_mod.fabric.block;
 
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import de.maxi.ultimate_apple_mod.ultimate_apple_mod;
@@ -21,6 +22,7 @@ public class ModBlocks {
     public static Block BANANA_PEEL;
     public static Item  BANANA_PEEL_ITEM;
     public static Block PUDDLE;
+    public static Block COOLED_LAVA;
 
     public static void register() {
         MIXER = Registry.register(BuiltInRegistries.BLOCK,
@@ -40,5 +42,6 @@ public class ModBlocks {
             new BlockItem(BANANA_PEEL, new Item.Properties()));
 
         PUDDLE = Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(ultimate_apple_mod.MOD_ID, "puddle"), new PuddleBlock());
+        COOLED_LAVA = Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(ultimate_apple_mod.MOD_ID, "cooled_lava"), new CooledLavaBlock());
     }
 }
