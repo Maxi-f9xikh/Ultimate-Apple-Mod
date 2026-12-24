@@ -32,7 +32,9 @@ public final class ModTab {
             ModRegistries.APPLE_BOMB, ModRegistries.TNT_APPLE, ModRegistries.NUCLEAR_APPLE, ModRegistries.WITHER_APPLE,
             ModRegistries.HONEY_APPLE, ModRegistries.DRAGON_APPLE, ModRegistries.NETHER_STAR_APPLE,
             ModRegistries.DIRT_APPLE, ModRegistries.TOTEM_APPLE, ModRegistries.QUANTUM_APPLE, ModRegistries.VOID_APPLE,
-            ModRegistries.TIME_FREEZE_APPLE, ModRegistries.LONGEVITY_APPLE, ModRegistries.PRISM_APPLE,
+            ModRegistries.TIME_FREEZE_APPLE, ModRegistries.MAGNET_APPLE, ModRegistries.LONGEVITY_APPLE, ModRegistries.PRISM_APPLE,
+            ModRegistries.RAINBOW_APPLE, ModRegistries.ENCHANTED_RAINBOW_APPLE, ModRegistries.BLACK_HOLE_APPLE,
+            ModRegistries.SPONGE_APPLE, ModRegistries.MAGMA_APPLE, ModRegistries.AMBER_APPLE, ModRegistries.COMPRESSED_APPLE,
             ModRegistries.BANANA, ModRegistries.BANANA_PEEL_ITEM, ModRegistries.CUP_ITEM, ModRegistries.SHAKE_ITEM,
             ModRegistries.MIXER_ITEM, ModRegistries.SHAKE_BOOK)) {
             items.add(new ItemStack(item.get()));

@@ -6,6 +6,7 @@ import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.RewindPositionCache;
 import de.maxi.ultimate_apple_mod.block.MixerRecipes;
+import de.maxi.ultimate_apple_mod.util.Give;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -40,7 +41,7 @@ import java.util.Random;
  *   60 % — contributions whose primary effects benefit the player
  *   40 % — contributions that hurt the player (Hunger, Nausea, Slowness, etc.)
  *
- * The pool excludes Apple Bomb (isBomb = true) — a throwable can't be "eaten".
+ * The pool excludes everything that is thrown (isBomb = true) — it can't be "eaten".
  */
 public class QuantumAppleItem extends Item {
 
@@ -119,6 +120,8 @@ public class QuantumAppleItem extends Item {
     private static void applyContribution(MixerRecipes.ShakeContribution chosen,
                                            ServerPlayer player, Level level) {
 
+        if (MixerRecipes.givesAppleCore(chosen)) Give.orDrop(player, AppleCoreItem.empty());
+
         if (chosen.clearsEffects()) {
             // Honey Apple behaviour: clear active effects FIRST, then fall through
             // so the contribution's own effects (e.g. Honey's Slowness) still apply —
@@ -175,7 +178,7 @@ public class QuantumAppleItem extends Item {
             } else {
                 player.setDeltaMovement(motion.x, 2.5, motion.z);
             }
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 25, 0));
             player.connection.send(new ClientboundSetEntityMotionPacket(
                 player.getId(), player.getDeltaMovement()));
         }

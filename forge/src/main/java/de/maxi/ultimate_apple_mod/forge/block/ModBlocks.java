@@ -4,6 +4,7 @@ import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 
 import de.maxi.ultimate_apple_mod.ModTab;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
 import net.minecraft.core.BlockPos;
@@ -49,6 +50,10 @@ public class ModBlocks {
     // ── Puddle of a banana shake (has no item) ─────────────────────────────
 
     public static final RegistryObject<Block> PUDDLE = BLOCKS.register("puddle", PuddleBlock::new);
+
+    // ── Lava under a Magma Apple eater (has no item) ───────────────────────
+
+    public static final RegistryObject<Block> COOLED_LAVA = BLOCKS.register("cooled_lava", CooledLavaBlock::new);
 
     // ── Register both DeferredRegisters ───────────────────────────────────
 
