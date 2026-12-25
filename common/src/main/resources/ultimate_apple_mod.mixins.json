@@ -6,6 +6,7 @@
   "client": [
   ],
   "mixins": [
+    "BubbleColumnMixin",
     "BubbleFluidMixin",
     "BubbleFallMixin",
     "BubbleLandingMixin",
