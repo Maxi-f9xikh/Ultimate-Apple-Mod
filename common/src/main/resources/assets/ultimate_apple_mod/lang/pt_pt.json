@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "Não: nada se mexe enquanto a misturadora trabalha. Só conta para ti.",
   "config.ultimate_apple_mod.mixerSound": "Som da misturadora",
   "config.ultimate_apple_mod.mixerSound.info": "Não: a misturadora trabalha em silêncio. Só conta para ti.",
+  "config.ultimate_apple_mod.effectMessages": "Mensagens curtas",
+  "config.ultimate_apple_mod.effectMessages.info": "Não: mensagens como \"+1 ♥ Roubo de Vida\" deixam de aparecer por cima da barra de atalhos. Só conta para ti.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "Misturadora zumbe",
   "subtitles.ultimate_apple_mod.mixer_finished": "Misturadora termina"
 }
