@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "Fra: Intet bevæger sig, når mixeren kører. Gælder kun for dig.",
   "config.ultimate_apple_mod.mixerSound": "Mixerlyd",
   "config.ultimate_apple_mod.mixerSound.info": "Fra: Mixeren kører lydløst. Gælder kun for dig.",
+  "config.ultimate_apple_mod.effectMessages": "Korte beskeder",
+  "config.ultimate_apple_mod.effectMessages.info": "Fra: Beskeder som \"+1 ♥ Livstyveri\" over genvejslinjen vises ikke længere. Gælder kun for dig.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "Mixer brummer",
   "subtitles.ultimate_apple_mod.mixer_finished": "Mixer er færdig"
 }
