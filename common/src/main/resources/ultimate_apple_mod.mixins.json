@@ -8,6 +8,7 @@
     "EffectMessagesMixin"
   ],
   "mixins": [
+    "BubbleColumnMixin",
     "BubbleFluidMixin",
     "BubbleFallMixin",
     "BubbleLandingMixin",
