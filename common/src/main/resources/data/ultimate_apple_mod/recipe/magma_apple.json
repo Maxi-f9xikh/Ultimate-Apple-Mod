@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CMC",
+    "MAM",
+    "CMC"
+  ],
+  "key": {
+    "C": "minecraft:magma_cream",
+    "M": "minecraft:magma_block",
+    "A": "minecraft:golden_apple"
+  },
+  "result": {
+    "id": "ultimate_apple_mod:magma_apple"
+  }
+}

@@ -3,6 +3,9 @@ package de.maxi.ultimate_apple_mod.fabric;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
+import de.maxi.ultimate_apple_mod.effect.AirBubbleEffect;
+import de.maxi.ultimate_apple_mod.effect.MagmaWalkerEffect;
+import de.maxi.ultimate_apple_mod.effect.AmberProtectionEffect;
 import de.maxi.ultimate_apple_mod.effect.CurseOfRotten;
 import de.maxi.ultimate_apple_mod.effect.LifestealEffect;
 import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
@@ -54,6 +57,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
             rl("time_freeze"), new TimeFreezeEffect());
         Holder<MobEffect> magnet = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
             rl("magnet"), new MagnetEffect());
+        Holder<MobEffect> amberProtection = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
+            rl("amber_protection"), new AmberProtectionEffect());
 
         ModRegistries.CURSE_OF_ROTTEN  = () -> curseOfRotten;
         ModRegistries.MOON_GRAVITY     = () -> moonGravity;
@@ -61,6 +66,7 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.TOTEM_PROTECTION = () -> totemProtection;
         ModRegistries.TIME_FREEZE      = () -> timeFreeze;
         ModRegistries.MAGNET           = () -> magnet;
+        ModRegistries.AMBER_PROTECTION = () -> amberProtection;
 
         // ── 2. Items ──────────────────────────────────────────────────────────
         Item diamondApple = reg("diamond_apple", id -> new Item(new AppleProperties(id)
@@ -243,6 +249,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         Item prismApple  = reg("prism_apple",  PrismAppleItem::new);
         Item rainbowApple = reg("rainbow_apple", id -> new RainbowAppleItem(id, false));
         Item enchantedRainbowApple = reg("enchanted_rainbow_apple", id -> new RainbowAppleItem(id, true));
+        Item amberApple = reg("amber_apple", AmberAppleItem::new);
+        Item compressedApple = reg("compressed_apple", CompressedAppleItem::new);
+        Item appleCore = reg("apple_core", AppleCoreItem::new);
+
         Item banana = reg("banana", id -> new BananaItem(new AppleProperties(id)
             .food(new AppleFood().nutrition(4).saturationModifier(0.5f))
             .stacksTo(64)));
@@ -268,6 +278,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
             rl("tnt_apple"),
             EntityType.Builder.<TntAppleEntity>of(TntAppleEntity::new, MobCategory.MISC)
                 .sized(0.25f, 0.25f).clientTrackingRange(4).build(entityKey("tnt_apple")));
+        EntityType<AmberEntity> amberEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            rl("amber"),
+            EntityType.Builder.<AmberEntity>of(AmberEntity::new, MobCategory.MISC)
+                .sized(0.95f, 1.35f).fireImmune().clientTrackingRange(16).updateInterval(20).build(entityKey("amber")));
         EntityType<NuclearAppleEntity> nuclearAppleEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             rl("nuclear_apple"),
             EntityType.Builder.<NuclearAppleEntity>of(NuclearAppleEntity::new, MobCategory.MISC)
@@ -290,6 +304,35 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                 new net.minecraft.world.SimpleContainer(4),
                 new net.minecraft.world.inventory.SimpleContainerData(2)),
                 net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+
+        // ── Black Hole Apple, Sponge Apple ────────────────────────────────────
+        Item blackHoleApple = reg("black_hole_apple", id ->
+            new BlackHoleAppleItem(new AppleProperties(id).stacksTo(1).fireResistant()));
+        EntityType<BlackHoleEntity> blackHoleEntity = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            rl("black_hole"),
+            EntityType.Builder.<BlackHoleEntity>of(BlackHoleEntity::new, MobCategory.MISC)
+                .sized(0.25f, 0.25f).clientTrackingRange(8).build(entityKey("black_hole")));
+        Holder<MobEffect> airBubble = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
+            rl("air_bubble"), new AirBubbleEffect());
+        Item spongeApple = reg("sponge_apple", id -> new Item(new AppleProperties(id)
+            .food(new AppleFood().nutrition(4).saturationModifier(0.4f).alwaysEdible()
+                .effect(new MobEffectInstance(airBubble, 20*120, 0), 1f))
+            .stacksTo(64)));
+        ModRegistries.BLACK_HOLE_APPLE  = () -> blackHoleApple;
+        ModRegistries.BLACK_HOLE_ENTITY = () -> blackHoleEntity;
+        ModRegistries.SPONGE_APPLE      = () -> spongeApple;
+        ModRegistries.AIR_BUBBLE        = () -> airBubble;
+
+        // ── Magma Apple ───────────────────────────────────────────────────────
+        Holder<MobEffect> magmaWalker = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
+            rl("magma_walker"), new MagmaWalkerEffect());
+        Item magmaApple = reg("magma_apple", id -> new Item(new AppleProperties(id)
+            .food(new AppleFood().nutrition(4).saturationModifier(0.8f).alwaysEdible()
+                .effect(new MobEffectInstance(magmaWalker, 20*120, 0), 1f))
+            .fireResistant().stacksTo(64)));
+        ModRegistries.MAGMA_APPLE  = () -> magmaApple;
+        ModRegistries.MAGMA_WALKER = () -> magmaWalker;
+        ModRegistries.COOLED_LAVA  = () -> ModBlocks.COOLED_LAVA;
 
         // ── 5. Fill ModRegistries ─────────────────────────────────────────────
         ModRegistries.DIAMOND_APPLE                = () -> diamondApple;
@@ -337,6 +380,10 @@ public final class ultimate_apple_modFabric implements ModInitializer {
         ModRegistries.ENCHANTED_RAINBOW_APPLE      = () -> enchantedRainbowApple;
         ModRegistries.RAINBOW_APPLE_RECIPE         = () -> rainbowRecipe;
         ModRegistries.ENCHANTED_RAINBOW_APPLE_RECIPE = () -> enchantedRainbowRecipe;
+        ModRegistries.AMBER_APPLE                  = () -> amberApple;
+        ModRegistries.COMPRESSED_APPLE             = () -> compressedApple;
+        ModRegistries.APPLE_CORE                   = () -> appleCore;
+        ModRegistries.AMBER_ENTITY                 = () -> amberEntity;
         ModRegistries.BANANA                       = () -> banana;
         ModRegistries.CUP_ITEM                     = () -> cupItem;
         ModRegistries.SHAKE_ITEM                   = () -> shakeItem;
@@ -381,6 +428,8 @@ public final class ultimate_apple_modFabric implements ModInitializer {
                     output.accept(totemApple); output.accept(quantumApple); output.accept(voidApple);
                     output.accept(timeFreezeApple); output.accept(magnetApple); output.accept(longevityApple); output.accept(prismApple);
                     output.accept(rainbowApple); output.accept(enchantedRainbowApple);
+                    output.accept(blackHoleApple); output.accept(spongeApple); output.accept(magmaApple);
+                    output.accept(amberApple); output.accept(compressedApple);
                     output.accept(banana); output.accept(ModBlocks.BANANA_PEEL_ITEM);
                     output.accept(cupItem); output.accept(shakeItem);
                     output.accept(ModBlocks.MIXER_ITEM); output.accept(shakeBook);

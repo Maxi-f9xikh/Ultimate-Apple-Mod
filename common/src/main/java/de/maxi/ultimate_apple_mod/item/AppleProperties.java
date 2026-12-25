@@ -17,6 +17,7 @@ public class AppleProperties extends Item.Properties {
 
     /** Composter chance 65 %. */
     private static final Set<String> COMPOST_MEDIUM = Set.of(
+        "amber_apple", "sponge_apple", "magma_apple", "compressed_apple",
         "baked_apple", "roasted_apple", "pear_apple", "banana", "blaze_apple", "honey_apple", "moon_apple",
         "iron_apple", "copper_apple", "exposed_copper_apple", "weathered_copper_apple", "oxidized_copper_apple",
         "waxed_copper_apple", "waxed_exposed_copper_apple", "waxed_weathered_copper_apple",

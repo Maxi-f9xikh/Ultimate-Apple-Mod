@@ -1,0 +1,17 @@
+{
+  "display": {
+    "icon": { "id": "ultimate_apple_mod:black_hole_apple" },
+    "title": { "translate": "advancements.ultimate_apple_mod.black_hole_apple.title" },
+    "description": { "translate": "advancements.ultimate_apple_mod.black_hole_apple.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "ultimate_apple_mod:void_apple",
+  "criteria": {
+    "opened_black_hole": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
