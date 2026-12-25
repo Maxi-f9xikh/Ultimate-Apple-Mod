@@ -11,7 +11,7 @@ import net.minecraft.world.level.Explosion;
  * offers. Read a setting with {@link #isOn()} or {@link #get()}; the values are
  * loaded and saved by {@link ModConfig}.
  *
- * All settings but the two marked "own game" are used by the server. In singleplayer
+ * All settings but the three marked "own game" are used by the server. In singleplayer
  * that is the own game, on a dedicated server the file in the server's config folder counts.
  */
 public enum ModOption {
@@ -42,7 +42,9 @@ public enum ModOption {
     /** Chance for apples dropped by mobs, in percent of the normal chance. */
     MOB_DROPS("mobDropPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300),
     /** Chance for apples in structure chests, in percent of the normal chance. */
-    CHEST_LOOT("chestLootPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300);
+    CHEST_LOOT("chestLootPercent", 100, 0, 25, 50, 75, 100, 150, 200, 300),
+    /** Own game. Off: no short messages like "+1 Lifesteal" above the hotbar, see EffectMessagesMixin. */
+    EFFECT_MESSAGES("effectMessages");
 
     /** Name in the config file and in the translation keys. */
     public final String key;
