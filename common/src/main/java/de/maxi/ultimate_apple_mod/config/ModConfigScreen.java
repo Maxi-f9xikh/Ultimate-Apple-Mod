@@ -15,7 +15,8 @@ import org.jetbrains.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class ModConfigScreen extends Screen {
 
-    private static final int ROW_HEIGHT = 24;
+    /** The lowest top row that leaves room for the title and the line about servers. */
+    private static final int MIN_TOP = 34;
 
     @Nullable
     private final Screen parent;
@@ -30,6 +31,7 @@ public class ModConfigScreen extends Screen {
         int buttonWidth = Math.min(200, (width - 30) / 2);
         int left = width / 2 - buttonWidth - 5;
         int top = topOfButtons();
+        int row = rowHeight();
 
         ModOption[] options = ModOption.values();
         for (int i = 0; i < options.length; i++) {
@@ -38,12 +40,13 @@ public class ModConfigScreen extends Screen {
                     option.next();
                     button.setMessage(label(option));
                 })
-                .bounds(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * ROW_HEIGHT, buttonWidth, 20)
+                .bounds(left + (i % 2) * (buttonWidth + 10), top + (i / 2) * row, buttonWidth, 20)
                 .tooltip(Tooltip.create(option.description()))
                 .build());
         }
 
-        int bottom = top + (options.length + 1) / 2 * ROW_HEIGHT + 12;
+        int bottom = top + rows() * row;
+        bottom += Math.max(2, Math.min(12, height - bottom - 24));
         addRenderableWidget(Button.builder(Component.translatable("config.ultimate_apple_mod.reset"), button -> {
                 for (ModOption option : ModOption.values()) option.reset();
                 rebuildWidgets();
@@ -54,8 +57,17 @@ public class ModConfigScreen extends Screen {
     }
 
     private int topOfButtons() {
-        int needed = (ModOption.values().length + 1) / 2 * ROW_HEIGHT + 40;
-        return Math.max(40, Math.min(height / 4, (height - needed) / 2 + 14));
+        int needed = rows() * rowHeight() + 40;
+        return Math.max(MIN_TOP, Math.min(height / 4, (height - needed) / 2 + 14));
+    }
+
+    private static int rows() {
+        return (ModOption.values().length + 1) / 2;
+    }
+
+    /** Closer together when the window is small, so that the last row still fits. */
+    private int rowHeight() {
+        return Math.max(21, Math.min(24, (height - MIN_TOP - 28) / rows()));
     }
 
     private static Component label(ModOption option) {
