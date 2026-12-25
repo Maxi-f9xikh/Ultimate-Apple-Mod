@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "EffectMessagesMixin"
   ],
   "mixins": [
     "BubbleColumnMixin",
@@ -16,6 +17,8 @@
     "LivingEntitySizeMixin",
     "MagmaFloorMixin",
     "MagnetMiningMixin",
+    "MoonFloatingMixin",
+    "MoonGravityMixin",
     "ShulkerCoreMixin"
   ],
   "injectors": {

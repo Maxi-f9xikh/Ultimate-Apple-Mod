@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "끔: 믹서기가 작동하는 동안 아무것도 움직이지 않습니다. 나에게만 적용됩니다.",
   "config.ultimate_apple_mod.mixerSound": "믹서기 소리",
   "config.ultimate_apple_mod.mixerSound.info": "끔: 믹서기가 조용히 작동합니다. 나에게만 적용됩니다.",
+  "config.ultimate_apple_mod.effectMessages": "짧은 메시지",
+  "config.ultimate_apple_mod.effectMessages.info": "끔: 핫바 위에 \"+1 ♥ 생명력 흡수\" 같은 메시지가 더 이상 나타나지 않습니다. 나에게만 적용됩니다.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "믹서기가 윙윙거림",
   "subtitles.ultimate_apple_mod.mixer_finished": "믹서기가 작업을 마침"
 }
