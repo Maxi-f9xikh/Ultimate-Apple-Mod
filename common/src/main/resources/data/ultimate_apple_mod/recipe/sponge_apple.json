@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "SAS",
+    " S "
+  ],
+  "key": {
+    "S": ["minecraft:sponge", "minecraft:wet_sponge"],
+    "A": "minecraft:apple"
+  },
+  "result": {
+    "id": "ultimate_apple_mod:sponge_apple"
+  }
+}

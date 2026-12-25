@@ -1,0 +1,7 @@
+{
+  "type": "jeed:effect_provider",
+  "effect": "ultimate_apple_mod:air_bubble",
+  "providers": [
+    { "item": "ultimate_apple_mod:sponge_apple" }
+  ]
+}

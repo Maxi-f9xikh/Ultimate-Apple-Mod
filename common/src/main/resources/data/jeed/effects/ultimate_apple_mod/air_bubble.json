@@ -1,0 +1,7 @@
+{
+  "effect": "ultimate_apple_mod:air_bubble",
+  "description": "Pushes the water around you away, so you can walk, breathe and mine under water. The water comes back behind you.",
+  "grant_sources": [
+    { "type": "item", "item": "ultimate_apple_mod:sponge_apple" }
+  ]
+}
