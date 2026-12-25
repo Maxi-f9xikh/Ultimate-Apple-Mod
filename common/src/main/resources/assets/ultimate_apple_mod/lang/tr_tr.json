@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "Kapalı: Mikser çalışırken hiçbir şey hareket etmez. Yalnızca senin için geçerli.",
   "config.ultimate_apple_mod.mixerSound": "Mikser sesi",
   "config.ultimate_apple_mod.mixerSound.info": "Kapalı: Mikser sessiz çalışır. Yalnızca senin için geçerli.",
+  "config.ultimate_apple_mod.effectMessages": "Kısa mesajlar",
+  "config.ultimate_apple_mod.effectMessages.info": "Kapalı: Kısayol çubuğunun üstünde \"+1 ♥ Can Çalma\" gibi mesajlar artık görünmez. Yalnızca senin için geçerli.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "Mikser vızıldar",
   "subtitles.ultimate_apple_mod.mixer_finished": "Mikser bitirir"
 }

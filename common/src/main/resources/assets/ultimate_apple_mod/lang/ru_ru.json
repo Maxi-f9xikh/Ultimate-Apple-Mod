@@ -342,6 +342,8 @@
   "config.ultimate_apple_mod.mixerAnimation.info": "Выкл.: пока миксер работает, в нём ничего не движется. Действует только для вас.",
   "config.ultimate_apple_mod.mixerSound": "Звук миксера",
   "config.ultimate_apple_mod.mixerSound.info": "Выкл.: миксер работает беззвучно. Действует только для вас.",
+  "config.ultimate_apple_mod.effectMessages": "Короткие сообщения",
+  "config.ultimate_apple_mod.effectMessages.info": "Выкл.: сообщения вроде «+1 ♥ Похищение жизни» над панелью быстрого доступа больше не появляются. Действует только для вас.",
   "subtitles.ultimate_apple_mod.mixer_mixing": "Миксер гудит",
   "subtitles.ultimate_apple_mod.mixer_finished": "Миксер закончил"
 }
