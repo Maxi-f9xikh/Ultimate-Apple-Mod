@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_8",
   "minVersion": "0.8",
   "client": [
-    "AppleCoreBarMixin"
+    "AppleCoreBarMixin",
+    "EffectMessagesMixin"
   ],
   "mixins": [
     "BubbleFluidMixin",
@@ -19,6 +20,8 @@
     "LivingEntitySizeMixin",
     "MagmaFloorMixin",
     "MagnetMiningMixin",
+    "MoonFloatingMixin",
+    "MoonGravityMixin",
     "ShulkerCoreMixin"
   ],
   "injectors": {
