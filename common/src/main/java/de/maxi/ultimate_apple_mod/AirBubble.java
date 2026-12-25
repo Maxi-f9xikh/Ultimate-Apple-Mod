@@ -274,5 +274,12 @@ public final class AirBubble {
         return false;
     }
 
+    /** True if the water below a bubble column is missing. The column would turn into plain water, so it waits. */
+    public static boolean holdsColumn(ServerLevel level, BlockPos pos) {
+        if (idle || !AirBubbleData.get(level).removed.containsKey(pos.below().asLong())) return false;
+        level.scheduleTick(pos, Blocks.BUBBLE_COLUMN, WAIT);
+        return true;
+    }
+
     private AirBubble() {}
 }
