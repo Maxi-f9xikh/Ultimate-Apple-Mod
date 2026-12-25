@@ -3,6 +3,7 @@ package de.maxi.ultimate_apple_mod.fabric.event;
 import de.maxi.ultimate_apple_mod.event.LootRolls;
 import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Evoker;
@@ -18,6 +19,8 @@ public class FabricMobDropHandler {
                     spawnAt(entity, new ItemStack(ModRegistries.WITHER_APPLE.get()));
                     spawnAt(entity, new ItemStack(ModRegistries.NETHER_STAR_APPLE.get()));
                 }
+            } else if (entity instanceof EnderDragon) {
+                LootRolls.dropFromDragon(entity);
             } else if (entity instanceof Evoker) {
                 // The vanilla loot table has just dropped a Totem of Undying.
                 // 30 % chance: turn that totem into a Totem Apple.

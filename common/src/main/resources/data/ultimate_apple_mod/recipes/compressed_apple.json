@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OPO",
+    "IAI",
+    "OPO"
+  ],
+  "key": {
+    "O": { "item": "minecraft:obsidian" },
+    "P": { "item": "minecraft:piston" },
+    "I": { "item": "minecraft:iron_block" },
+    "A": { "item": "minecraft:apple" }
+  },
+  "result": {
+    "item": "ultimate_apple_mod:compressed_apple"
+  }
+}

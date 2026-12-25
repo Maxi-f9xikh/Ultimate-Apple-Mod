@@ -36,14 +36,19 @@ import net.minecraft.world.phys.Vec3;
  * until it looks exactly like the finished shake of the block model. The foam on
  * top appears while mixing and dissolves afterwards.
  *
- * The liquid is made of the pixels of its texture: the jar is {@value #SIZE}
- * pixels wide and the shake {@value #ROWS} pixels high, a pixel is half a unit.
+ * The liquid is made of the pixels of its texture: the shake is {@value #SIZE}
+ * pixels wide and {@value #ROWS} pixels high. The jar gets wider in three steps,
+ * and the pixels with it.
  */
 @Environment(EnvType.CLIENT)
 public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> {
 
     private static final int SIZE = 14, ROWS = 16;
-    private static final float LEFT = 4.5f, RIGHT = 11.5f, FLOOR = 11f, PIXEL = 0.5f;
+    private static final float FLOOR = 8.5f, PIXEL = 0.6f;
+
+    /** The steps of the jar: their first row of pixels, and half the width of the liquid in them. */
+    private static final int[] STEP_ROW = {0, 5, 10};
+    private static final float[] STEP_WIDTH = {3.25f, 3.75f, 4.25f};
     private static final double DETAIL_DISTANCE = 48;
 
     /** What a pixel of the liquid shows. NONE: there is no liquid. */
@@ -97,39 +102,39 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             drawIngredient(mixer.getShownSecond(),  1.5f,  0.9f, 115, motion, pose, buffers, light, level);
         }
         if (mixing || mixer.hasAfterglow()) {
-            BlockState shown = state.setValue(MixerBlock.MIXING, false);
-            blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(shown), shown, mixer.getBlockPos(),
+            blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(state), state, mixer.getBlockPos(),
                 pose, buffers.getBuffer(RenderType.cutoutMipped()), false, RandomSource.create(),
-                shown.getSeed(mixer.getBlockPos()), OverlayTexture.NO_OVERLAY);
+                state.getSeed(mixer.getBlockPos()), OverlayTexture.NO_OVERLAY);
         }
         if (mixing && details && motion.total() > 0) {
-            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            enlarge(pose, 1, state);
             new Liquid(mixer, motion, smooth((motion.part() - 0.5f) / 0.4f), false, level, pose.last(),
                 buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
         }
         if (!mixing && state.getValue(MixerBlock.HAS_SHAKE) && mixer.isTopRainbow()) {
             // The block model only knows tints, so the rainbow is drawn over its liquid
             pose.pushPose();
-            enlarge(pose, 1.006f);
+            enlarge(pose, 1.006f, state);
             new Liquid(mixer, new MixerMotion(1, 1), 0, false, level, pose.last(),
                 buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
             pose.popPose();
         }
         float foam = 1 - (mixer.getTicksSinceMixing() + partialTick) / FOAM_TIME;
         if (!mixing && details && foam > 0 && state.getValue(MixerBlock.HAS_SHAKE)) {
-            enlarge(pose, 1.015f);
+            enlarge(pose, 1.015f, state);
             new Liquid(mixer, new MixerMotion(1, 1), foam, true, level, pose.last(),
                 buffers.getBuffer(RenderType.cutoutMipped()), light).draw();
         }
         pose.popPose();
     }
 
-    /** To the units of a block model, a little bigger than the liquid there, so it lies on top of it. */
-    private static void enlarge(PoseStack pose, float size) {
+    /** To the units of the turned block model, a little bigger than the liquid there, so it lies on top of it. */
+    private static void enlarge(PoseStack pose, float size, BlockState state) {
         pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        pose.translate(8, 15, 8);
+        pose.translate(8, 13.3f, 8);
+        pose.mulPose(Vector3f.YP.rotationDegrees(180 - state.getValue(MixerBlock.FACING).toYRot()));
         pose.scale(size, size, size);
-        pose.translate(-8, -15, -8);
+        pose.translate(-8, -13.3f, -8);
     }
 
     /** Rattles on the spot, stronger the faster the Mixer turns. */
@@ -147,11 +152,11 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         float size = 0.26f * (1 - smooth((motion.part() - 0.1f) / 0.5f));
         if (stack.isEmpty() || size < 0.02f) return;
         float turn = motion.turns() * 360;
-        float y = Math.max(13.2f, FLOOR + liquidHeight(motion) * PIXEL + 0.8f)
+        float y = Math.max(10.7f, FLOOR + liquidHeight(motion) * PIXEL + 0.8f)
             + 0.5f * motion.speed() * Mth.sin(motion.time() * 0.6f + angle);
 
         pose.pushPose();
-        pose.translate(0.5, Math.min(y, 18) / 16, 0.5);
+        pose.translate(0.5, Math.min(y, 18.6f) / 16, 0.5);
         pose.mulPose(Vector3f.YP.rotationDegrees(-turn));
         pose.translate(x / 16, 0, z / 16);
         pose.mulPose(Vector3f.YP.rotationDegrees(angle - turn * 0.7f));
@@ -178,9 +183,12 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
         private final PoseStack.Pose pose;
         private final VertexConsumer consumer;
         private final Level level;
+        private final Direction front;
         private final int light, upperColor, lowerColor, foamColor;
         private final float turns, settled, foam, foamSin, foamCos;
         private final boolean onlyFoam;
+        /** The step of the jar the surface is in. */
+        private final int top;
         private final int[][] heights = new int[SIZE][SIZE];
         private final float[][] angles = new float[SIZE][SIZE], distances = new float[SIZE][SIZE];
         private final TextureAtlasSprite lowerLiquid, upperLiquid, upperLayer, bubbles = sprite(FOAM);
@@ -191,6 +199,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             this.consumer = consumer;
             this.level = level;
             this.light = light;
+            this.front = mixer.getBlockState().getValue(MixerBlock.FACING);
             this.upperColor = mixer.getLiquidTop();
             this.lowerColor = mixer.getLiquidBottom();
             this.lowerLiquid = sprite(mixer.isBottomRainbow() ? RAINBOW : LIQUID);
@@ -208,6 +217,9 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
             float height = liquidHeight(motion);
             float swing = motion.speed() * Math.min(1, height / 4);
+            this.top = step(Math.max(0, Math.round(height) - 1));
+            // The waves stay in the step of the jar the surface is in, or there would be holes at its edge
+            int lowest = top == 0 ? 1 : STEP_ROW[top] + 1, highest = top == 2 ? ROWS + 1 : STEP_ROW[top + 1];
             for (int x = 0; x < SIZE; x++) {
                 for (int z = 0; z < SIZE; z++) {
                     float dx = x - (SIZE - 1) / 2f, dz = z - (SIZE - 1) / 2f;
@@ -217,13 +229,22 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
                     float wave = 2.2f * distance * Mth.sin(Mth.TWO_PI * (angle - 2 * turns)) - 3 * (1 - distance);
                     angles[x][z] = angle;
                     distances[x][z] = distance;
-                    heights[x][z] = height < 0.5f ? 0 : Mth.clamp(Math.round(height + swing * wave), 1, ROWS + 1);
+                    heights[x][z] = height < 0.5f ? 0 : Mth.clamp(Math.round(height + swing * wave), lowest, highest);
                 }
             }
         }
 
         private static TextureAtlasSprite sprite(ResourceLocation texture) {
             return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+        }
+
+        private static int step(int row) {
+            return row < STEP_ROW[1] ? 0 : row < STEP_ROW[2] ? 1 : 2;
+        }
+
+        /** A place across the jar in pixels, in the units of a block model. */
+        private static float across(float pixel, int step) {
+            return 8 + (pixel * 2 / SIZE - 1) * STEP_WIDTH[step];
         }
 
         void draw() {
@@ -242,6 +263,15 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
                     int height = heights[from][z], look = look(from, z, height);
                     for (to = from + 1; to < SIZE && heights[to][z] == height && look(to, z, height) == look; ) to++;
                     if (look != NONE) drawTop(from, to, z, height, look);
+                }
+            }
+            for (int step = 1; step <= top; step++) { // seen from below
+                for (int z = 0; z < SIZE; z++) {
+                    for (int from = 0, to; from < SIZE; from = to) {
+                        int look = look(from, z, STEP_ROW[step]);
+                        for (to = from + 1; to < SIZE && look(to, z, STEP_ROW[step]) == look; ) to++;
+                        if (look != NONE) drawBottom(from, to, z, step, look);
+                    }
                 }
             }
             for (int a = 0; a < SIZE; a++) {
@@ -292,27 +322,37 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             return row < heights[x][z] ? look(x, z, row) : NONE;
         }
 
-        private static Vec3 onSide(Direction side, float column, float y) {
-            float across = column * PIXEL;
+        private static Vec3 onSide(Direction side, float column, float y, int step) {
+            float left = across(0, step), right = across(SIZE, step);
+            float there = across(column, step), back = across(SIZE - column, step);
             return switch (side) {
-                case NORTH -> new Vec3(RIGHT - across, y, LEFT);
-                case SOUTH -> new Vec3(LEFT + across, y, RIGHT);
-                case WEST  -> new Vec3(LEFT, y, LEFT + across);
-                default    -> new Vec3(RIGHT, y, RIGHT - across);
+                case NORTH -> new Vec3(back, y, left);
+                case SOUTH -> new Vec3(there, y, right);
+                case WEST  -> new Vec3(left, y, there);
+                default    -> new Vec3(right, y, back);
             };
         }
 
         private void drawSide(Direction side, int from, int to, int row, int look) {
             float low = FLOOR + row * PIXEL, high = low + PIXEL;
-            quad(side, look, onSide(side, from, high), onSide(side, from, low), onSide(side, to, low),
-                onSide(side, to, high), from, textureRow(row), to, textureRow(row) + 1);
+            int step = step(row);
+            quad(side, look, onSide(side, from, high, step), onSide(side, from, low, step), onSide(side, to, low, step),
+                onSide(side, to, high, step), from, textureRow(row), to, textureRow(row) + 1);
         }
 
         private void drawTop(int from, int to, int z, int height, int look) {
-            float y = FLOOR + height * PIXEL, x0 = LEFT + from * PIXEL, x1 = LEFT + to * PIXEL;
-            float z0 = LEFT + z * PIXEL, z1 = z0 + PIXEL;
+            float y = FLOOR + height * PIXEL, x0 = across(from, top), x1 = across(to, top);
+            float z0 = across(z, top), z1 = across(z + 1, top);
             quad(Direction.UP, look, new Vec3(x0, y, z0), new Vec3(x0, y, z1), new Vec3(x1, y, z1),
                 new Vec3(x1, y, z0), 16 + from, z, 16 + to, z + 1);
+        }
+
+        /** The underside where the jar gets wider. */
+        private void drawBottom(int from, int to, int z, int step, int look) {
+            float y = FLOOR + STEP_ROW[step] * PIXEL, x0 = across(from, step), x1 = across(to, step);
+            float z0 = across(z, step), z1 = across(z + 1, step);
+            quad(Direction.DOWN, look, new Vec3(x0, y, z1), new Vec3(x0, y, z0), new Vec3(x1, y, z0),
+                new Vec3(x1, y, z1), 16 + from, SIZE - 1 - z, 16 + to, SIZE - z);
         }
 
         /** The wall between two neighbouring pixels of the surface with different heights. */
@@ -323,7 +363,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
             int high = Math.max(before, after), low = Math.min(before, after), at = forward ? lower : lower + 1;
             Direction side = alongX ? (forward ? Direction.EAST : Direction.WEST)
                                     : (forward ? Direction.SOUTH : Direction.NORTH);
-            float edge = LEFT + (lower + 1) * PIXEL, start = LEFT + other * PIXEL, end = start + PIXEL;
+            float edge = across(lower + 1, top), start = across(other, top), end = across(other + 1, top);
             boolean flip = side == Direction.EAST || side == Direction.NORTH;
             float left = flip ? end : start, right = flip ? start : end;
             float top = FLOOR + high * PIXEL, bottom = FLOOR + low * PIXEL;
@@ -354,13 +394,19 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntityBase> 
 
         private void layer(Direction side, TextureAtlasSprite sprite, int color, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
                            int u0, int v0, int u1, int v1) {
-            float shade = level.getShade(side, true);
+            float shade = level.getShade(inWorld(side), true);
             int shaded = 0xFF000000 | (int) ((color >> 16 & 255) * shade) << 16
                 | (int) ((color >> 8 & 255) * shade) << 8 | (int) ((color & 255) * shade);
             vertex(side, sprite, shaded, a, u0 / 32f, v0 / 32f);
             vertex(side, sprite, shaded, b, u0 / 32f, v1 / 32f);
             vertex(side, sprite, shaded, c, u1 / 32f, v1 / 32f);
             vertex(side, sprite, shaded, d, u1 / 32f, v0 / 32f);
+        }
+
+        /** The side of the unturned block model, as it looks in the world. */
+        private Direction inWorld(Direction side) {
+            return side.getAxis().isVertical() ? side
+                : Direction.from2DDataValue(side.get2DDataValue() + front.get2DDataValue() + 2);
         }
 
         private void vertex(Direction side, TextureAtlasSprite sprite, int color, Vec3 at, float u, float v) {

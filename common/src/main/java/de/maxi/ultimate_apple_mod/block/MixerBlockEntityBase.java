@@ -202,10 +202,15 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
         ResourceLocation quantumId = new ResourceLocation("ultimate_apple_mod", "quantum_apple");
         List<MixerRecipes.ShakeContribution> pool = random == null
             ? List.of(emptyContribution()) : MixerRecipes.getRandomizableContributions();
-        if (quantumId.equals(Registry.ITEM.getKey(first.getItem())))
+        boolean quantumCore = false;
+        if (quantumId.equals(Registry.ITEM.getKey(first.getItem()))) {
             c1 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
-        if (quantumId.equals(Registry.ITEM.getKey(second.getItem())))
+            quantumCore = random != null && MixerRecipes.givesAppleCore(c1);
+        }
+        if (quantumId.equals(Registry.ITEM.getKey(second.getItem()))) {
             c2 = pool.get(random == null ? 0 : random.nextInt(pool.size()));
+            quantumCore |= random != null && MixerRecipes.givesAppleCore(c2);
+        }
         if (random == null && first.getItem()  instanceof RainbowAppleItem) c1 = emptyContribution();
         if (random == null && second.getItem() instanceof RainbowAppleItem) c2 = emptyContribution();
 
@@ -239,6 +244,8 @@ public abstract class MixerBlockEntityBase extends BlockEntity implements Worldl
                 : CoalAppleItem.SHAKE_BURN_TIME;
             shakeTag.putInt("coalFuelBurnTime", burnTime);
         }
+        ResourceLocation compressedId = new ResourceLocation("ultimate_apple_mod", "compressed_apple");
+        if (compressedId.equals(id1) || compressedId.equals(id2) || quantumCore) shakeTag.putBoolean("appleCore", true);
         return shakeTag;
     }
 

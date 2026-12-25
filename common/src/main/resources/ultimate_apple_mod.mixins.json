@@ -6,9 +6,17 @@
   "client": [
   ],
   "mixins": [
+    "BubbleFluidMixin",
+    "BubbleFallMixin",
+    "BubbleLandingMixin",
+    "AmberDeathMixin",
+    "AmberProjectileMixin",
+    "AmberTotemMixin",
     "FurnaceCupMixin",
     "LivingEntitySizeMixin",
-    "MagnetMiningMixin"
+    "MagmaFloorMixin",
+    "MagnetMiningMixin",
+    "ShulkerCoreMixin"
   ],
   "injectors": {
     "defaultRequire": 1
