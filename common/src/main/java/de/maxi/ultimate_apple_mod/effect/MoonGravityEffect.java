@@ -1,68 +1,50 @@
 package de.maxi.ultimate_apple_mod.effect;
 
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.server.level.ServerPlayer;
+import de.maxi.ultimate_apple_mod.ModRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Moon Gravity — symmetric low-gravity physics while the entity is airborne.
- *
- * Vertical axis
- * ─────────────
- * Normal Minecraft gravity: −0.08 blocks/tick, drag 0.98 → net −0.0784/tick.
- * Moon counteraction: +0.064/tick applied BEFORE physics each tick.
- * Effective net gravity per tick ≈ (v − 0.016) × 0.98, terminal velocity ≈ −0.8 m/tick.
- * Applied symmetrically on both the rising and falling phase → perfectly mirrored arc.
- * With normal jump (v₀ = 0.42, no Jump Boost): peak ≈ 4–5 blocks, air time ≈ 35 ticks.
- *
- * Horizontal axis
- * ───────────────
- * Vanilla air drag removes 9 % of horizontal speed per tick (×0.91).
- * Over a 35-tick moon jump this decays sprint speed to near zero — the player
- * can barely move forward. We compensate by mostly cancelling the horizontal drag
- * so that the player retains ~96 % of horizontal speed per tick while airborne.
- * The net factor applied here is (0.96 / 0.91) ≈ 1.055; physics then multiplies
- * by 0.91 again → effective net horizontal drag 0.96 per tick (vs 0.91 vanilla).
- *
- * Motion is synced every tick so the client never diverges and causes snapping.
+ * Moon Gravity: a sixth of the normal gravity in the air. Runs in MoonGravityMixin wherever the entity is
+ * moved (players: on their own client), so no motion packets are needed and the sideways speed survives.
  */
 public class MoonGravityEffect extends MobEffect {
 
-    // 0.064 counteracts 80 % of vanilla gravity → net gravity ~20 % of normal
-    private static final double GRAVITY_COUNTERACTION = 0.064;
+    public static final double GRAVITY = 1 / 6.0;
 
-    // Mostly cancels the 0.91 vanilla air drag → net horizontal retention = 0.96/tick
-    private static final double H_FACTOR = 0.96 / 0.91; // ≈ 1.055
+    /** Faster launches (Void Apple) are slowed by normal gravity first, otherwise they would go up hundreds of blocks. */
+    private static final double MAX_RISE = 0.45;
+
+    /** Sideways speed kept per tick (vanilla 0.91), only below about sprinting speed so that nobody gets faster and faster. */
+    private static final double GLIDE = 0.965;
+    private static final double MAX_GLIDE = 0.25;
 
     public MoonGravityEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xC8C8FF); // pale blue-white
     }
 
-    /** Fire every tick for a smooth, continuous counteraction. */
-    @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-        return true;
+    /** Has the effect and nothing else decides how it moves (water, ladder, Elytra, creative flight). */
+    public static boolean applies(LivingEntity entity) {
+        return ModRegistries.MOON_GRAVITY != null && entity.hasEffect(ModRegistries.MOON_GRAVITY.get())
+            && !entity.isInWater() && !entity.isInLava() && !entity.onClimbable() && !entity.isFallFlying()
+            && !(entity instanceof Player player && player.getAbilities().flying);
     }
 
-    @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (entity.level().isClientSide()) return;
-        if (entity.onGround()) return;
+    /** Before the entity moves: gives back most of what gravity and air drag take per tick. */
+    public static void glide(LivingEntity entity) {
+        if (entity.onGround() || entity.isNoGravity() || entity.hasEffect(MobEffects.LEVITATION) || !applies(entity)) return;
 
         Vec3 v = entity.getDeltaMovement();
-        entity.setDeltaMovement(
-            v.x * H_FACTOR,                  // preserve horizontal momentum
-            v.y + GRAVITY_COUNTERACTION,      // symmetric arc — same for rise & fall
-            v.z * H_FACTOR
-        );
+        double up = v.y;
+        boolean slowFall = v.y <= 0 && entity.hasEffect(MobEffects.SLOW_FALLING); // already lighter than the moon
+        if (v.y < MAX_RISE && !slowFall) up += 0.08 * (1 - GRAVITY) * 0.98;
 
-        // Sync every tick so the client's own gravity simulation stays in lockstep.
-        if (entity instanceof ServerPlayer sp) {
-            sp.connection.send(new ClientboundSetEntityMotionPacket(
-                sp.getId(), entity.getDeltaMovement()));
-        }
+        double speed = v.horizontalDistance();
+        double keep = speed > 0 && speed < MAX_GLIDE ? Math.min(GLIDE / 0.91, MAX_GLIDE / speed) : 1;
+        entity.setDeltaMovement(v.x * keep, up, v.z * keep);
     }
 }
