@@ -1,0 +1,20 @@
+package de.maxi.ultimate_apple_mod.mixin;
+
+import de.maxi.ultimate_apple_mod.effect.MoonGravityEffect;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Moon Gravity, see {@link MoonGravityEffect}. */
+@Mixin(LivingEntity.class)
+public class MoonGravityMixin {
+
+    @Inject(method = "travel", at = @At("HEAD"))
+    private void uam_glide(Vec3 input, CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (self.isLocalInstanceAuthoritative()) MoonGravityEffect.glide(self);
+    }
+}
