@@ -231,6 +231,13 @@ public class ModEvents {
         event.setDistance(Math.min(event.getDistance(), player.fallDistance));
     }
 
+    /** A plant that breaks by itself next to an air bubble. An explosion has a lower chance, a player is the harvester. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onPlantBreaks(BlockEvent.HarvestDropsEvent event) {
+        if (event.getHarvester() != null || event.getDropChance() < 1) return;
+        if (AirBubble.savePlant(event.getWorld(), event.getPos(), event.getState())) event.getDrops().clear();
+    }
+
     @SubscribeEvent
     public void onChunkSave(ChunkDataEvent.Save event) {
         AirBubble.onChunkSaved(event.getWorld(), event.getChunk().getPos());

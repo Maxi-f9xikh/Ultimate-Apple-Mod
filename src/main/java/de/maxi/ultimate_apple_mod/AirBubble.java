@@ -3,7 +3,9 @@ package de.maxi.ultimate_apple_mod;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.BlockDynamicLiquid;
+import net.minecraft.block.BlockLilyPad;
 import net.minecraft.block.BlockLiquid;
+import net.minecraft.block.BlockReed;
 import net.minecraft.block.BlockStaticLiquid;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -21,6 +23,7 @@ import net.minecraft.world.WorldServer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +70,8 @@ public final class AirBubble {
     private static final Map<UUID, Float> FALLS = new HashMap<>();
     /** Liquids that wait for the end of a bubble, for each dimension. */
     private static final Map<Integer, LongOpenHashSet> ASLEEP = new HashMap<>();
+    /** Plants that broke in this tick, only because the bubble has taken their water. */
+    private static final Map<Integer, Map<BlockPos, IBlockState>> BROKEN_PLANTS = new HashMap<>();
     /** Nothing to do in any dimension. */
     private static boolean idle = true;
 
@@ -116,6 +121,7 @@ public final class AirBubble {
         BUBBLES.clear();
         FALLS.clear();
         ASLEEP.clear();
+        BROKEN_PLANTS.clear();
         idle = false; // look once for water from before a crash
     }
 
@@ -145,6 +151,7 @@ public final class AirBubble {
         boolean busy = !BUBBLES.isEmpty();
         for (WorldServer world : server.worlds) {
             AirBubbleData data = AirBubbleData.get(world);
+            putPlantsBack(world);
             List<Vec3d> centers = centers(world);
             boolean first = data.removed.isEmpty();
             for (Vec3d center : centers) dry(world, data, center);
@@ -240,6 +247,46 @@ public final class AirBubble {
             return pos.getX() >> 4 == chunk.x && pos.getZ() >> 4 == chunk.z;
         });
         if (changed) data.markDirty();
+    }
+
+    // -- Plants that need the water --------------------------------------------------------
+
+    /**
+     * Lily pads and sugar cane look for their water at random ticks, so without this they would break next to a
+     * bubble. True: the plant drops nothing and is back at the end of the tick.
+     */
+    public static boolean savePlant(World world, BlockPos pos, IBlockState state) {
+        if (idle || !(world instanceof WorldServer)) return false;
+        AirBubbleData data = AirBubbleData.get(world);
+        if (data.removed.isEmpty()) return false;
+        Map<BlockPos, IBlockState> broken = BROKEN_PLANTS.computeIfAbsent(world.provider.getDimension(), key -> new LinkedHashMap<>());
+        if (!missesOnlyWater(world, data, pos, state) && !(state.getBlock() instanceof BlockReed && broken.containsKey(pos.down()))) return false;
+        broken.put(pos.toImmutable(), state);
+        return true;
+    }
+
+    private static boolean missesOnlyWater(World world, AirBubbleData data, BlockPos pos, IBlockState state) {
+        BlockPos below = pos.down();
+        if (state.getBlock() instanceof BlockLilyPad) return isDried(world, data, below);
+        if (!(state.getBlock() instanceof BlockReed)) return false;
+        Material ground = world.getBlockState(below).getMaterial();
+        if (ground != Material.GRASS && ground != Material.GROUND && ground != Material.SAND) return false;
+        for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
+            if (isDried(world, data, below.offset(side))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isDried(World world, AirBubbleData data, BlockPos pos) {
+        return data.removed.containsKey(pos.toLong()) && world.isAirBlock(pos);
+    }
+
+    private static void putPlantsBack(WorldServer world) {
+        Map<BlockPos, IBlockState> broken = BROKEN_PLANTS.remove(world.provider.getDimension());
+        if (broken == null) return;
+        for (Map.Entry<BlockPos, IBlockState> plant : broken.entrySet()) {
+            if (world.isAirBlock(plant.getKey())) world.setBlockState(plant.getKey(), plant.getValue(), QUIET);
+        }
     }
 
     // -- Liquids next to a bubble ---------------------------------------------------------
