@@ -474,14 +474,14 @@ public class LootTableHandler {
             event.getTable().addPool(rare("uam_new_underwater_ruin_small", ModOption.CHEST_LOOT, 95,
                 percent(ModRegistries.SPONGE_APPLE.get(), 5)));
         else if (name.equals(rl("chests/desert_pyramid")))
-            event.getTable().addPool(rare("uam_new_desert_pyramid", ModOption.CHEST_LOOT, 99,
-                percent(ModRegistries.RAINBOW_APPLE.get(), 1)));
+            event.getTable().addPool(rare("uam_new_desert_pyramid", ModOption.CHEST_LOOT, 997,
+                percent(ModRegistries.RAINBOW_APPLE.get(), 3)));
         else if (name.equals(rl("chests/bastion_treasure")))
-            event.getTable().addPool(rare("uam_new_bastion_treasure", ModOption.CHEST_LOOT, 93,
-                percent(ModRegistries.MAGMA_APPLE.get(), 5), percent(ModRegistries.RAINBOW_APPLE.get(), 2)));
+            event.getTable().addPool(rare("uam_new_bastion_treasure", ModOption.CHEST_LOOT, 945,
+                percent(ModRegistries.MAGMA_APPLE.get(), 50), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
         else if (name.equals(rl("chests/end_city_treasure")))
-            event.getTable().addPool(rare("uam_new_end_city_treasure", ModOption.CHEST_LOOT, 96,
-                percent(ModRegistries.BLACK_HOLE_APPLE.get(), 2), percent(ModRegistries.RAINBOW_APPLE.get(), 2)));
+            event.getTable().addPool(rare("uam_new_end_city_treasure", ModOption.CHEST_LOOT, 975,
+                percent(ModRegistries.BLACK_HOLE_APPLE.get(), 20), percent(ModRegistries.RAINBOW_APPLE.get(), 5)));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -514,7 +514,7 @@ public class LootTableHandler {
             .build();
     }
 
-    /** Pool of the newer apples: each entry is as likely in percent as its weight. */
+    /** Pool of the newer apples: the weights add up to 100 (percent) or 1000 (tenths of a percent). */
     private static LootPool rare(String name, ModOption setting, int emptyWeight, LootItem.Builder<?>... entries) {
         LootPool.Builder pool = LootPool.lootPool().name(name).setRolls(LootRolls.of(setting));
         for (LootItem.Builder<?> entry : entries) pool.add(entry);
