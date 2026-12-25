@@ -1,9 +1,14 @@
 package de.maxi.ultimate_apple_mod.event;
 
+import de.maxi.ultimate_apple_mod.ModRegistries;
 import de.maxi.ultimate_apple_mod.config.ModOption;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /** Applies the settings "mobDropPercent" and "chestLootPercent" to the mod's loot. */
 public final class LootRolls {
@@ -22,6 +27,18 @@ public final class LootRolls {
     /** Scales a drop chance (0–1) that is rolled in code instead of in a loot table. */
     public static double mobDropChance(double chance) {
         return chance * ModOption.MOB_DROPS.get() / 100.0;
+    }
+
+    /**
+     * Ender Dragon: 10 % chance for a Black Hole Apple. The dragon counts as dead where the last
+     * hit met it, often above the void, so the apple appears at the player who killed it.
+     */
+    public static void dropFromDragon(LivingEntity dragon) {
+        if (dragon.getRandom().nextDouble() >= mobDropChance(0.1)) return;
+        LivingEntity killer = dragon.getKillCredit();
+        LivingEntity place = killer instanceof Player ? killer : dragon;
+        dragon.level().addFreshEntity(new ItemEntity(dragon.level(),
+            place.getX(), place.getY(), place.getZ(), new ItemStack(ModRegistries.BLACK_HOLE_APPLE.get())));
     }
 
     private LootRolls() {}

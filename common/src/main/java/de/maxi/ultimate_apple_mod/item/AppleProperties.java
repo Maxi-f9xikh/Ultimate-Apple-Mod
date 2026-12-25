@@ -23,6 +23,10 @@ public class AppleProperties extends Item.Properties {
         "coal_apple",
         "banana_peel");
     private static final Set<String> COMPOST_MEDIUM = Set.of(
+        "amber_apple",
+        "sponge_apple",
+        "magma_apple",
+        "compressed_apple",
         "baked_apple",
         "roasted_apple",
         "pear_apple",

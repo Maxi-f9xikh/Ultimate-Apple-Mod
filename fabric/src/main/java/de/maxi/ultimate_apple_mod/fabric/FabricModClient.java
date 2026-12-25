@@ -5,6 +5,8 @@ import de.maxi.ultimate_apple_mod.block.MixerBlockEntityBase;
 import de.maxi.ultimate_apple_mod.block.MixerMenu;
 import de.maxi.ultimate_apple_mod.block.MixerScreen;
 import de.maxi.ultimate_apple_mod.block.PuddleBlockEntity;
+import de.maxi.ultimate_apple_mod.client.BlackHoleRenderer;
+import de.maxi.ultimate_apple_mod.client.AmberRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerRenderer;
 import de.maxi.ultimate_apple_mod.client.MixerTint;
 import de.maxi.ultimate_apple_mod.client.PuddleTint;
@@ -58,6 +60,8 @@ public class FabricModClient implements ClientModInitializer {
         thrown(ModRegistries.SHAKE_BOMB_ENTITY.get());
         thrown(ModRegistries.TNT_APPLE_ENTITY.get());
         thrown(ModRegistries.NUCLEAR_APPLE_ENTITY.get());
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(ModRegistries.BLACK_HOLE_ENTITY.get()), (EntityRendererProvider<de.maxi.ultimate_apple_mod.item.BlackHoleEntity>) BlackHoleRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(ModRegistries.AMBER_ENTITY.get()), (EntityRendererProvider<de.maxi.ultimate_apple_mod.item.AmberEntity>) AmberRenderer::new);
 
         BlockEntityType<?> mixerType = ModRegistries.MIXER_BLOCK_ENTITY.get();
         Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(mixerType),

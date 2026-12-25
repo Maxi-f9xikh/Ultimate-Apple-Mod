@@ -5,6 +5,7 @@ import static de.maxi.ultimate_apple_mod.ultimate_apple_mod.MOD_ID;
 
 import com.mojang.serialization.MapCodec;
 import de.maxi.ultimate_apple_mod.block.BananaPeelBlock;
+import de.maxi.ultimate_apple_mod.block.CooledLavaBlock;
 import de.maxi.ultimate_apple_mod.block.MixerBlock;
 import de.maxi.ultimate_apple_mod.item.AppleProperties;
 import de.maxi.ultimate_apple_mod.block.PuddleBlock;
@@ -52,6 +53,10 @@ public class ModBlocks {
     // ── Puddle of a banana shake (has no item) ─────────────────────────────
 
     public static final Supplier<Block> PUDDLE = BLOCKS.register("puddle", PuddleBlock::new);
+
+    // ── Lava under a Magma Apple eater (has no item) ───────────────────────
+
+    public static final Supplier<Block> COOLED_LAVA = BLOCKS.register("cooled_lava", CooledLavaBlock::new);
 
     // ── Register both DeferredRegisters ───────────────────────────────────
 
