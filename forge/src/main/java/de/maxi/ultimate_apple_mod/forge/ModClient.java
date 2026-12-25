@@ -49,7 +49,16 @@ public class ModClient {
         InputConstants.Type.MOUSE,
         GLFW.GLFW_MOUSE_BUTTON_LEFT,   // = 0  (left click)
         "key.categories.ultimate_apple_mod"
-    );
+    ) {
+        /**
+         * Forge tells only one binding about a click. KeyInputHandler reads the mouse itself,
+         * so a mouse click is left to "attack". Otherwise a player could not attack.
+         */
+        @Override
+        public boolean isActiveAndMatches(InputConstants.Key pressed) {
+            return pressed.getType() != InputConstants.Type.MOUSE && super.isActiveAndMatches(pressed);
+        }
+    };
 
     /** Opens the settings screen. Not bound by default, so it never clashes with another key. */
     public static final KeyMapping OPEN_SETTINGS_KEY = new KeyMapping(
